@@ -7,6 +7,10 @@ pre-release versions.
 
 ## [Unreleased]
 
+### Added
+
+- `primvaria.generate(generator, preset, seed, out, count, **options)`: one Python entry point for the four generators. It calls the generator's own command line and returns a `Result` with the pack folder, the OpenUSD files written, the manifest and one row per asset (drawn and measured values), read back with primvaria-contract. `preset` is a preset, or for Quincaillerie an asset name of its catalogue (`ISO4762_M8x30`); `count` is the number of distinct assets (Granulaire's `--shapes`); other options go by their command-line name and an unknown one is refused with the known ones (`primvaria.options(generator)`). Type hints and a docstring per argument, as a tool interface (Gradio, MCP) needs. The command line is unchanged.
+
 ## [0.6.0b1] - 2026-11-27 (beta)
 
 Requires the generators' new releases: Granulaire 0.7.0b1, Maillage 0.6.0b1,

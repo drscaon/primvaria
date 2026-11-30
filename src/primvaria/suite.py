@@ -24,9 +24,13 @@ class Member:
         except PackageNotFoundError:
             return None
 
+    def cli_module(self):
+        """The member's command-line module, ``<name>.cli``."""
+        return importlib.import_module(f"{self.name}.cli")
+
     def cli_main(self) -> Callable[[list[str] | None], int]:
         """The member's command-line entry point, ``<name>.cli:main``."""
-        return importlib.import_module(f"{self.name}.cli").main
+        return self.cli_module().main
 
 
 MEMBERS: tuple[Member, ...] = (

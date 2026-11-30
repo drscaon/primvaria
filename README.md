@@ -139,14 +139,31 @@ conform (`--no-check` skips it).
 <sub>Assets of the four generators, laid out on a bench by external Blender scripts made for this video, not part of Primvaria: `compose` only sets them side by side. [Watch the video](https://primvaria.com/#bench).</sub>
 
 `primvaria <generator> ...` runs that generator's own command line: it is the
-same as typing `granulaire ...`, `maillage ...`, which keep working. From
-Python, import the generators directly:
+same as typing `granulaire ...`, `maillage ...`, which keep working.
+
+From Python, `primvaria.generate` reaches the four generators with one
+signature and returns what they wrote, read back from the pack:
 
 ```python
-from granulaire import generate_scene, write_outputs
+import primvaria
 
-write_outputs(generate_scene("beach_sand"), "output")
+result = primvaria.generate("filaire", "usb_c", seed=3, count=2, engines="newton")
+result.files       # the OpenUSD files written, in out/usb_c/
+result.instances   # one row per asset: what was drawn and what was measured
+
+primvaria.generate("quincaillerie", "ISO4762_M8x30", count=10, usdz=True)
+primvaria.options("granulaire")   # the options a generator takes
 ```
+
+`preset` is the generator's preset (`rice`, `napkin`, `usb_c`), or for
+Quincaillerie the asset's name as its catalogue gives it (`ISO4762_M8x30`,
+`ISO4032_M8`, `Cell_AA`). `count` is the number of distinct assets drawn
+(Granulaire's grain shapes). The other options are the generator's own, by
+their command-line name (`engines="newton"`, `usdz=True`,
+`no_physics=True`); one it does not take is refused with the ones it does.
+The function calls the generator's own command line, so it behaves exactly
+as the command does. Each generator can also be imported directly
+(`from granulaire import generate_scene, write_outputs`).
 
 ## Logo
 
