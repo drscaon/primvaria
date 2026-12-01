@@ -1,0 +1,34 @@
+# The Hugging Face Space (space/) follows main. Needs the repository variable HF_SPACE
+# (e.g. primvaria/primvaria) and the secret HF_TOKEN, a token with write access to that Space;
+# without them the job does nothing.
+name: Space
+
+on:
+  push:
+    branches: [main]
+    paths: ["space/**", ".github/workflows/space.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    name: Upload space/ to the Hugging Face Space
+    runs-on: ubuntu-latest
+    if: vars.HF_SPACE != ''
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install huggingface_hub
+      - name: Upload
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: >
+          python -c "import os; from huggingface_hub import upload_folder;
+          upload_folder(repo_id=os.environ['HF_SPACE'], repo_type='space', folder_path='space',
+          commit_message='Sync from GitHub ' + os.environ['GITHUB_SHA'][:7],
+          ignore_patterns=['__pycache__/*'])"
