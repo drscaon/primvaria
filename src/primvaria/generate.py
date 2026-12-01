@@ -85,7 +85,8 @@ def _kind(action: argparse.Action) -> dict:
     """An option's value as a form would ask for it: type, default, choices."""
     if isinstance(action, argparse.BooleanOptionalAction) or action.nargs == 0:
         return {"type": "bool", "default": bool(action.default)}
-    found = {"type": "str", "default": action.default}
+    default = list(action.default) if isinstance(action.default, tuple) else action.default
+    found = {"type": "str", "default": default}
     if action.type in (int, float):
         found["type"] = action.type.__name__
     if action.choices is not None:

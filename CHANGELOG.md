@@ -9,12 +9,15 @@ pre-release versions.
 
 ### Added
 
-- `primvaria.describe(generator)`: what a generator offers, for a form or an agent (the Hugging Face Space, PRV-64): its presets (Quincaillerie: its 55-name catalogue, and the standard lengths a threaded part also takes by name), the number of assets it draws with a bound for shared machines (`primvaria.generate.LIMITS`: 50 grain shapes, 4 cloths, 6 cables, 10 parts; not enforced by `generate`), and each option with its type (bool, int, float, str, choice), default and choices.
+- Try it without installing (PRV-54): `notebooks/try_primvaria.ipynb` and one per generator, for Google Colab's free CPU: pick an asset in a form (every preset of the four generators), generate variations, see each one drawn and the pack in 3D, the table of what was drawn and measured, download the pack; `.usdz` and SimReady on request. "Try it in Colab" on the site's home page, beside each generator, and as a README badge. Written by `scripts/build_notebooks.py` from `describe`; CI checks they are current.
+- `primvaria.preview`: `to_glb(files, out)` (the rendered meshes as one GLB, Y up, in metres) and `to_png(file, prim, out)` (one asset drawn alone, on CPU).
 
 ## [0.7.0b1] - 2026-12-01 (beta)
 
 ### Added
 
+- `primvaria.describe(generator)`: what a generator offers, for a form or an agent (the Hugging Face Space, PRV-64): its presets (Quincaillerie: its 55-name catalogue, and the standard lengths a threaded part also takes by name), the number of assets it draws with a bound for shared machines (`primvaria.generate.LIMITS`: 50 grain shapes, 4 cloths, 6 cables, 10 parts; not enforced by `generate`), and each option with its type (bool, int, float, str, choice), default and choices.
+- The Hugging Face Space's app (`space/`, PRV-64): the same in a Gradio page and as MCP tools; not published yet: Hugging Face refuses its free CPU to the new account.
 - `primvaria.generate(generator, preset, seed, out, count, **options)`: one Python entry point for the four generators. It calls the generator's own command line and returns a `Result` with the pack folder, the OpenUSD files written, the manifest and one row per asset (drawn and measured values), read back with primvaria-contract. `preset` is a preset, or for Quincaillerie an asset name of its catalogue (`ISO4762_M8x30`); `count` is the number of distinct assets (Granulaire's `--shapes`); other options go by their command-line name and an unknown one is refused with the known ones (`primvaria.options(generator)`). Type hints and a docstring per argument, as a tool interface (Gradio, MCP) needs. The command line is unchanged.
 - SimReady: `simready=True, author=..., license=...` in `primvaria.generate`, as `generate --simready` in Granulaire, Filaire and Quincaillerie (PRV-66). The engine matrix's SimReady column moves from "packaging not met" to tested for those three.
 
