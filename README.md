@@ -148,11 +148,11 @@ signature and returns what they wrote, read back from the pack:
 import primvaria
 
 result = primvaria.generate("filaire", "usb_c", seed=3, count=2, engines="newton")
-result.files       # the OpenUSD files written, in out/usb_c/
-result.instances   # one row per asset: what was drawn and what was measured
+result.files  # the OpenUSD files written, in out/usb_c/
+result.instances  # one row per asset: what was drawn and what was measured
 
 primvaria.generate("quincaillerie", "ISO4762_M8x30", count=10, usdz=True)
-primvaria.options("granulaire")   # the options a generator takes
+primvaria.options("granulaire")  # the options a generator takes
 ```
 
 `preset` is the generator's preset (`rice`, `napkin`, `usb_c`), or for
