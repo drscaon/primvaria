@@ -11,6 +11,7 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the projec
 ### Added
 
 - `simready`: each asset of a pack alone in NVIDIA's SimReady layout (profile Robotics-Prop 5.0.0), for Isaac Sim. `simready.export_pack(pack, author=..., license=..., describe=...)` writes `<pack>/simready/<asset>/` for every distinct rigid asset of the pack's table (copies with the same drawn values are one asset): `<asset>.usda` alone at the origin, its textures in `textures/`, the metadata sidecar `<asset>.json` (author, licence, category, Wikidata Q-code, mass, extents, rigid bodies, source), a 256 × 256 thumbnail in `.thumbs/` drawn on CPU, the forward direction `simready:assetFrame:forwardDirection`, `assetInfo` identifier, and normals on the colliders. It refuses to run without author and licence, or on an asset with no mass, rather than invent them. `simready.by_class(table, presets)` builds `describe` from the pack's `classes` column; `add_arguments`/`check_arguments` give the generators `--simready --author --license`. Passes NVIDIA's validator on Granulaire, Filaire and Quincaillerie packs; the validator is not a dependency.
+- numpy is now a dependency (the SimReady export computes normals and draws the thumbnail with it); every generator already required it.
 
 ## [0.5.0b1]
 
