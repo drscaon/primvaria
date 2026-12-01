@@ -155,6 +155,8 @@ jobs:
           "filaire[sim] @ git+https://github.com/drscaon/filaire"
           "quincaillerie @ git+https://github.com/drscaon/quincaillerie"
           -e .
+      - name: The Colab notebooks list the presets as they are
+        run: python scripts/build_notebooks.py --check
       - name: Write a pack of the presets (a sample on a commit)
         run: python scripts/newton_check.py generate packs
       # NVIDIA's validator and the profiles, in their own environment: no Omniverse, Kit or GPU

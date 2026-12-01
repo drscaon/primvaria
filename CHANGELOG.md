@@ -9,6 +9,10 @@ pre-release versions.
 
 ### Added
 
+- Try it without installing (PRV-54): `notebooks/try_primvaria.ipynb` and one per generator, for Google Colab's free CPU: pick an asset in a form (every preset of the four generators), generate variations, see each one drawn and the pack in 3D, the table of what was drawn and measured, download the pack; `.usdz` and SimReady on request. "Try it in Colab" on the site's home page, beside each generator, and as a README badge. Written by `scripts/build_notebooks.py` from `describe`; CI checks they are current.
+- `primvaria.preview`: `to_glb(files, out)` (the rendered meshes as one GLB, Y up, in metres) and `to_png(file, prim, out)` (one asset drawn alone, on CPU).
+- The Hugging Face Space's app (`space/`, PRV-64): the same in a Gradio page and as MCP tools; published once Hugging Face allows the Space to run.
+
 - `primvaria.describe(generator)`: what a generator offers, for a form or an agent (the Hugging Face Space, PRV-64): its presets (Quincaillerie: its 55-name catalogue, and the standard lengths a threaded part also takes by name), the number of assets it draws with a bound for shared machines (`primvaria.generate.LIMITS`: 50 grain shapes, 4 cloths, 6 cables, 10 parts; not enforced by `generate`), and each option with its type (bool, int, float, str, choice), default and choices.
 
 ## [0.7.0b1] - 2026-12-01 (beta)

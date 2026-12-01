@@ -1,7 +1,10 @@
-"""An OpenUSD pack as one GLB for the browser: the rendered meshes, in their colours, in metres, Y up.
+"""Previews of what was generated: a GLB for a 3D viewer, a PNG per asset.
 
-The Space shows what was generated with Gradio's 3D viewer, which reads glTF. Only what a renderer
-would draw goes in (purpose default or render: colliders are left out), instances included.
+``to_glb`` writes the rendered meshes of OpenUSD files as one GLB (glTF), in their colours, in
+metres, Y up: what Gradio's or a notebook's 3D viewer reads. Only what a renderer would draw goes
+in (purpose default or render: colliders are left out), instances included. ``to_png`` draws one
+asset of a pack on CPU, with the thumbnail of primvaria-contract's SimReady export. Needs trimesh
+for the GLB (Granulaire already requires it).
 """
 
 from __future__ import annotations
@@ -9,8 +12,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-import trimesh
-from pxr import Usd, UsdGeom, UsdShade
+from pxr import Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
+
+__all__ = ["to_glb", "to_png"]
 
 RENDERED = (UsdGeom.Tokens.default_, UsdGeom.Tokens.render)
 
@@ -30,6 +34,8 @@ def _color(prim) -> tuple[float, float, float]:
 
 def to_glb(usd_files: list[Path], out: Path, max_triangles: int = 3_000_000) -> Path | None:
     """Every rendered mesh of the files as one GLB at ``out``; None when there is nothing to show."""
+    import trimesh
+
     scene = trimesh.Scene()
     triangles = 0
     for path in usd_files:
@@ -68,4 +74,21 @@ def to_glb(usd_files: list[Path], out: Path, max_triangles: int = 3_000_000) -> 
     if not scene.geometry:
         return None
     out.write_bytes(scene.export(file_type="glb"))
+    return out
+
+
+def to_png(file: str | Path, prim: str, out: str | Path, size: int = 256) -> Path:
+    """One asset (the prim ``prim`` of ``file``, a row of the pack's table) drawn alone as a PNG."""
+    from primvaria_contract.simready import thumbnail
+
+    source = Usd.Stage.Open(str(file))
+    stage = Usd.Stage.CreateInMemory()
+    UsdGeom.SetStageUpAxis(stage, UsdGeom.GetStageUpAxis(source))
+    UsdGeom.SetStageMetersPerUnit(stage, UsdGeom.GetStageMetersPerUnit(source))
+    UsdPhysics.SetStageKilogramsPerUnit(stage, UsdPhysics.GetStageKilogramsPerUnit(source))
+    root = stage.DefinePrim("/Asset")
+    root.GetReferences().AddReference(str(file), Sdf.Path(prim))
+    stage.SetDefaultPrim(root)
+    out = Path(out)
+    thumbnail(stage, out, size)
     return out

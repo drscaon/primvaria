@@ -79,9 +79,15 @@ addopts = "-q"
 [tool.ruff]
 line-length = 110
 target-version = "py311"
+# written by scripts/build_notebooks.py as Colab shows them (forms), checked by its --check
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["primvaria", "primvaria_contract"]
+
+[tool.ruff.lint.per-file-ignores]
+# the notebooks' cells are written as they read in Colab, form lines included
+"scripts/build_notebooks.py" = ["E501"]

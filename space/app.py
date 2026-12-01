@@ -20,10 +20,10 @@ import tempfile
 from pathlib import Path
 
 import gradio as gr
-from preview import to_glb
 
 import primvaria
 from primvaria.generate import quincaillerie_preset
+from primvaria.preview import to_glb
 
 GENERATORS = ["filaire", "quincaillerie", "granulaire", "maillage"]
 AUTHOR, LICENSE = "Primvaria (generated)", "CC-BY-4.0"
@@ -43,7 +43,7 @@ def _options(generator: str, given: dict) -> dict:
         if option is None or name in FIXED:
             raise gr.Error(f"{generator} has no option {name!r}; it has: {', '.join(sorted(described))}")
         default = option["default"]
-        if isinstance(default, list):
+        if isinstance(default, (list, tuple)):
             default = ",".join(map(str, default))
         if value in (None, "") or value == default:
             continue
@@ -160,7 +160,7 @@ def _option_component(name: str, option: dict):
         return gr.Number(
             value=default, label=label, info=info, precision=0 if option["type"] == "int" else None
         )
-    if isinstance(default, list):
+    if isinstance(default, (list, tuple)):
         default = ",".join(map(str, default))
     return gr.Textbox(value=default or "", label=label, info=info)
 

@@ -73,3 +73,16 @@ def test_describe_says_what_generate_takes(generator):
         for name in d["presets"]:
             quincaillerie_preset(name)
         assert 30.0 in d["lengths"]["ISO4762_M8"]
+
+
+def test_previews(tmp_path):
+    if not _installed("quincaillerie"):
+        pytest.skip("quincaillerie not installed")
+    from primvaria.preview import to_glb, to_png
+
+    result = primvaria.generate("quincaillerie", "ISO4032_M6", out=tmp_path, count=1)
+    row = result.instances[0]
+    png = to_png(result.folder / row["file"], row["prim"], tmp_path / "a.png")
+    assert png.read_bytes()[:4] == b"\x89PNG"
+    glb = to_glb(result.files, tmp_path / "pack.glb")
+    assert glb.read_bytes()[:4] == b"glTF"
