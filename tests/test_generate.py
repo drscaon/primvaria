@@ -54,3 +54,22 @@ def test_quincaillerie_names():
     assert quincaillerie_preset("Holder_CR2032") == ("holder", "CR2032", None)
     with pytest.raises(ValueError, match="not a Quincaillerie asset name"):
         quincaillerie_preset("M8 screw")
+
+
+@pytest.mark.parametrize("generator", ["granulaire", "maillage", "filaire", "quincaillerie"])
+def test_describe_says_what_generate_takes(generator):
+    if not _installed(generator):
+        pytest.skip(f"{generator} not installed")
+    d = primvaria.describe(generator)
+    assert d["presets"] and d["version"]
+    assert 1 <= d["count"]["max"] and d["count"]["option"] in ("count", "shapes")
+    assert set(d["options"]) == set(primvaria.options(generator))
+    for name, option in d["options"].items():
+        assert option["type"] in {"bool", "int", "float", "str", "choice"}, name
+        if option["type"] == "choice":
+            assert option["choices"], name
+    if generator == "quincaillerie":
+        # every catalogue name is one generate() reads, and threaded parts list their lengths
+        for name in d["presets"]:
+            quincaillerie_preset(name)
+        assert 30.0 in d["lengths"]["ISO4762_M8"]

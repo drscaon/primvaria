@@ -154,6 +154,7 @@ result.instances  # one row per asset: what was drawn and what was measured
 primvaria.generate("quincaillerie", "ISO4762_M8x30", count=10, usdz=True)
 primvaria.generate("granulaire", "rice", count=5, simready=True, author="Me", license="CC-BY-4.0")
 primvaria.options("granulaire")  # the options a generator takes
+primvaria.describe("quincaillerie")  # presets, count, each option's type, default and choices
 ```
 
 `preset` is the generator's preset (`rice`, `napkin`, `usb_c`), or for
