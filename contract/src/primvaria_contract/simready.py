@@ -83,10 +83,10 @@ def add_arguments(parser) -> None:
     parser.add_argument("--license", help="licence written in the SimReady metadata, e.g. CC-BY-4.0")
 
 
-def check_arguments(parser, args) -> None:
+def check_arguments(args) -> None:
     """Refuse --simready without an author and a licence, before anything is generated."""
     if getattr(args, "simready", False) and not (args.author and args.license):
-        parser.error("--simready needs --author and --license: the export does not invent them")
+        raise SystemExit("--simready needs --author and --license: the export does not invent them")
 
 
 def _rows(pack: Path) -> list[dict]:
