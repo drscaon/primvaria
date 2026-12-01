@@ -1,0 +1,4 @@
+# the suite from its repository until primvaria.describe is released (then: primvaria>=0.8.0b1)
+primvaria @ git+https://github.com/drscaon/primvaria
+gradio[mcp]>=6.0
+trimesh>=4.0
