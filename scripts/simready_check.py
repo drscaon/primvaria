@@ -7,12 +7,15 @@ main file under the given folders (engine layers and material libraries left out
 validator opens a file with all it composes) and writes a report: which requirements each
 generator meets and which it does not, with the validator's own reason.
 
-The report is information, not a gate: the suite's packs are scenes (/World with a ground and
-many assets) with their engine layers beside them, where the profile describes one prop per
-folder with its runtimes as variant sets. What does not pass, and why, is in docs/simready.md::
+The packs themselves are scenes (/World with a ground and many assets) with their engine layers
+beside them, where the profile describes one prop per folder: on them the report is
+information. With ``--export``, every pack found is first exported the way ``generate
+--simready`` does (primvaria_contract.simready, each generator's own category table), and only
+the exported assets are checked: then any asset that does not pass fails the run
+(docs/simready.md)::
 
     python scripts/simready_check.py packs                    # report on packs/
-    python scripts/simready_check.py packs --validator .simready/bin/simready-validate
+    python scripts/simready_check.py packs --export --validator .simready/bin/simready-validate
 """
 
 from __future__ import annotations
@@ -38,10 +41,65 @@ def main_files(folders: list[Path]) -> list[Path]:
     found = []
     for folder in folders:
         for f in sorted(folder.rglob("*.usd[ac]")):
-            if f.stem.endswith(ENGINE_LAYERS) or "materials" in f.parts:
+            if f.stem.endswith(ENGINE_LAYERS) or "materials" in f.parts or "simready" in f.parts:
                 continue
             found.append(f)
     return found
+
+
+def describers() -> dict:
+    """Each generator's SimReady description (the table its --simready uses); Maillage has none."""
+    from filaire import cli as filaire
+    from granulaire import cli as granulaire
+    from quincaillerie import cli as quincaillerie
+
+    from primvaria_contract import simready
+
+    return {
+        "granulaire": simready.by_class(granulaire.SIMREADY, granulaire.SIMREADY_PRESETS),
+        "filaire": simready.by_class(filaire.SIMREADY),
+        "quincaillerie": simready.by_class(quincaillerie.SIMREADY),
+    }
+
+
+def first(describe, n: int):
+    """``describe`` for the first n assets it accepts, None after: a sample of each pack."""
+    taken = []
+
+    def sample(row):
+        what = describe(row)
+        if what is None or len(taken) >= n:
+            return None
+        taken.append(row)
+        return what
+
+    return sample
+
+
+def export(folders: list[Path], per_pack: int = 3) -> list[Path]:
+    """Export every pack under the folders (a folder with an instances.csv) as --simready does,
+    its first ``per_pack`` assets; returns the exported assets' files."""
+    import csv
+
+    from primvaria_contract import simready
+
+    describe = describers()
+    files = []
+    for folder in folders:
+        for table in sorted(folder.rglob("instances.csv")):
+            if "simready" in table.parts:
+                continue
+            with open(table, newline="", encoding="utf-8") as f:
+                head = next(csv.DictReader(f), None)
+            if not head or head.get("generator") not in describe:
+                continue
+            files += simready.export_pack(
+                table.parent,
+                author="Primvaria CI",
+                license="CC-BY-4.0",
+                describe=first(describe[head["generator"]], per_pack),
+            )
+    return files
 
 
 def generator_of(path: Path) -> str:
@@ -83,7 +141,7 @@ def blocking(summary: dict) -> dict[str, str]:
 
 def report(results: dict[str, list[tuple[Path, dict[str, str]]]], profile: str, version: str) -> str:
     lines = [f"# SimReady {profile} {version}", ""]
-    lines += ["Not met is expected for now: see docs/simready.md in primvaria. One row per requirement", ""]
+    lines += ["See docs/simready.md in primvaria. One row per requirement not met", ""]
     for gen in sorted(results):
         files = results[gen]
         passed = sum(1 for _, b in files if not b)
@@ -108,9 +166,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--profile", default=PROFILE)
     parser.add_argument("--version", default=VERSION)
     parser.add_argument("--report", type=Path, help="markdown report (default: <first folder>/simready.md)")
+    parser.add_argument(
+        "--export",
+        action="store_true",
+        help="export the packs as --simready does, check only those, fail on any",
+    )
+    parser.add_argument("--per-pack", type=int, default=3, help="with --export: assets exported per pack")
     args = parser.parse_args(argv)
     results: dict[str, list] = defaultdict(list)
-    for f in main_files(args.folders):
+    files = export(args.folders, args.per_pack) if args.export else main_files(args.folders)
+    for f in files:
         summary = validate(f, args.validator, args.profile, args.version)
         if not summary:
             print(f"{f}: no result from the validator", file=sys.stderr)
@@ -120,6 +185,12 @@ def main(argv: list[str] | None = None) -> int:
     target = args.report or args.folders[0] / "simready.md"
     target.write_text(text, encoding="utf-8")
     print(text)
+    if args.export:
+        failed = [f for files in results.values() for f, found in files if found]
+        checked = sum(len(files) for files in results.values())
+        if failed or not checked:
+            print(f"{len(failed)} of {checked} exported assets do not meet {args.profile}", file=sys.stderr)
+            return 1
     return 0
 
 

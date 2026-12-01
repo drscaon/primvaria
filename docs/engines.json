@@ -1,5 +1,5 @@
 {
-  "updated": "27 November 2026",
+  "updated": "1 December 2026",
   "engines": [
     {"key": "validators", "title": "OpenUSD validators"},
     {"key": "blender", "title": "Blender"},
@@ -18,7 +18,7 @@
       "newton": {"status": "tested", "readme": "tested: mass, settling", "site": "every preset, from its Newton layer: mass as the pack, at rest on the ground after 2 s (XPBD)"},
       "isaac": {"status": "not yet", "readme": "not yet", "site": "standard UsdPhysics rigid bodies"},
       "omniphysics": {"status": "exported", "readme": "exported, not run", "site": "peanuts, tomatoes: a layer over the file, structure checked; not run"},
-      "simready": {"status": "not met", "readme": "checked: packaging not met", "site": "checked on CPU with NVIDIA's validator: labels, materials, ground and UsdPhysics pass; a pack is a scene with its engine layers beside it, not one prop per folder with a thumbnail and metadata (docs/simready.md)"}
+      "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA's validator on CPU; the default packs stay scenes (docs/simready.md)"}
     },
     "maillage": {
       "facts": "{presets} presets · {fabrics} fabrics",
@@ -38,7 +38,7 @@
       "newton": {"status": "differs", "readme": "read, mass; holds its shape, bend set by XPBD's iteration count", "site": "every preset read from its Newton layer, mass as the pack; a USB-C sample held flat at one end drops 13.4 / 5.1 / 3.4 mm at 5 / 20 / 50 XPBD iterations, beam theory 13.8 mm: Newton's XPBD does not carry its constraint multipliers across iterations, so a drive's stiffness grows with them"},
       "isaac": {"status": "not yet", "readme": "not yet", "site": "UsdPhysics joints, PhysX layer over each file"},
       "omniphysics": {"status": "n/a", "readme": "n/a", "site": ""},
-      "simready": {"status": "not met", "readme": "checked: packaging not met", "site": "checked on CPU with NVIDIA's validator: labels, materials, ground and UsdPhysics pass; a pack is a scene with its engine layers beside it, not one prop per folder with a thumbnail and metadata (docs/simready.md)"}
+      "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA's validator on CPU; the default packs stay scenes (docs/simready.md)"}
     },
     "quincaillerie": {
       "facts": "M3–M12 · {assets} catalogue assets",
@@ -48,7 +48,7 @@
       "newton": {"status": "tested", "readme": "tested: mass, drop", "site": "every part and holder, from its Newton layer: mass as the pack, at rest after a 5 cm drop (XPBD)"},
       "isaac": {"status": "not yet", "readme": "not yet", "site": "UsdPhysics, PhysX layer over each file"},
       "omniphysics": {"status": "n/a", "readme": "n/a", "site": ""},
-      "simready": {"status": "not met", "readme": "checked: packaging not met", "site": "checked on CPU with NVIDIA's validator: labels, materials, ground and UsdPhysics pass; each part is a file of its own, but shares a material library one folder up and carries no thumbnail, metadata or forward direction (docs/simready.md)"}
+      "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA's validator on CPU; the default packs stay scenes (docs/simready.md)"}
     }
   }
 }
