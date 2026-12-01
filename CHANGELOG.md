@@ -7,6 +7,10 @@ pre-release versions.
 
 ## [Unreleased]
 
+### Changed
+
+- The site leads with Filaire (PRV-53): a "Start with a cable" section under the hero (four plugs before their receptacles, what Filaire covers, how its clearances are sourced, what is checked in which engine, "Try Filaire in Colab"); the generators listed Filaire, Quincaillerie, Granulaire, Maillage, here and in the README.
+
 ### Added
 
 - Try it without installing (PRV-54): `notebooks/try_primvaria.ipynb` and one per generator, for Google Colab's free CPU: pick an asset in a form (every preset of the four generators), generate variations, see each one drawn and the pack in 3D, the table of what was drawn and measured, download the pack; `.usdz` and SimReady on request. "Try it in Colab" on the site's home page, beside each generator, and as a README badge. Written by `scripts/build_notebooks.py` from `describe`; CI checks they are current.

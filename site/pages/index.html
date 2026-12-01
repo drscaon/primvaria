@@ -1,7 +1,7 @@
 <section class="hero"><div class="wrap">
   <p class="eyebrow">OpenUSD asset generators · open source · MIT</p>
   <h1>Physics-ready variability for Physical AI, in OpenUSD.</h1>
-  <p class="lede">Open-source procedural OpenUSD asset generators for robot simulation, covering the objects robots struggle with most: grains, cloth, cables and small mechanical parts. No two instances are the same, every value is measured, and every preset is checked in real engines before it ships.</p>
+  <p class="lede">Open-source procedural OpenUSD asset generators for robot simulation, covering the objects robots struggle with most: cables, small mechanical parts, grains and cloth. No two instances are the same, every value is measured, and every preset is checked in real engines before it ships.</p>
   <div class="install">
     <div class="cmd"><span id="cmd">pip install primvaria</span><button type="button" data-copy="cmd">Copy</button></div>
     <a class="btn" href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_primvaria.ipynb">Try it in Colab</a>
@@ -9,6 +9,23 @@
     <a class="btn" href="https://pypi.org/project/primvaria/">PyPI</a>
   </div>
   <div class="facts"><span>4 generators</span><span>OpenUSD + UsdPhysics</span><span>Blender · MuJoCo · Isaac Sim</span><span>runs on CPU</span></div>
+</div></section>
+
+<section id="filaire" class="feature"><div class="wrap feature-grid">
+  <div>
+    <h2>Start with a cable</h2>
+    <p class="lede" style="margin-top:0">Plugging a cable in is still hard for a robot. Filaire generates the cable and what it plugs into, as OpenUSD with physics, ready to test in an engine.</p>
+    <ul class="points">
+      <li><b>Male and female, with what they plug into.</b> 24 presets, 29 connector families: USB-C, HDMI, M12, BNC with its bayonet lock, the battery and servo leads of robots and drones, coiled cords.</li>
+      <li><b>Clearances you can trust.</b> The gap between plug and receptacle comes from published dimensions where they exist (USB-C, USB-A, HDMI, 3.5 mm jack) and is an estimate, said as such, elsewhere. It varies per cable and is recorded with it.</li>
+      <li><b>Checked in engines.</b> Drop, sag, coil, insertion and bayonet lock in MuJoCo, drop in Blender. The <a href="/engines/">engine matrix</a> says what is not tested yet.</li>
+    </ul>
+    <div class="install">
+      <a class="btn" href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_filaire.ipynb">Try Filaire in Colab</a>
+      <a class="btn" href="/filaire/">Documentation</a>
+    </div>
+  </div>
+  <img src="/filaire_connectors.jpg" alt="Four Filaire plugs in front of their receptacles: USB-C, HDMI, M12 and a battery plug" width="1100" height="890" loading="lazy">
 </div></section>
 
 <section id="demo" class="demo"><div class="wrap">
@@ -41,24 +58,6 @@
   <p class="lede" style="margin-top:0">Each is its own package, released on its own schedule. <code style="font:14px var(--f-mono)">pip install primvaria</code> installs all four and one command line.</p>
   <div class="gens">
     <article class="gen">
-      <a class="shot" href="/granulaire/" tabindex="-1" aria-hidden="true"><img src="/img/granulaire.jpg" alt="Grains of every Granulaire preset, dry to saturated" loading="lazy" width="1200" height="675"></a>
-      <div class="body">
-        <div class="name"><h3><a href="/granulaire/">Granulaire</a></h3><span class="fr">granular · grainy</span></div>
-        <p>Procedural granular assets: sand, gravel, pebbles, seeds, fruit, pellets and regolith with measured shapes, sizes, masses and four moisture states.</p>
-        <span class="num">25 presets · 0.07 mm to 5 cm</span>
-        <div class="links"><code>pip install granulaire</code><a href="/granulaire/">Documentation</a><a href="https://github.com/drscaon/granulaire">GitHub</a><a href="https://pypi.org/project/granulaire/">PyPI</a><a href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_granulaire.ipynb">Try in Colab</a></div>
-      </div>
-    </article>
-    <article class="gen">
-      <a class="shot" href="/maillage/" tabindex="-1" aria-hidden="true"><img src="/img/maillage.jpg" alt="One piece of each Maillage preset: towels, napkins, tablecloths, sheets, scarves and a flag" loading="lazy" width="1200" height="675"></a>
-      <div class="body">
-        <div class="name"><h3><a href="/maillage/">Maillage</a></h3><span class="fr">mesh · knit stitch</span></div>
-        <p>Procedural cloth assets: towels, napkins, tablecloths, sheets, scarves and flags in real sizes and fabrics, meshed for cloth solvers, with engine-neutral stiffness.</p>
-        <span class="num">12 presets · 11 fabrics</span>
-        <div class="links"><code>pip install maillage</code><a href="/maillage/">Documentation</a><a href="https://github.com/drscaon/maillage">GitHub</a><a href="https://pypi.org/project/maillage/">PyPI</a><a href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_maillage.ipynb">Try in Colab</a></div>
-      </div>
-    </article>
-    <article class="gen">
       <a class="shot" href="/filaire/" tabindex="-1" aria-hidden="true"><img src="/img/filaire.jpg" alt="One cable of each of the 20 Filaire presets, from mains cords and USB to BNC coax and servo, battery and balance leads" loading="lazy" width="1200" height="675"></a>
       <div class="body">
         <div class="name"><h3><a href="/filaire/">Filaire</a></h3><span class="fr">wired · wireframe</span></div>
@@ -74,6 +73,24 @@
         <p>Procedural hardware assets: threaded screws, nuts and washers, battery cells and their holders, where tolerances, defects and wear change how parts really behave.</p>
         <span class="num">M3–M12 · 55 catalogue assets</span>
         <div class="links"><code>pip install quincaillerie</code><a href="/quincaillerie/">Documentation</a><a href="https://github.com/drscaon/quincaillerie">GitHub</a><a href="https://pypi.org/project/quincaillerie/">PyPI</a><a href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_quincaillerie.ipynb">Try in Colab</a></div>
+      </div>
+    </article>
+    <article class="gen">
+      <a class="shot" href="/granulaire/" tabindex="-1" aria-hidden="true"><img src="/img/granulaire.jpg" alt="Grains of every Granulaire preset, dry to saturated" loading="lazy" width="1200" height="675"></a>
+      <div class="body">
+        <div class="name"><h3><a href="/granulaire/">Granulaire</a></h3><span class="fr">granular · grainy</span></div>
+        <p>Procedural granular assets: sand, gravel, pebbles, seeds, fruit, pellets and regolith with measured shapes, sizes, masses and four moisture states.</p>
+        <span class="num">25 presets · 0.07 mm to 5 cm</span>
+        <div class="links"><code>pip install granulaire</code><a href="/granulaire/">Documentation</a><a href="https://github.com/drscaon/granulaire">GitHub</a><a href="https://pypi.org/project/granulaire/">PyPI</a><a href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_granulaire.ipynb">Try in Colab</a></div>
+      </div>
+    </article>
+    <article class="gen">
+      <a class="shot" href="/maillage/" tabindex="-1" aria-hidden="true"><img src="/img/maillage.jpg" alt="One piece of each Maillage preset: towels, napkins, tablecloths, sheets, scarves and a flag" loading="lazy" width="1200" height="675"></a>
+      <div class="body">
+        <div class="name"><h3><a href="/maillage/">Maillage</a></h3><span class="fr">mesh · knit stitch</span></div>
+        <p>Procedural cloth assets: towels, napkins, tablecloths, sheets, scarves and flags in real sizes and fabrics, meshed for cloth solvers, with engine-neutral stiffness.</p>
+        <span class="num">12 presets · 11 fabrics</span>
+        <div class="links"><code>pip install maillage</code><a href="/maillage/">Documentation</a><a href="https://github.com/drscaon/maillage">GitHub</a><a href="https://pypi.org/project/maillage/">PyPI</a><a href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_maillage.ipynb">Try in Colab</a></div>
       </div>
     </article>
   </div>

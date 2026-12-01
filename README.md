@@ -22,7 +22,7 @@
 </p>
 
 Primvaria is a suite of procedural asset generators for the objects robots
-struggle with most: grains, cloth, cables and small mechanical parts. Every
+struggle with most: cables, small mechanical parts, grains and cloth. Every
 generator follows the same approach: **distributions instead of one shape**
 (no two generated instances are the same, and what was drawn is written down
 as ground truth), **measured outputs** (mass, shape, stiffness are measured on
@@ -48,10 +48,10 @@ Latin for "diverse things".
 
 | | Generator | Assets | Physics |
 |---|---|---|---|
-| ![Granulaire](https://raw.githubusercontent.com/drscaon/granulaire/main/docs/images/moisture_gallery.png) | [**Granulaire**](https://github.com/drscaon/granulaire) | sand, gravel, pebbles, seeds, fruit, pellets, packing peanuts; measured shapes, masses and moisture | rigid bodies, pile test in Blender and MuJoCo; deformables for OmniPhysics |
-| ![Maillage](https://raw.githubusercontent.com/drscaon/maillage/main/docs/images/blender_drape.jpg) | [**Maillage**](https://github.com/drscaon/maillage) | towels, napkins, tablecloths, sheets, scarves, flags; real sizes, fabrics and masses | cloth meshes with engine-neutral stiffness; drape test in Blender and MuJoCo; OmniPhysics surface deformables |
 | ![Filaire](https://raw.githubusercontent.com/drscaon/filaire/main/docs/images/hero.jpg) | [**Filaire**](https://github.com/drscaon/filaire) | standard cables, BNC coaxial leads, robot and drone leads (servo, battery, balance, jumper) with male and female connectors and the receptacles they plug into | rigid-segment chains with joints; drop, sag, insertion and bayonet-lock tests in MuJoCo, drop in Blender |
 | ![Quincaillerie](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/fasteners.jpg) | [**Quincaillerie**](https://github.com/drscaon/quincaillerie) | metric screws, nuts and washers with modelled threads; battery cells and their holders | rigid bodies, springs and clips; drop, screwing and insertion tests in MuJoCo and Blender |
+| ![Granulaire](https://raw.githubusercontent.com/drscaon/granulaire/main/docs/images/moisture_gallery.png) | [**Granulaire**](https://github.com/drscaon/granulaire) | sand, gravel, pebbles, seeds, fruit, pellets, packing peanuts; measured shapes, masses and moisture | rigid bodies, pile test in Blender and MuJoCo; deformables for OmniPhysics |
+| ![Maillage](https://raw.githubusercontent.com/drscaon/maillage/main/docs/images/blender_drape.jpg) | [**Maillage**](https://github.com/drscaon/maillage) | towels, napkins, tablecloths, sheets, scarves, flags; real sizes, fabrics and masses | cloth meshes with engine-neutral stiffness; drape test in Blender and MuJoCo; OmniPhysics surface deformables |
 
 Each generator is its own package, released on its own schedule. Primvaria
 installs them together and gives them one command line.
