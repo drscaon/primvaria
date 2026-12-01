@@ -28,10 +28,13 @@ from primvaria_contract.pack import read_manifest, read_table
 
 from .suite import get_member
 
-__all__ = ["generate", "Result", "options", "quincaillerie_preset"]
+__all__ = ["generate", "Result", "describe", "options", "quincaillerie_preset", "LIMITS"]
 
 # what each generator calls the number of distinct assets drawn
 COUNT_OPTION = {"granulaire": "shapes", "maillage": "count", "filaire": "count", "quincaillerie": "count"}
+# the most distinct assets a request asks for, where a shared machine runs it (the Hugging Face
+# Space): enough to see the variation, little enough for a minute of CPU. Not enforced here.
+LIMITS = {"granulaire": 50, "maillage": 4, "filaire": 6, "quincaillerie": 10}
 # options generate() sets itself, from its own arguments
 OWN = {"preset", "seed", "out", "count", "shapes", "kind", "key", "help", "length"}
 # Quincaillerie's asset names: their prefix gives the kind
@@ -74,10 +77,80 @@ def options(generator: str) -> dict[str, str]:
         longs = [s for s in action.option_strings if s.startswith("--") and not s.startswith("--no-")]
         if not longs or action.dest in OWN:
             continue
-        found[longs[0][2:].replace("-", "_")] = (action.help or "").replace(
-            "%(default)s", str(action.default)
-        )
+        found[longs[0][2:].replace("-", "_")] = options_help(action)
     return found
+
+
+def _kind(action: argparse.Action) -> dict:
+    """An option's value as a form would ask for it: type, default, choices."""
+    if isinstance(action, argparse.BooleanOptionalAction) or action.nargs == 0:
+        return {"type": "bool", "default": bool(action.default)}
+    found = {"type": "str", "default": action.default}
+    if action.type in (int, float):
+        found["type"] = action.type.__name__
+    if action.choices is not None:
+        found["type"], found["choices"] = "choice", list(action.choices)
+    return found
+
+
+def _quincaillerie_catalogue() -> tuple[list[str], dict[str, list[float]]]:
+    """Quincaillerie's catalogue names, and the standard lengths of each threaded kind and size."""
+    from quincaillerie import catalog
+    from quincaillerie.generator import catalog_parts
+
+    names = [catalog.asset_name(p.kind, p.key, getattr(p, "length", None)) for p in catalog_parts()]
+    lengths = {}
+    for size in catalog.SIZES:
+        lengths[f"ISO4017_{size}"] = [float(x) for x in catalog.LENGTHS]
+        lengths[f"ISO4014_{size}"] = [float(x) for x in catalog.BOLT[size]["lengths"]]
+        lengths[f"ISO4762_{size}"] = [float(x) for x in catalog.CAP_SCREW[size]["lengths"]]
+    return names, lengths
+
+
+def describe(generator: str) -> dict:
+    """What a generator offers, for a form or an agent: its presets, how many assets it draws, and
+    each option with its type, default and choices.
+
+    Returns ``{"generator", "version", "presets", "lengths", "count", "options"}``. ``presets``
+    are the names ``generate`` takes; for Quincaillerie, its catalogue (``ISO4762_M8x30``...),
+    where a threaded part also takes another length by name, from ``lengths``
+    (``{"ISO4762_M8": [8.0, 10.0, ...]}``). ``count`` is ``{"option", "default", "min", "max"}``,
+    ``max`` being ``LIMITS``, a bound for shared machines that ``generate`` does not enforce.
+    ``options`` is ``{python name: {"help", "type", "default", "choices"?}}``, type one of bool,
+    int, float, str, choice.
+    """
+    member = get_member(generator)
+    parser = _generate_parser(generator)
+    actions = {a.dest: a for a in parser._actions}
+    if generator == "quincaillerie":
+        presets, lengths = _quincaillerie_catalogue()
+    else:
+        presets, lengths = sorted(actions["preset"].choices), {}
+    count = actions[COUNT_OPTION[generator]]
+    described = {}
+    for action in parser._actions:
+        longs = [s for s in action.option_strings if s.startswith("--") and not s.startswith("--no-")]
+        if not longs or action.dest in OWN:
+            continue
+        name = longs[0][2:].replace("-", "_")
+        described[name] = {"help": options_help(action), **_kind(action)}
+    return {
+        "generator": generator,
+        "version": member.installed_version,
+        "presets": presets,
+        "lengths": lengths,
+        "count": {
+            "option": COUNT_OPTION[generator],
+            "default": count.default,
+            "min": 1,
+            "max": LIMITS[generator],
+        },
+        "options": described,
+    }
+
+
+def options_help(action: argparse.Action) -> str:
+    return (action.help or "").replace("%(default)s", str(action.default))
 
 
 def quincaillerie_preset(name: str) -> tuple[str, str, float | None]:

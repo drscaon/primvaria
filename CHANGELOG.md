@@ -7,6 +7,10 @@ pre-release versions.
 
 ## [Unreleased]
 
+### Added
+
+- `primvaria.describe(generator)`: what a generator offers, for a form or an agent (the Hugging Face Space, PRV-64): its presets (Quincaillerie: its 55-name catalogue, and the standard lengths a threaded part also takes by name), the number of assets it draws with a bound for shared machines (`primvaria.generate.LIMITS`: 50 grain shapes, 4 cloths, 6 cables, 10 parts; not enforced by `generate`), and each option with its type (bool, int, float, str, choice), default and choices.
+
 ## [0.7.0b1] - 2026-12-01 (beta)
 
 ### Added
