@@ -65,10 +65,10 @@ OpenUSD file alone.
 <!-- engines:start -->
 | | OpenUSD validators | Blender | MuJoCo | Newton · CPU | Isaac Sim · PhysX | OmniPhysics deformables | SimReady · Robotics-Prop |
 |---|---|---|---|---|---|---|---|
-| Granulaire | tested | tested: pile | tested: pile | tested: mass, settling | not yet | exported, not run | checked: packaging not met |
+| Granulaire | tested | tested: pile | tested: pile | tested: mass, settling | not yet | exported, not run | tested: --simready |
 | Maillage | tested | tested: drape | tested: flex drape | read, mass, drop; drape not converged in Newton | n/a (cloth) | exported, structure checked, not run | n/a (cloth) |
-| Filaire | tested | tested: drop (add-on) | tested: drop, sag, coil, insertion, bayonet lock | read, mass; holds its shape, bend set by XPBD's iteration count | not yet | n/a | checked: packaging not met |
-| Quincaillerie | tested | tested: drop, assemblies (add-on) | tested: drop, screwing, jam, insertion | tested: mass, drop | not yet | n/a | checked: packaging not met |
+| Filaire | tested | tested: drop (add-on) | tested: drop, sag, coil, insertion, bayonet lock | read, mass; holds its shape, bend set by XPBD's iteration count | not yet | n/a | tested: --simready |
+| Quincaillerie | tested | tested: drop, assemblies (add-on) | tested: drop, screwing, jam, insertion | tested: mass, drop | not yet | n/a | tested: --simready |
 <!-- engines:end -->
 
 Newton runs on CPU in this repository's CI (`scripts/newton_check.py`), every
@@ -152,6 +152,7 @@ result.files  # the OpenUSD files written, in out/usb_c/
 result.instances  # one row per asset: what was drawn and what was measured
 
 primvaria.generate("quincaillerie", "ISO4762_M8x30", count=10, usdz=True)
+primvaria.generate("granulaire", "rice", count=5, simready=True, author="Me", license="CC-BY-4.0")
 primvaria.options("granulaire")  # the options a generator takes
 ```
 
@@ -160,7 +161,7 @@ Quincaillerie the asset's name as its catalogue gives it (`ISO4762_M8x30`,
 `ISO4032_M8`, `Cell_AA`). `count` is the number of distinct assets drawn
 (Granulaire's grain shapes). The other options are the generator's own, by
 their command-line name (`engines="newton"`, `usdz=True`,
-`no_physics=True`); one it does not take is refused with the ones it does.
+`simready=True`, `no_physics=True`); one it does not take is refused with the ones it does.
 The function calls the generator's own command line, so it behaves exactly
 as the command does. Each generator can also be imported directly
 (`from granulaire import generate_scene, write_outputs`).

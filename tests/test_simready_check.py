@@ -36,3 +36,16 @@ def test_the_report_counts_files_per_requirement():
     results = {"granulaire": [(Path("a.usdc"), {"NP.005": "one file"}), (Path("b.usdc"), {})]}
     text = check.report(results, "Robotics-Prop", "5.0.0")
     assert "1 of 2 files meet the profile" in text and "| `NP.005` | 1 | one file |" in text
+
+
+def test_exports_are_left_out_of_the_pack_report(tmp_path):
+    (tmp_path / "p/simready/a").mkdir(parents=True)
+    (tmp_path / "p/simready/a/a.usda").write_text("#usda 1.0\n")
+    (tmp_path / "p/x.usdc").write_text("#usda 1.0\n")
+    assert [f.name for f in check.main_files([tmp_path])] == ["x.usdc"]
+
+
+def test_a_sample_of_each_pack():
+    sample = check.first(lambda row: None if row["k"] == "socket" else ("c", "Q1", (1, 0, 0)), 2)
+    rows = [{"k": "socket"}, {"k": "cable"}, {"k": "cable"}, {"k": "cable"}]
+    assert [sample(r) is not None for r in rows] == [False, True, True, False]
