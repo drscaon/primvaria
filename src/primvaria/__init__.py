@@ -7,6 +7,7 @@ try:
 except PackageNotFoundError:  # running from a source tree without installing
     __version__ = "0.0.0+unknown"
 
+from .generate import Result, generate, options
 from .suite import MEMBERS, Member, get_member
 
-__all__ = ["MEMBERS", "Member", "get_member", "__version__"]
+__all__ = ["MEMBERS", "Member", "Result", "generate", "get_member", "options", "__version__"]

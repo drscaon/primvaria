@@ -1,0 +1,181 @@
+"""One Python entry point for the four generators: ``primvaria.generate``.
+
+Each generator has its own command line, with names that differ (Granulaire draws ``--shapes``
+where the others draw ``--count``; Quincaillerie takes a kind and a size where the others take a
+preset). ``generate`` gives them one signature, calls the generator's own command line, which is
+tested and checks its options, and reads the pack it wrote back with primvaria-contract::
+
+    import primvaria
+    result = primvaria.generate("filaire", "usb_c", seed=3, count=2, engines="newton")
+    result.files        # the OpenUSD files written
+    result.instances    # one row per asset: what was drawn and what was measured
+
+Options are the generator's own command-line options in Python form: ``engines="newton"`` for
+``--engines newton``, ``usdz=True`` for ``--usdz``, ``no_physics=True`` for ``--no-physics``. An
+option the generator does not take is refused with the ones it does.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from primvaria_contract.pack import read_manifest, read_table
+
+from .suite import get_member
+
+__all__ = ["generate", "Result", "options", "quincaillerie_preset"]
+
+# what each generator calls the number of distinct assets drawn
+COUNT_OPTION = {"granulaire": "shapes", "maillage": "count", "filaire": "count", "quincaillerie": "count"}
+# options generate() sets itself, from its own arguments
+OWN = {"preset", "seed", "out", "count", "shapes", "kind", "key", "help", "length"}
+# Quincaillerie's asset names: their prefix gives the kind
+QUINCAILLERIE_KINDS = {
+    "ISO4017": "screw",
+    "ISO4014": "bolt",
+    "ISO4762": "cap_screw",
+    "ISO4032": "nut",
+    "ISO7089": "washer",
+    "Cell": "cell",
+    "Holder": "holder",
+}
+
+
+@dataclass
+class Result:
+    """What ``generate`` wrote: the pack folder, its OpenUSD files, and the pack read back."""
+
+    generator: str
+    preset: str
+    folder: Path
+    files: list[Path] = field(default_factory=list)
+    manifest: dict = field(default_factory=dict)
+    instances: list[dict] = field(default_factory=list)
+
+
+def _generate_parser(generator: str) -> argparse.ArgumentParser:
+    """The ``generate`` subcommand's parser of a generator."""
+    parser = get_member(generator).cli_module().build_parser()
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction) and "generate" in action.choices:
+            return action.choices["generate"]
+    raise LookupError(f"{generator} has no generate command")
+
+
+def options(generator: str) -> dict[str, str]:
+    """The options ``generate`` passes on to a generator: {python name: what it does}."""
+    found = {}
+    for action in _generate_parser(generator)._actions:
+        longs = [s for s in action.option_strings if s.startswith("--") and not s.startswith("--no-")]
+        if not longs or action.dest in OWN:
+            continue
+        found[longs[0][2:].replace("-", "_")] = (action.help or "").replace(
+            "%(default)s", str(action.default)
+        )
+    return found
+
+
+def quincaillerie_preset(name: str) -> tuple[str, str, float | None]:
+    """Kind, size and length of a Quincaillerie asset name: ``ISO4762_M8x30`` is a cap screw M8 of
+    30 mm, ``ISO4032_M8`` a nut, ``Cell_AA`` a cell, ``Holder_AA`` its holder."""
+    m = re.fullmatch(r"(ISO\d+|Cell|Holder)_([A-Za-z0-9]+?)(?:x(\d+(?:\.\d+)?))?", name)
+    if not m or m.group(1) not in QUINCAILLERIE_KINDS:
+        known = ", ".join(f"{k}_..." for k in QUINCAILLERIE_KINDS)
+        raise ValueError(f"not a Quincaillerie asset name: {name!r} (names start with {known})")
+    length = float(m.group(3)) if m.group(3) else None
+    return QUINCAILLERIE_KINDS[m.group(1)], m.group(2), length
+
+
+def _option_args(generator: str, given: dict) -> list[str]:
+    parser = _generate_parser(generator)
+    by_name = {}
+    for action in parser._actions:
+        for s in action.option_strings:
+            if s.startswith("--") and not s.startswith("--no-"):
+                by_name[s[2:].replace("-", "_")] = (s, action)
+    args = []
+    for name, value in given.items():
+        if (
+            name.startswith("no_")
+            and name[3:] in by_name
+            and isinstance(by_name[name[3:]][1], argparse.BooleanOptionalAction)
+        ):
+            name, value = name[3:], not value
+        if name in OWN or name not in by_name:
+            known = ", ".join(sorted(options(generator)))
+            raise TypeError(f"{generator}: unknown option {name!r}; known: {known}")
+        flag, action = by_name[name]
+        if isinstance(action, argparse.BooleanOptionalAction):
+            args.append(flag if value else f"--no-{flag[2:]}")
+        elif action.nargs == 0:  # a flag: on or left out
+            if value:
+                args.append(flag)
+        elif value is not None:
+            text = ",".join(map(str, value)) if isinstance(value, (list, tuple, set)) else str(value)
+            args += [flag, text]
+    return args
+
+
+def generate(
+    generator: str,
+    preset: str,
+    seed: int = 0,
+    out: str | Path = "out",
+    count: int | None = None,
+    **opts,
+) -> Result:
+    """Generate assets with one of the suite's generators and return what was written.
+
+    Args:
+        generator: "granulaire", "maillage", "filaire" or "quincaillerie".
+        preset: the generator's preset ("rice", "napkin", "usb_c"); for Quincaillerie, the asset's
+            name as the catalogue gives it ("ISO4762_M8x30", "ISO4032_M8", "Cell_AA").
+        seed: the seed of every draw; the same seed, version and options give the same assets.
+        out: the folder the pack is written in, as <out>/<preset>/.
+        count: how many distinct assets to draw (Granulaire: grain shapes); the generator's
+            default when None.
+        **opts: the generator's other options, by their command-line name in Python form
+            (engines="newton", usdz=True, no_physics=True); see ``primvaria.options(generator)``.
+
+    Returns:
+        Result: the pack folder, the OpenUSD files written, the manifest, and one row per asset
+        with what was drawn and what was measured.
+    """
+    member = get_member(generator)
+    if member.installed_version is None:
+        raise ModuleNotFoundError(f"{generator} is not installed (pip install {generator})")
+    argv = ["generate"]
+    if generator == "quincaillerie":
+        kind, size, length = quincaillerie_preset(preset)
+        argv += [kind, size] + (["--length", f"{length:g}"] if length else [])
+    else:
+        argv += ["--preset", preset]
+    argv += ["--seed", str(seed), "--out", str(out)]
+    if count is not None:
+        argv += [f"--{COUNT_OPTION[generator]}", str(count)]
+    argv += _option_args(generator, opts)
+    stdout, stderr = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        try:
+            code = member.cli_main()(argv)
+        except SystemExit as e:  # argparse refused something
+            code = e.code
+    if code:
+        said = (stderr.getvalue() or stdout.getvalue()).strip().splitlines()
+        reason = next((line for line in reversed(said) if "error" in line.lower()), said[-1] if said else "")
+        raise RuntimeError(f"{generator} {' '.join(argv)} failed: {reason}")
+    folder = Path(out) / preset
+    manifest = read_manifest(folder)
+    return Result(
+        generator=generator,
+        preset=preset,
+        folder=folder,
+        files=[folder / f for f in manifest.get("files", [])],
+        manifest=manifest,
+        instances=read_table(folder),
+    )

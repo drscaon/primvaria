@@ -1,0 +1,56 @@
+"""primvaria.generate: one signature for the four generators, their files and values read back."""
+
+import pytest
+
+import primvaria
+from primvaria.generate import quincaillerie_preset
+
+CASES = [
+    ("granulaire", "rice", {"count": 2, "copies": 1}),
+    ("maillage", "napkin", {"count": 1}),
+    ("filaire", "usb_c", {"count": 1, "engines": "newton"}),
+    ("quincaillerie", "ISO4762_M8x30", {"count": 2}),
+]
+
+
+def _installed(name):
+    return primvaria.get_member(name).installed_version is not None
+
+
+@pytest.mark.parametrize(("generator", "preset", "opts"), CASES, ids=[c[0] for c in CASES])
+def test_one_preset_per_generator(generator, preset, opts, tmp_path):
+    if not _installed(generator):
+        pytest.skip(f"{generator} not installed")
+    result = primvaria.generate(generator, preset, seed=3, out=tmp_path, **opts)
+    assert result.folder == tmp_path / preset
+    assert result.files and all(f.exists() for f in result.files)
+    assert len(result.instances) >= opts["count"]  # Filaire adds its sockets
+    assert {row["generator"] for row in result.instances} == {generator}
+    assert result.manifest["seed"] == 3
+    again = primvaria.generate(generator, preset, seed=3, out=tmp_path / "again", **opts)
+    assert again.instances == result.instances  # the same seed, the same values
+
+
+def test_an_unknown_option_is_refused_with_the_known_ones(tmp_path):
+    if not _installed("filaire"):
+        pytest.skip("filaire not installed")
+    with pytest.raises(TypeError, match="unknown option 'moisture'; known: .*engines"):
+        primvaria.generate("filaire", "usb_c", out=tmp_path, moisture="wet")
+    assert "usdz" in primvaria.options("filaire")
+
+
+def test_a_refused_preset_says_why(tmp_path):
+    if not _installed("granulaire"):
+        pytest.skip("granulaire not installed")
+    with pytest.raises(RuntimeError, match="invalid choice"):
+        primvaria.generate("granulaire", "nope", out=tmp_path)
+
+
+def test_quincaillerie_names():
+    assert quincaillerie_preset("ISO4762_M8x30") == ("cap_screw", "M8", 30.0)
+    assert quincaillerie_preset("ISO4014_M10x60") == ("bolt", "M10", 60.0)
+    assert quincaillerie_preset("ISO4032_M8") == ("nut", "M8", None)
+    assert quincaillerie_preset("Cell_AA") == ("cell", "AA", None)
+    assert quincaillerie_preset("Holder_CR2032") == ("holder", "CR2032", None)
+    with pytest.raises(ValueError, match="not a Quincaillerie asset name"):
+        quincaillerie_preset("M8 screw")
