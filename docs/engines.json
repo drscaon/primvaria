@@ -41,7 +41,7 @@
       "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA's validator on CPU; the default packs stay scenes (docs/simready.md)"}
     },
     "quincaillerie": {
-      "facts": "M3–M12 · {assets} catalogue assets",
+      "facts": "M3–M20 · {assets} catalogue assets",
       "validators": {"status": "tested", "readme": "tested", "site": "whole catalogue, varied instances"},
       "blender": {"status": "tested", "readme": "tested: drop, assemblies (add-on)", "site": "drop and assemblies through the add-on"},
       "mujoco": {"status": "tested", "readme": "tested: drop, screwing, jam, insertion", "site": "drop, screwing, jammed threads, insertion"},
