@@ -115,3 +115,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .channel{background:var(--accent-soft);border-bottom:1px solid var(--line);font-size:.86rem;color:var(--muted);padding:.45rem 0}
 .channel code{font-size:.82rem}
 .channel a{color:inherit}
+
+/* an image slider (README blocks marked carousel): one slide at a time, scroll-snap, arrows and dots */
+.carousel{position:relative;margin:1.4em 0}
+.carousel .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.carousel .slides::-webkit-scrollbar{display:none}
+.carousel .slide{flex:0 0 100%;margin:0;scroll-snap-align:start}
+.carousel .slide img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.carousel figcaption{padding:.7em 1em .9em;color:var(--muted);font-size:14px}
+.carousel .prev,.carousel .next{position:absolute;top:calc(50% - 2.2em);transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.carousel .prev{left:10px}.carousel .next{right:10px}
+.carousel .dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.carousel .dots button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:var(--line);cursor:pointer}
+.carousel .dots button[aria-current]{background:var(--accent)}

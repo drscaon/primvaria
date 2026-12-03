@@ -227,3 +227,18 @@ def test_the_note_names_the_release_and_how_far_main_is_past_it():
     assert "describes Filaire 0.5.0b1, its release of 20 November 2026" in same
     unknown = site_build.channel("filaire", None)
     assert "can be ahead of its release on PyPI" in unknown
+
+
+def test_a_carousel_block_becomes_a_slider():
+    """A README block between carousel markers (a table of images on GitHub) is one slider on the
+    site: a slide per image, its alt text as caption, arrows and dots."""
+    text = (
+        "## Variants\n\n<!-- carousel: start -->\n| | |\n|---|---|\n"
+        "| ![Rust on four finishes](https://example.com/rust.jpg) "
+        "| ![Five wear states](https://example.com/wear.jpg) |\n"
+        "<!-- carousel: end -->\n\nAfter.\n"
+    )
+    page = site_build.render(text, "quincaillerie", "README.md", {})
+    assert page.count('<figure class="slide">') == 2
+    assert "<figcaption>Rust on four finishes</figcaption>" in page and "<table>" not in page
+    assert 'class="prev"' in page and 'class="next"' in page and "<p>After.</p>" in page
