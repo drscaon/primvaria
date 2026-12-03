@@ -44,6 +44,8 @@ QUINCAILLERIE_KINDS = {
     "ISO4762": "cap_screw",
     "ISO4032": "nut",
     "ISO7089": "washer",
+    "ISO8734": "pin",
+    "PinBlock": "pin_block",
     "Cell": "cell",
     "Holder": "holder",
 }
@@ -99,12 +101,20 @@ def _quincaillerie_catalogue() -> tuple[list[str], dict[str, list[float]]]:
     from quincaillerie import catalog
     from quincaillerie.generator import catalog_parts
 
-    names = [catalog.asset_name(p.kind, p.key, getattr(p, "length", None)) for p in catalog_parts()]
+    names = [
+        catalog.asset_name(p.kind, p.key, getattr(p, "length", None), getattr(p, "hole_class", None))
+        if getattr(p, "hole_class", None)
+        else catalog.asset_name(p.kind, p.key, getattr(p, "length", None))
+        for p in catalog_parts()
+    ]
     lengths = {}
     for size in catalog.SIZES:
         lengths[f"ISO4017_{size}"] = [float(x) for x in catalog.LENGTHS]
         lengths[f"ISO4014_{size}"] = [float(x) for x in catalog.BOLT[size]["lengths"]]
         lengths[f"ISO4762_{size}"] = [float(x) for x in catalog.CAP_SCREW[size]["lengths"]]
+    for d, pin in getattr(catalog, "PINS", {}).items():  # dowel pins, from quincaillerie 0.8.0b1
+        lo, hi = pin["lengths"]
+        lengths[f"ISO8734_{d}"] = [float(x) for x in catalog.PIN_LENGTHS if lo <= x <= hi]
     return names, lengths
 
 
@@ -156,8 +166,10 @@ def options_help(action: argparse.Action) -> str:
 
 def quincaillerie_preset(name: str) -> tuple[str, str, float | None]:
     """Kind, size and length of a Quincaillerie asset name: ``ISO4762_M8x30`` is a cap screw M8 of
-    30 mm, ``ISO4032_M8`` a nut, ``Cell_AA`` a cell, ``Holder_AA`` its holder."""
-    m = re.fullmatch(r"(ISO\d+|Cell|Holder)_([A-Za-z0-9]+?)(?:x(\d+(?:\.\d+)?))?", name)
+    30 mm, ``ISO4032_M8`` a nut, ``ISO8734_6x18`` a dowel pin of 6 by 18 mm, ``PinBlock_6F8`` the
+    block of a 6 mm pin with its hole reamed F8 (size ``6F8``), ``Cell_AA`` a cell, ``Holder_AA``
+    its holder."""
+    m = re.fullmatch(r"(ISO\d+|PinBlock|Cell|Holder)_([A-Za-z0-9]+?)(?:x(\d+(?:\.\d+)?))?", name)
     if not m or m.group(1) not in QUINCAILLERIE_KINDS:
         known = ", ".join(f"{k}_..." for k in QUINCAILLERIE_KINDS)
         raise ValueError(f"not a Quincaillerie asset name: {name!r} (names start with {known})")
@@ -226,7 +238,11 @@ def generate(
     argv = ["generate"]
     if generator == "quincaillerie":
         kind, size, length = quincaillerie_preset(preset)
-        argv += [kind, size] + (["--length", f"{length:g}"] if length else [])
+        if kind == "pin_block":  # 6F8: a 6 mm pin's block, its hole reamed F8
+            size, hole_class = size[:-2], size[-2:]
+            argv += [kind, size, "--hole-class", hole_class]
+        else:
+            argv += [kind, size] + (["--length", f"{length:g}"] if length else [])
     else:
         argv += ["--preset", preset]
     argv += ["--seed", str(seed), "--out", str(out)]

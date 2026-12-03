@@ -52,6 +52,8 @@ def test_quincaillerie_names():
     assert quincaillerie_preset("ISO4032_M8") == ("nut", "M8", None)
     assert quincaillerie_preset("Cell_AA") == ("cell", "AA", None)
     assert quincaillerie_preset("Holder_CR2032") == ("holder", "CR2032", None)
+    assert quincaillerie_preset("ISO8734_6x18") == ("pin", "6", 18.0)
+    assert quincaillerie_preset("PinBlock_6H7") == ("pin_block", "6H7", None)
     with pytest.raises(ValueError, match="not a Quincaillerie asset name"):
         quincaillerie_preset("M8 screw")
 
@@ -73,6 +75,16 @@ def test_describe_says_what_generate_takes(generator):
         for name in d["presets"]:
             quincaillerie_preset(name)
         assert 30.0 in d["lengths"]["ISO4762_M8"]
+        assert "ISO8734_6x18" in d["presets"] and "PinBlock_6F8" in d["presets"]
+        assert d["lengths"]["ISO8734_6"][0] == 14.0
+
+
+def test_a_pin_block_takes_its_hole_class(tmp_path):
+    if not _installed("quincaillerie"):
+        pytest.skip("quincaillerie not installed")
+    result = primvaria.generate("quincaillerie", "PinBlock_6H7", out=tmp_path, count=1)
+    assert result.folder.name == "PinBlock_6H7"
+    assert result.instances[0]["variation:hole_class"] == "H7"
 
 
 def test_previews(tmp_path):
