@@ -34,7 +34,7 @@ START = {
 TITLE = {
     None: "Try Primvaria",
     "filaire": "Try Filaire: cables and connectors",
-    "quincaillerie": "Try Quincaillerie: ISO fasteners, dowel pins, battery cells and holders",
+    "quincaillerie": "Try Quincaillerie: ISO fasteners, dowel pins, NIST pegs, battery cells and holders",
     "granulaire": "Try Granulaire: grains",
     "maillage": "Try Maillage: cloth",
 }
@@ -68,8 +68,8 @@ def notebook(generator: str | None, described: dict) -> dict:
 # {TITLE[generator]}
 
 [Primvaria](https://primvaria.com) generates simulation-ready OpenUSD assets with physics
-(UsdPhysics) and records what varies: cables and connectors (Filaire), ISO fasteners, dowel pins and
-battery cells (Quincaillerie), grains (Granulaire), cloth (Maillage). Run the cells in order (▶ on each, or
+(UsdPhysics) and records what varies: cables and connectors (Filaire), ISO fasteners, dowel pins, NIST
+task board pegs and battery cells (Quincaillerie), grains (Granulaire), cloth (Maillage). Run the cells in order (▶ on each, or
 *Runtime → Run all*): pick an asset, generate variations, look at them, download the pack.
 
 Runs on Colab's free CPU, nothing to install on your machine. What you generate is yours; the code is

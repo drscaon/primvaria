@@ -5,6 +5,12 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project uses [Semantic Versioning](https://semver.org/) with PEP 440
 pre-release versions.
 
+## [Unreleased]
+
+### Changed
+
+- Quincaillerie: the pegs and holes of the NIST task board (drscaon/quincaillerie#66); `primvaria.generate` and `describe` take `NIST_<round|rect>_peg_<size>` and `NIST_<round|rect>_hole_<size>`; the Colab notebooks list them; the home page says M3–M20, dowel pins, NIST pegs, 101 catalogue assets.
+
 ## [0.8.0b1] - 2026-12-04 (beta)
 
 ### Changed

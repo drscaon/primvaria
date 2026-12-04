@@ -41,10 +41,10 @@
       "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA's validator on CPU; the default packs stay scenes (docs/simready.md)"}
     },
     "quincaillerie": {
-      "facts": "M3–M20, dowel pins · {assets} catalogue assets",
+      "facts": "M3–M20, dowel pins, NIST pegs · {assets} catalogue assets",
       "validators": {"status": "tested", "readme": "tested", "site": "whole catalogue, varied instances"},
       "blender": {"status": "tested", "readme": "tested: drop, assemblies (add-on)", "site": "drop and assemblies through the add-on"},
-      "mujoco": {"status": "tested", "readme": "tested: drop, screwing, jam, insertion", "site": "drop, screwing, jammed threads, insertion, dowel pins in their holes"},
+      "mujoco": {"status": "tested", "readme": "tested: drop, screwing, jam, insertion", "site": "drop, screwing, jammed threads, insertion, dowel pins and NIST pegs in their holes"},
       "newton": {"status": "tested", "readme": "tested: mass, drop", "site": "every part and holder, from its Newton layer: mass as the pack, at rest after a 5 cm drop (XPBD)"},
       "isaac": {"status": "not yet", "readme": "not yet", "site": "UsdPhysics, PhysX layer over each file"},
       "omniphysics": {"status": "n/a", "readme": "n/a", "site": ""},
