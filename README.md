@@ -235,7 +235,8 @@ when they are out of date.
 
 Releasing is done by the nightly release train, for primvaria and the four
 generators alike: each pull request adds its line under *Unreleased* in
-`CHANGELOG.md`, and every night a release, a development build or nothing follows
+`CHANGELOG.md`, and every night after a working day a release, a development build or
+nothing follows
 from those lines and from the time since the last release (a new minor at most every
 7 days, a fix at most every day, a beta stable after 7 quiet days). Stable, beta and
 nightly channels, the rules and the setup: [docs/releases.md](docs/releases.md).
