@@ -1,0 +1,19 @@
+name: Tag a release
+
+# After the nightly release train's pull request "Release <version>" is merged: the tag
+# v<version>, pushed with RELEASE_TOKEN so that it starts release.yml (docs/releases.md in
+# the primvaria repository). Any other change to pyproject.toml is left alone.
+on:
+  push:
+    branches: [main]
+    paths: [pyproject.toml]
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    uses: drscaon/primvaria/.github/workflows/release-train.yml@main
+    with:
+      step: tag
+    secrets: inherit

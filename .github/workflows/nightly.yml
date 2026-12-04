@@ -1,0 +1,65 @@
+name: Nightly
+
+# The nightly release train (docs/releases.md). Every night: a
+# release, a development build or nothing, by the rules of primvaria's
+# scripts/release_train.py. A release runs CI's full checks first, then opens a pull request
+# "Release <version>" that GitHub merges once its checks pass; tag-release.yml then tags it,
+# and release.yml publishes it.
+on:
+  schedule:
+    - cron: "43 2 * * *"  # 03:43 in Paris in winter: after the generators' nights (about 75 min each)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+
+jobs:
+  follow:
+    # the generators released tonight: raise primvaria's minimum versions, rebuild the
+    # notebooks and the site's facts, in a pull request merged now (released another night)
+    uses: drscaon/primvaria/.github/workflows/release-train.yml@main
+    with:
+      step: follow
+      follow-commands: |
+        python scripts/sync_engines.py
+        python scripts/build_notebooks.py
+    secrets: inherit
+
+  plan:
+    uses: drscaon/primvaria/.github/workflows/release-train.yml@main
+    with:
+      step: plan
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+
+  checks:
+    name: Full checks
+    needs: plan
+    if: needs.plan.outputs.action == 'release'
+    uses: ./.github/workflows/ci.yml
+    with:
+      full: true
+
+  release:
+    needs: [plan, checks]
+    uses: drscaon/primvaria/.github/workflows/release-train.yml@main
+    with:
+      step: release
+      version: ${{ needs.plan.outputs.version }}
+    secrets: inherit
+    permissions:
+      contents: write
+
+  dev:
+    needs: plan
+    if: needs.plan.outputs.action == 'dev'
+    uses: drscaon/primvaria/.github/workflows/release-train.yml@main
+    with:
+      step: dev
+    permissions:
+      contents: write
