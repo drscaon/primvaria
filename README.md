@@ -233,13 +233,14 @@ or after a generator gains a preset, run `python scripts/sync_engines.py`: it
 rewrites the table above and the website's matrix and counts. A test fails
 when they are out of date.
 
-Releasing: on a `chore/release-X.Y.Z` branch, bump `version` in
-`pyproject.toml` and move the `Unreleased` entries of `CHANGELOG.md` under
-the new version; merge, then tag `vX.Y.Z` on `main`. The release workflow
-tests, builds, creates the GitHub release and publishes the package on PyPI
-through Trusted Publishing.
+Releasing is done by the nightly release train, for primvaria and the four
+generators alike: each pull request adds its line under *Unreleased* in
+`CHANGELOG.md`, and every night a release, a development build or nothing follows
+from those lines and from the time since the last release (a new minor at most every
+7 days, a fix at most every day, a beta stable after 7 quiet days). Stable, beta and
+nightly channels, the rules and the setup: [docs/releases.md](docs/releases.md).
 
-primvaria-contract (`contract/`) is released on its own, before the generators
+primvaria-contract (`contract/`) is still released by hand, on its own, before the generators
 that need its new version: bump `version` in `contract/pyproject.toml`, move
 the `Unreleased` entries of `contract/CHANGELOG.md`, merge, then tag
 `contract-vX.Y.Z` on `main` (workflow `release-contract.yml`).

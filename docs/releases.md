@@ -1,0 +1,77 @@
+# Releases
+
+The five repositories (primvaria and its four generators: Granulaire, Maillage, Filaire,
+Quincaillerie) are released by a nightly release train. Nobody tags by hand: changes are
+merged during the day, each with its line in `CHANGELOG.md`, and the night decides what
+they become. primvaria-contract is the exception: its tags hold only `contract/` changes
+and are still made by hand (`release-contract.yml`).
+
+## Channels
+
+| Channel | Versions | Install | What it holds |
+|---|---|---|---|
+| Stable | `0.9.0`, `0.9.1` | `pip install primvaria` | a beta that stood 7 days without a new release or an open blocker |
+| Beta | `0.9.0b1`, `0.9.0b2` | `pip install --pre primvaria` once a stable version exists (before that, plain `pip install` takes the beta) | main as it stood on the night it was released, then fixes only |
+| Nightly | `0.9.0b1.post0.dev20261205` | `pip install --pre --find-links https://github.com/drscaon/<repo>/releases/expanded_assets/nightly <repo>` | main of the night before, built only; not checked beyond the commit checks |
+
+The versions follow PEP 440 and sort as the channels mean: a nightly comes after the release
+it builds on and before the next one. Major version 0 means the interfaces may still
+change between minor versions (Semantic Versioning); 1.0 will be the promise that they do
+not.
+
+## What a night does
+
+Each generator's `nightly.yml` runs at 01:13 in Paris (02:13 in summer); primvaria's at
+03:43, after the generators have finished. `scripts/release_train.py plan` decides, from
+`pyproject.toml`, `CHANGELOG.md` and the git history:
+
+1. **No new commit** on main since the last night (the `nightly` tag; the train's own
+   "Release" commits do not count), and no beta due to become stable: only the plan runs, a few seconds, and nothing else.
+2. **A new minor beta** (0.8.0b1 to 0.9.0b1) when *Unreleased* has Added, Changed, Removed
+   or Deprecated entries, once the current minor is 7 days old. Until then, a nightly build.
+3. **The last number** (0.9.0b1 to 0.9.0b2, or 0.9.0 to 0.9.1) when *Unreleased* has only
+   Fixed, Security or Documentation entries, once the last release is 1 day old.
+4. **Stable** (0.9.0b2 to 0.9.0) when *Unreleased* is empty and the beta is 7 days old,
+   unless an open issue carries the label `blocker`.
+5. Otherwise, with new commits: **a nightly build**, published on the rolling `nightly`
+   GitHub release (the previous one is replaced).
+
+A release first runs the repository's full checks (`ci.yml` with `full: true`: every
+platform, Python and preset). If they fail, nothing is released and the night is red in the
+Actions tab; the next night tries again. If they pass, the train opens a pull request
+"Release X.Y.Z" with the version in `pyproject.toml` and the *Unreleased* entries moved
+under it in `CHANGELOG.md`, and GitHub merges it once its required checks pass.
+`tag-release.yml` then tags `vX.Y.Z`, and the repository's `release.yml` publishes the GitHub
+release and the PyPI package, as before.
+
+A fix merged while a feature waits for its 7 days waits with it: the train releases main
+as it is, and keeps no separate branch per version.
+
+primvaria follows its generators: when one of them released during the night, primvaria's
+night first raises its minimum version in `pyproject.toml`, rebuilds the Colab notebooks
+and the site's facts with it, and merges that as a pull request. primvaria's own release of
+it then follows its rules, from the next night on.
+
+## Stopping a night
+
+- One release: open an issue with the label `blocker` (it stops a beta from becoming
+  stable), or leave the *Unreleased* section empty of the entries that would release.
+- Every night: disable the workflow "Nightly" in the repository's Actions tab.
+
+GitHub disables scheduled workflows in a public repository after 60 days without activity;
+the Actions tab then offers to enable them again.
+
+## Setup (once per repository)
+
+- **The token.** A fine-grained personal access token with access to the five repositories,
+  permissions *Contents* and *Pull requests* in read and write, saved as the repository
+  secret `RELEASE_TOKEN` in each of them. Pull requests, merges and tags made with the
+  workflows' own token start no other workflow, so the release pull request would never get
+  its checks and its tag would never start `release.yml`.
+- **Auto-merge.** Settings, General, *Allow auto-merge*: the release pull request is merged
+  as soon as its required checks pass.
+- **PyPI.** Unchanged: `release.yml` publishes through PyPI's trusted publishing, from the
+  tag `tag-release.yml` pushes.
+
+The decisions are tested in `tests/test_release_train.py`. The workflow that does each
+step, for the five repositories, is `.github/workflows/release-train.yml`.
