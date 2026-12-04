@@ -54,6 +54,8 @@ def test_quincaillerie_names():
     assert quincaillerie_preset("Holder_CR2032") == ("holder", "CR2032", None)
     assert quincaillerie_preset("ISO8734_6x18") == ("pin", "6", 18.0)
     assert quincaillerie_preset("PinBlock_6H7") == ("pin_block", "6H7", None)
+    assert quincaillerie_preset("NIST_round_peg_8") == ("peg", "round_8", None)
+    assert quincaillerie_preset("NIST_rect_hole_12") == ("peg_hole", "rect_12", None)
     with pytest.raises(ValueError, match="not a Quincaillerie asset name"):
         quincaillerie_preset("M8 screw")
 
@@ -85,6 +87,18 @@ def test_a_pin_block_takes_its_hole_class(tmp_path):
     result = primvaria.generate("quincaillerie", "PinBlock_6H7", out=tmp_path, count=1)
     assert result.folder.name == "PinBlock_6H7"
     assert result.instances[0]["variation:hole_class"] == "H7"
+
+
+def test_a_nist_peg_is_generated_by_its_name(tmp_path):
+    if not _installed("quincaillerie"):
+        pytest.skip("quincaillerie not installed")
+    from quincaillerie import catalog
+
+    if not hasattr(catalog, "PEG_SIZES"):
+        pytest.skip("this quincaillerie has no NIST pegs")
+    result = primvaria.generate("quincaillerie", "NIST_rect_peg_8", out=tmp_path, count=1)
+    assert result.folder.name == "NIST_rect_peg_8"
+    assert result.instances[0]["variation:shape"] == "rect"
 
 
 def test_previews(tmp_path):

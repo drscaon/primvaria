@@ -48,6 +48,10 @@ QUINCAILLERIE_KINDS = {
     "PinBlock": "pin_block",
     "Cell": "cell",
     "Holder": "holder",
+    "NIST_round_peg": "peg",
+    "NIST_rect_peg": "peg",
+    "NIST_round_hole": "peg_hole",
+    "NIST_rect_hole": "peg_hole",
 }
 
 
@@ -167,8 +171,13 @@ def options_help(action: argparse.Action) -> str:
 def quincaillerie_preset(name: str) -> tuple[str, str, float | None]:
     """Kind, size and length of a Quincaillerie asset name: ``ISO4762_M8x30`` is a cap screw M8 of
     30 mm, ``ISO4032_M8`` a nut, ``ISO8734_6x18`` a dowel pin of 6 by 18 mm, ``PinBlock_6F8`` the
-    block of a 6 mm pin with its hole reamed F8 (size ``6F8``), ``Cell_AA`` a cell, ``Holder_AA``
-    its holder."""
+    block of a 6 mm pin with its hole reamed F8 (size ``6F8``), ``NIST_rect_peg_8`` a rectangular peg
+    of the NIST task board (size ``rect_8``), ``NIST_rect_hole_8`` its hole, ``Cell_AA`` a cell,
+    ``Holder_AA`` its holder."""
+    peg = re.fullmatch(r"NIST_(round|rect)_(peg|hole)_(\d+)", name)
+    if peg:
+        shape, part, size = peg.groups()
+        return QUINCAILLERIE_KINDS[f"NIST_{shape}_{part}"], f"{shape}_{size}", None
     m = re.fullmatch(r"(ISO\d+|PinBlock|Cell|Holder)_([A-Za-z0-9]+?)(?:x(\d+(?:\.\d+)?))?", name)
     if not m or m.group(1) not in QUINCAILLERIE_KINDS:
         known = ", ".join(f"{k}_..." for k in QUINCAILLERIE_KINDS)
