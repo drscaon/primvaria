@@ -5,16 +5,17 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project uses [Semantic Versioning](https://semver.org/) with PEP 440
 pre-release versions.
 
-## [Unreleased]
+## [0.8.0b1] - 2026-12-04 (beta)
 
 ### Changed
 
-- Quincaillerie 0.8.0b1 adds M16 and M20 (65 catalogue assets): the Colab notebooks list them, the home page says M3–M20; requires quincaillerie>=0.8.0b1.
+- Quincaillerie 0.8.0b1 (requires quincaillerie>=0.8.0b1): M16 and M20, and dowel pins with their blocks; `primvaria.generate` and `describe` take `ISO8734_<d>x<l>` and `PinBlock_<d><class>` (a block passes its hole class to Quincaillerie); the Colab notebooks list them; the home page says M3–M20, dowel pins, 85 catalogue assets.
 - The site leads with Filaire (PRV-53): a "Start with a cable" section under the hero (four plugs before their receptacles, what Filaire covers, how its clearances are sourced, what is checked in which engine, "Try Filaire in Colab"); the generators listed Filaire, Quincaillerie, Granulaire, Maillage, here and in the README.
 
 ### Added
 
 - Try it without installing (PRV-54): `notebooks/try_primvaria.ipynb` and one per generator, for Google Colab's free CPU: pick an asset in a form (every preset of the four generators), generate variations, see each one drawn and the pack in 3D, the table of what was drawn and measured, download the pack; `.usdz` and SimReady on request. "Try it in Colab" on the site's home page, beside each generator, and as a README badge. Written by `scripts/build_notebooks.py` from `describe`; CI checks they are current.
+- The site renders a README block between `<!-- carousel: start -->` and `<!-- carousel: end -->` (a table of images on GitHub) as a slider: one image at a time, its alt text as caption, arrows, dots and arrow keys. Quincaillerie's page uses it for its variations.
 - `primvaria.preview`: `to_glb(files, out)` (the rendered meshes as one GLB, Y up, in metres) and `to_png(file, prim, out)` (one asset drawn alone, on CPU).
 
 ## [0.7.0b1] - 2026-12-01 (beta)
