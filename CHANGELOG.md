@@ -9,6 +9,7 @@ pre-release versions.
 
 ### Changed
 
+- Quincaillerie 0.8.0b1 adds M16 and M20 (65 catalogue assets): the Colab notebooks list them, the home page says M3–M20; requires quincaillerie>=0.8.0b1.
 - The site leads with Filaire (PRV-53): a "Start with a cable" section under the hero (four plugs before their receptacles, what Filaire covers, how its clearances are sourced, what is checked in which engine, "Try Filaire in Colab"); the generators listed Filaire, Quincaillerie, Granulaire, Maillage, here and in the README.
 
 ### Added

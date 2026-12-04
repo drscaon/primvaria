@@ -54,6 +54,18 @@ document.querySelectorAll("button[data-copy]").forEach((button) => button.addEve
           const s = getSelection(); s.removeAllRanges(); s.addRange(r); e.target.textContent = "Selected"; }
   setTimeout(() => (e.target.textContent = "Copy"), 1600);
 }));
+document.querySelectorAll("[data-carousel]").forEach((box) => {
+  const track = box.querySelector(".slides"), slides = [...track.children], dots = box.querySelector(".dots");
+  const at = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = (i) => track.scrollTo({ left: ((i + slides.length) % slides.length) * track.clientWidth, behavior: "smooth" });
+  slides.forEach((_, i) => { const d = document.createElement("button"); d.type = "button";
+    d.setAttribute("aria-label", `Image ${i + 1} of ${slides.length}`); d.onclick = () => go(i); dots.append(d); });
+  const mark = () => [...dots.children].forEach((d, i) => d.toggleAttribute("aria-current", i === at()));
+  box.querySelector(".prev").onclick = () => go(at() - 1);
+  box.querySelector(".next").onclick = () => go(at() + 1);
+  track.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") go(at() - 1); if (e.key === "ArrowRight") go(at() + 1); });
+  track.addEventListener("scroll", mark, { passive: true }); mark();
+});
 </script>
 </body>
 </html>

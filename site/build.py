@@ -239,7 +239,29 @@ def relink(page: str, repo: str, path: str, docs: dict[str, set[str]]) -> str:
     )
 
 
+CAROUSEL = re.compile(r"<!-- carousel: start -->(.*?)<!-- carousel: end -->", re.S)
+
+
+def carousel(block: str) -> str:
+    """The images of a README block marked <!-- carousel: start --> ... <!-- carousel: end -->
+    (a table of images on GitHub) as a slider: one image at a time, its alt text as caption,
+    arrows and dots (the script in layout.html), and still a row to scroll without the script."""
+    slides = re.findall(r"!\[([^\]]*)\]\(([^)\s]+)\)", block)
+    figures = "".join(
+        f'<figure class="slide"><img src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy">'
+        f"<figcaption>{html.escape(alt)}</figcaption></figure>"
+        for alt, src in slides
+    )
+    return (
+        f'\n\n<div class="carousel" data-carousel><div class="slides" tabindex="0">{figures}</div>'
+        '<button class="prev" type="button" aria-label="Previous image">‹</button>'
+        '<button class="next" type="button" aria-label="Next image">›</button>'
+        '<div class="dots"></div></div>\n\n'
+    )
+
+
 def render(text: str, repo: str, path: str, docs: dict[str, set[str]]) -> str:
+    text = CAROUSEL.sub(lambda m: carousel(m.group(1)), text)
     md = markdown.Markdown(
         extensions=["tables", "fenced_code", "toc", "sane_lists"],
         extension_configs={"toc": {"slugify": slug}},

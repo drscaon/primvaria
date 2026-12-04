@@ -34,7 +34,7 @@ START = {
 TITLE = {
     None: "Try Primvaria",
     "filaire": "Try Filaire: cables and connectors",
-    "quincaillerie": "Try Quincaillerie: ISO fasteners, battery cells and holders",
+    "quincaillerie": "Try Quincaillerie: ISO fasteners, dowel pins, battery cells and holders",
     "granulaire": "Try Granulaire: grains",
     "maillage": "Try Maillage: cloth",
 }
@@ -68,8 +68,8 @@ def notebook(generator: str | None, described: dict) -> dict:
 # {TITLE[generator]}
 
 [Primvaria](https://primvaria.com) generates simulation-ready OpenUSD assets with physics
-(UsdPhysics) and records what varies: cables and connectors (Filaire), ISO fasteners and battery
-cells (Quincaillerie), grains (Granulaire), cloth (Maillage). Run the cells in order (▶ on each, or
+(UsdPhysics) and records what varies: cables and connectors (Filaire), ISO fasteners, dowel pins and
+battery cells (Quincaillerie), grains (Granulaire), cloth (Maillage). Run the cells in order (▶ on each, or
 *Runtime → Run all*): pick an asset, generate variations, look at them, download the pack.
 
 Runs on Colab's free CPU, nothing to install on your machine. What you generate is yours; the code is
@@ -83,7 +83,7 @@ print("Primvaria", primvaria.__version__, "with", ", ".join(m.name for m in prim
 """),
         _code(f"""
 # @title 2. Choose an asset and generate
-# @markdown **Asset**: generator · preset (Quincaillerie: its catalogue; a screw also takes another standard length, e.g. ISO4762_M8x40, in *more options* as {{"preset": "ISO4762_M8x40"}}).
+# @markdown **Asset**: generator · preset (Quincaillerie: its catalogue; a screw or a dowel pin also takes another standard length, e.g. ISO4762_M8x40 or ISO8734_6x30, and a pin's block another hole class, e.g. PinBlock_6H7, in *more options* as {{"preset": "ISO4762_M8x40"}}).
 asset = {json.dumps(start)}  # @param {json.dumps(assets)}
 variations = 2  # @param {{type:"slider", min:1, max:50, step:1}}
 seed = 0  # @param {{type:"integer"}}
