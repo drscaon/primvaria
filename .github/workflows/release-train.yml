@@ -41,8 +41,9 @@ on:
       RELEASE_TOKEN:
         required: false
 
-permissions:
-  contents: read
+# No permissions here or on the jobs: each job takes what the caller's job grants (read for
+# plan, tag and follow, which write with RELEASE_TOKEN; write for release and dev). A called
+# workflow may not ask for more than its caller grants, even in a job that will be skipped.
 
 env:
   TRAIN: .train/scripts/release_train.py
@@ -77,8 +78,6 @@ jobs:
     if: inputs.step == 'release'
     name: Release pull request ${{ inputs.version }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: The token is there
         env:
@@ -132,8 +131,6 @@ jobs:
     if: inputs.step == 'dev'
     name: Development build
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v7
         with:
