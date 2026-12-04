@@ -51,10 +51,16 @@ release and the PyPI package, as before.
 A fix merged while a feature waits for its 7 days waits with it: the train releases main
 as it is, and keeps no separate branch per version.
 
-primvaria follows its generators: when one of them released during the night, primvaria's
-night first raises its minimum version in `pyproject.toml`, rebuilds the Colab notebooks
-and the site's facts with it, and merges that as a pull request. primvaria's own release of
-it then follows its rules, from the next night on.
+primvaria follows its generators, and only to versions that worked with it. When a
+generator's `release.yml` has published on PyPI, it sends primvaria the event
+`generator-released`, which starts `follow.yml` at once, whatever the hour. That run installs
+the generators' latest releases, exactly those versions from PyPI, rebuilds the Colab
+notebooks and the site's facts with them, and runs primvaria's tests. Only if all of that
+passes does it raise primvaria's minimum versions in `pyproject.toml`, in a pull request merged
+at once, with a CHANGELOG entry. If it fails, main keeps the last versions that worked and the
+run is red in the Actions tab. Primvaria's own night repeats the same step first, as a fallback
+(it does nothing when primvaria already follows every latest release), and primvaria's
+release of the change then follows its own rules.
 
 ## Stopping a night
 
@@ -71,7 +77,8 @@ the Actions tab then offers to enable them again.
   permissions *Contents* and *Pull requests* in read and write, saved as the repository
   secret `RELEASE_TOKEN` in each of them. Pull requests, merges and tags made with the
   workflows' own token start no other workflow, so the release pull request would never get
-  its checks and its tag would never start `release.yml`.
+  its checks and its tag would never start `release.yml`. The generators also send
+  primvaria's `generator-released` event with it (Contents write on primvaria).
 - **Auto-merge.** Settings, General, *Allow auto-merge*: the release pull request is merged
   as soon as its required checks pass.
 - **PyPI.** Unchanged: `release.yml` publishes through PyPI's trusted publishing, from the

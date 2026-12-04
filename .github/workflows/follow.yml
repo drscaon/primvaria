@@ -1,0 +1,25 @@
+name: Follow the generators
+
+# As soon as a generator has published a release on PyPI (its release.yml sends the event
+# generator-released with RELEASE_TOKEN), and on Run workflow: install the generators' latest
+# releases exactly, rebuild the notebooks and the site's facts, run primvaria's tests; only if
+# they pass, raise primvaria's minimum versions in a pull request merged at once. A failure
+# leaves main with the last versions that worked (docs/releases.md).
+on:
+  repository_dispatch:
+    types: [generator-released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  follow:
+    uses: ./.github/workflows/release-train.yml
+    with:
+      step: follow
+      follow-commands: |
+        python scripts/sync_engines.py
+        python scripts/build_notebooks.py
+        pytest
+    secrets: inherit

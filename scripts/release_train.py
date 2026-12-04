@@ -43,6 +43,7 @@ FIXES = ("Fixed", "Security", "Documentation")
 RELEASE_SUBJECT = "Release "  # the subject of the commits the train itself makes
 MARKER = "nightly"  # the tag on the last commit a night has seen
 MEMBERS = ("granulaire", "maillage", "filaire", "quincaillerie")
+EXTRAS = {"maillage": "[sim]", "filaire": "[sim]"}  # what primvaria's tests need of them, as in ci.yml
 TZ = ZoneInfo("Europe/Paris")
 
 
@@ -257,15 +258,21 @@ def follow(pyproject: str, latest: dict[str, Version]) -> tuple[str, dict[str, s
     return pyproject, raised
 
 
+def pins(latest: dict[str, Version]) -> str:
+    """The pip requirements of exactly these versions, with the extras primvaria's tests need."""
+    return " ".join(f"{n}{EXTRAS.get(n, '')}=={v}" for n, v in latest.items())
+
+
 def cmd_follow() -> int:
     path = Path("pyproject.toml")
-    text, raised = follow(path.read_text(encoding="utf-8"), {n: latest_on_pypi(n) for n in MEMBERS})
+    latest = {n: latest_on_pypi(n) for n in MEMBERS}
+    text, raised = follow(path.read_text(encoding="utf-8"), latest)
     path.write_text(text, encoding="utf-8")
     summary = ", ".join(f"{n} {v}" for n, v in raised.items())
-    print(f"raised={summary}")
+    print(f"raised={summary}\ninstall={pins(latest)}")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-            f.write(f"raised={summary}\n")
+            f.write(f"raised={summary}\ninstall={pins(latest)}\n")
     if raised:
         changelog = Path("CHANGELOG.md")
         line = f"- Generators released: {summary}; primvaria requires them, notebooks and site follow."
