@@ -20,14 +20,15 @@ concurrency:
 
 jobs:
   follow:
-    # the generators released tonight: raise primvaria's minimum versions, rebuild the
-    # notebooks and the site's facts, in a pull request merged now (released another night)
+    # fallback of follow.yml, which runs as soon as a generator has published: the same
+    # step, which does nothing when primvaria already follows every latest release
     uses: drscaon/primvaria/.github/workflows/release-train.yml@main
     with:
       step: follow
       follow-commands: |
         python scripts/sync_engines.py
         python scripts/build_notebooks.py
+        pytest
     secrets: inherit
 
   plan:

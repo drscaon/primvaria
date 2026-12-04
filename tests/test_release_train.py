@@ -114,6 +114,11 @@ def test_follow_raises_only_older_minimums():
     assert '"quincaillerie>=0.9.0b1"' in out and '"filaire>=0.8.0b1"' in out
 
 
+def test_pins_name_exact_versions_with_the_extras_the_tests_need():
+    latest = {"granulaire": Version("0.9.0b1"), "maillage": Version("0.7.0b1"), "filaire": Version("0.9.0")}
+    assert train.pins(latest) == "granulaire==0.9.0b1 maillage[sim]==0.7.0b1 filaire[sim]==0.9.0"
+
+
 def test_versions_order_as_the_channels_mean():
     # a nightly sorts after the release it builds on and before the next one
     v = [Version(x) for x in ("0.8.0b1", "0.8.0b1.post0.dev20261205", "0.8.0b2", "0.8.0", "0.8.1", "0.9.0b1")]

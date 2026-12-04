@@ -10,8 +10,9 @@ name: Release train
 #         dev      a development build on the rolling "nightly" GitHub release
 #         tag      after a release pull request is merged: the tag v<version>, which starts
 #                  the repository's release.yml (GitHub release and PyPI)
-#         follow   primvaria: raise the generators' minimum versions to their latest
-#                  releases, then run `follow-commands` (notebooks, site), in a pull request
+#         follow   primvaria: install the generators' latest releases, run `follow-commands`
+#                  (notebooks, site, tests); only if they pass, raise primvaria's minimum
+#                  versions to them in a pull request merged at once
 #
 # RELEASE_TOKEN: a fine-grained personal access token with Contents and Pull requests
 # read and write on the five repositories. Pull requests, merges and tags made with it
@@ -28,7 +29,7 @@ on:
         type: string
         default: ""
       follow-commands:
-        description: primvaria, step follow - commands run after the minimum versions were raised
+        description: primvaria, step follow - notebooks, site and tests, run with the new versions installed
         required: false
         type: string
         default: ""
@@ -191,9 +192,12 @@ jobs:
     if: inputs.step == 'follow'
     name: Follow the generators' releases
     runs-on: ubuntu-latest
+    concurrency:
+      group: follow  # the night's fallback and the release events, one after the other
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: main  # main as it is now: an earlier follow may have just been merged
           token: ${{ secrets.RELEASE_TOKEN }}
       - uses: actions/setup-python@v7
         with:
@@ -201,19 +205,30 @@ jobs:
       - run: pip install packaging
       - id: follow
         run: python scripts/release_train.py follow
-      - name: Install the released generators
+      - name: Install the generators' latest releases, exactly
         if: steps.follow.outputs.raised != ''
-        run: pip install -e ".[dev]" -U --pre granulaire maillage filaire quincaillerie
-      - name: Notebooks and site
+        env:
+          INSTALL: ${{ steps.follow.outputs.install }}
+        run: |
+          pip install -e ./contract
+          # PyPI's index can take a few minutes to serve a release it has just accepted
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            pip install --pre $INSTALL && break
+            [ "$i" = 10 ] && exit 1
+            sleep 60
+          done
+          pip install -e ".[dev]"
+      - name: Notebooks, site and tests with them
+        # a failure here leaves main as it is: primvaria keeps the last versions that worked
         if: steps.follow.outputs.raised != ''
         run: ${{ inputs.follow-commands }}
-      - name: In a pull request
+      - name: In a pull request, merged now
         if: steps.follow.outputs.raised != ''
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           RAISED: ${{ steps.follow.outputs.raised }}
         run: |
-          BRANCH="follow/$(date -u +%Y%m%d)"
+          BRANCH="follow/$(date -u +%Y%m%d-%H%M)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
@@ -221,5 +236,5 @@ jobs:
           git commit -m "Follow the generators: $RAISED"
           git push origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" --title "Follow the generators: $RAISED" \
-            --body "Minimum versions raised to the generators' latest releases ($RAISED); notebooks and site rebuilt with them. Written by the nightly release train (docs/releases.md)."
+            --body "Minimum versions raised to the generators' latest releases ($RAISED); notebooks and site rebuilt with them, and primvaria's tests passed with exactly those versions installed from PyPI. Written by the release train (docs/releases.md)."
           gh pr merge "$BRANCH" --squash --auto --delete-branch || gh pr merge "$BRANCH" --squash --delete-branch
