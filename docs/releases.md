@@ -2,7 +2,8 @@
 
 The five repositories (primvaria and its four generators: Granulaire, Maillage, Filaire,
 Quincaillerie) are released by a nightly release train. Nobody tags by hand: changes are
-merged during the day, each with its line in `CHANGELOG.md`, and the night decides what
+merged during the day, each with its line in `CHANGELOG.md`, and the night (Monday to
+Friday) decides what
 they become. primvaria-contract is the exception: its tags hold only `contract/` changes
 and are still made by hand (`release-contract.yml`).
 
@@ -21,8 +22,11 @@ not.
 
 ## What a night does
 
-Each generator's `nightly.yml` runs at 01:13 in Paris (02:13 in summer); primvaria's at
-03:43, after the generators have finished. `scripts/release_train.py plan` decides, from
+The train runs on the nights after Monday to Friday, that is from Tuesday to Saturday
+morning, not on Saturday and Sunday nights. Each generator's `nightly.yml` runs at 01:13 in
+Paris (02:13 in summer); primvaria's at 03:43, after the generators have finished. The 7
+days and the 1 day of the rules below are calendar days: a minor that reaches 7 days on a
+weekend is released on the next night the train runs. `scripts/release_train.py plan` decides, from
 `pyproject.toml`, `CHANGELOG.md` and the git history:
 
 1. **No new commit** on main since the last night (the `nightly` tag; the train's own
