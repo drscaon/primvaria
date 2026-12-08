@@ -236,9 +236,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
+          # only the raised minimum versions and the CHANGELOG entry: the README, notebooks and
+          # site follow the generators' main branches, as ci.yml checks, not their PyPI releases
+          git checkout -- README.md notebooks site
           git add -A
           git commit -m "Follow the generators: $RAISED"
           git push origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" --title "Follow the generators: $RAISED" \
-            --body "Minimum versions raised to the generators' latest releases ($RAISED); notebooks and site rebuilt with them, and primvaria's tests passed with exactly those versions installed from PyPI. Written by the release train (docs/releases.md)."
+            --body "Minimum versions raised to the generators' latest releases ($RAISED); primvaria's notebooks, site and tests passed with exactly those versions installed from PyPI. Written by the release train (docs/releases.md)."
           gh pr merge "$BRANCH" --squash --auto --delete-branch || gh pr merge "$BRANCH" --squash --delete-branch
