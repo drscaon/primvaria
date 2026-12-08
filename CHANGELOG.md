@@ -12,6 +12,7 @@ pre-release versions.
 - Quincaillerie: the pegs and holes of the NIST task board (drscaon/quincaillerie#66); `primvaria.generate` and `describe` take `NIST_<round|rect>_peg_<size>` and `NIST_<round|rect>_hole_<size>`; the Colab notebooks list them; the home page says M3–M20, dowel pins, NIST pegs, 101 catalogue assets.
 - Generators released: granulaire 0.9.0b1; primvaria requires them, notebooks and site follow.
 - Generators released: maillage 0.7.0; primvaria requires them, notebooks and site follow.
+- Generators released: filaire 0.9.0b1; primvaria requires them, notebooks and site follow.
 
 ## [0.8.0b1] - 2026-12-04 (beta)
 
