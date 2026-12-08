@@ -62,6 +62,7 @@ def built(tmp_path_factory):
 def test_one_page_per_subject(built):
     out, site = built
     expected = {"/", "/engines/", "/contract/", "/stability/", "/mission/", "/standards/"}
+    expected |= {f"/videos/{section_id}/" for section_id in site_build.VIDEOS}
     for repo in site_build.HEROES:
         expected |= {f"/{repo}/", f"/{repo}/usage/", f"/{repo}/limits/"}
     assert set(site) == expected
@@ -165,9 +166,14 @@ def test_sitemap_lists_each_page_s_images_and_the_videos(built):
         listed = [i.find("image:loc", ns).text for i in url.findall("image:image", ns)]
         assert listed == list(dict.fromkeys(u for u, _ in site_build.page_images(site[where]))), where
         videos = url.findall("video:video", ns)
-        assert len(videos) == (len(site_build.VIDEOS) if where == "/" else 0), where
-    videos = root.find("s:url", ns).findall("video:video", ns)
-    for video, (file, poster) in zip(videos, site_build.VIDEOS.values(), strict=True):
+        assert len(videos) == (1 if where.startswith("/videos/") else 0), where
+    for section_id, (file, poster) in site_build.VIDEOS.items():
+        url = next(
+            u
+            for u in root.findall("s:url", ns)
+            if u.find("s:loc", ns).text.endswith(f"/videos/{section_id}/")
+        )
+        video = url.find("video:video", ns)
         seconds = round(site_build.mp4_seconds(ROOT / "site" / file))
         assert int(video.find("video:duration", ns).text) == seconds > 0
         assert video.find("video:content_loc", ns).text.endswith("/" + file)
@@ -176,17 +182,31 @@ def test_sitemap_lists_each_page_s_images_and_the_videos(built):
             assert video.find(f"video:{tag}", ns).text.strip(), tag
 
 
-def test_home_page_describes_its_videos(built):
-    """The home page carries a schema.org VideoObject per video with what Google requires (name, description,
-    thumbnail, upload date) and the duration of the file itself."""
+def test_watch_pages_describe_their_videos(built):
+    """Each home page video has a watch page (Google indexes a video only where it is the main content),
+    linked from the home page, carrying its schema.org VideoObject with what Google requires (name,
+    description, thumbnail, upload date) and the duration of the file itself; no other page declares one."""
     import json
     import subprocess
 
     _, site = built
-    blocks = [
-        json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', site["/"])
-    ]
-    videos = [b for b in blocks if b.get("@type") == "VideoObject"]
+    videos = []
+    for section_id in site_build.VIDEOS:
+        where = f"/videos/{section_id}/"
+        assert f'href="{where}"' in site["/"]
+        page = site[where]
+        assert page.index("<h1>") < page.index("<video") < page.index("</video>")
+        assert "Watch page" not in page
+        blocks = [
+            json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page)
+        ]
+        found = [b for b in blocks if b.get("@type") == "VideoObject"]
+        assert (
+            len(found) == 1
+            and found[0]["url"].endswith(where)
+            and "Watch page" not in found[0]["description"]
+        )
+        videos += found
     assert len({v["name"] for v in videos}) == len(videos) == len(site_build.VIDEOS)
     for video, (file, _) in zip(videos, site_build.VIDEOS.values(), strict=True):
         for key in ("name", "description", "thumbnailUrl", "contentUrl"):
@@ -198,7 +218,9 @@ def test_home_page_describes_its_videos(built):
     ).stdout.strip()
     for video in videos if shallow == "false" else []:
         assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d", video["uploadDate"])
-    assert all('"VideoObject"' not in page for where, page in site.items() if where != "/")
+    assert all(
+        '"VideoObject"' not in page for where, page in site.items() if not where.startswith("/videos/")
+    )
 
 
 def test_quincaillerie_page_has_no_plate(built):

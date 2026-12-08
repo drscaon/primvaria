@@ -16,6 +16,7 @@ pre-release versions.
 
 ### Documentation
 
+- Website: each home page video has its own watch page (/videos/demo/, /videos/bench/), which alone declares it to search engines (VideoObject, video sitemap), as Google indexes a video only where it is the main content; the home page links to them.
 - Home page: "Not another asset library", a comparison of Primvaria with typical asset libraries (instances, dimensions, physics, objects, checks, datasets, cost); on phones each row stacks.
 
 ## [0.8.0b1] - 2026-12-04 (beta)

@@ -136,3 +136,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .compare td:nth-child(2){color:var(--muted)}
 #differs .note{margin-top:16px;color:var(--muted);font-size:15px}
 @media (max-width:600px){.compare table{min-width:0}.compare thead{display:none}.compare tr,.compare th,.compare td{display:block}.compare tbody th{padding-bottom:4px;border-bottom:0}.compare td{padding-top:4px;padding-bottom:4px;border-bottom:0}.compare td:last-child{padding-bottom:14px;border-bottom:1px solid var(--line)}.compare tbody tr:last-child td:last-child{border-bottom:0}.compare td::before{content:attr(data-label);display:block;font:500 12px var(--f-mono);color:var(--muted)}}
+
+/* A video's watch page: the title centred over the player, like the home sections */
+.watch h1{text-align:center;max-width:none;font-size:clamp(30px,4.5vw,46px);margin:6px 0 22px}
+.watch .install{justify-content:center;margin-top:22px}

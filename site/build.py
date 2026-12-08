@@ -345,11 +345,17 @@ def page_images(page: str) -> list[tuple[str, str]]:
 VIDEOS = {"demo": ("demo.mp4", "demo_poster.jpg"), "bench": ("bench.mp4", "bench_poster.jpg")}
 
 
-def demo_video(home: str, uploaded: str | None, section_id: str = "demo") -> dict:
-    """A home page video as schema.org VideoObject: its name and description are its section's
-    heading and paragraph, its duration is the file's."""
-    file, poster = VIDEOS[section_id]
+def home_section(home: str, section_id: str) -> str:
+    """A home page video's section, without its link to the watch page."""
     section = re.search(rf'<section id="{section_id}".*?</section>', home, re.S).group(0)
+    return re.sub(r'\s*<a href="/videos/[^"]+">Watch page</a>', "", section)
+
+
+def demo_video(home: str, uploaded: str | None, section_id: str = "demo") -> dict:
+    """A home page video as schema.org VideoObject, for its watch page: its name and description are
+    its home section's heading and paragraph, its duration is the file's."""
+    file, poster = VIDEOS[section_id]
+    section = home_section(home, section_id)
     name = re.sub(r"<[^>]+>", "", re.search(r"<h2>(.*?)</h2>", section, re.S).group(1)).strip()
     text = re.sub(r"<[^>]+>", "", re.search(r"<p>(.*?)</p>", section, re.S).group(1))
     seconds = round(mp4_seconds(HERE / file))
@@ -360,11 +366,34 @@ def demo_video(home: str, uploaded: str | None, section_id: str = "demo") -> dic
         "description": " ".join(text.split()),
         "thumbnailUrl": f"{SITE}/{poster}",
         "contentUrl": f"{SITE}/{file}",
-        "embedUrl": f"{SITE}/#{section_id}",
+        "url": f"{SITE}/videos/{section_id}/",
         "uploadDate": uploaded,
         "duration": f"PT{seconds // 60}M{seconds % 60}S",
         "publisher": {"@id": f"{SITE}/#author"},
     }
+
+
+COLAB = "https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_primvaria.ipynb"
+
+
+def watch_page(home: str, section_id: str) -> str:
+    """The watch page of a home page video: its heading, the video first and large, its paragraph,
+    and the ways onward."""
+    section = home_section(home, section_id)
+    name = re.search(r"<h2>(.*?)</h2>", section, re.S).group(1).strip()
+    player = re.search(r"<video.*?</video>", section, re.S).group(0)
+    text = re.search(r"<p>(.*?)</p>", section, re.S).group(1).strip()
+    return f"""<section class="demo watch"><div class="wrap">
+  <p class="eyebrow"><a href="/">Primvaria</a> · video</p>
+  <h1>{name}</h1>
+  {player}
+  <p>{text}</p>
+  <div class="install">
+    <a class="btn" href="{COLAB}">Try it in Colab</a>
+    <a class="btn" href="https://github.com/drscaon/primvaria">Source on GitHub</a>
+    <a class="btn" href="/">Primvaria home</a>
+  </div>
+</div></section>"""
 
 
 def day(date: str) -> str:
@@ -471,15 +500,30 @@ def build(out: Path, source: Source) -> dict[str, str]:
         "every instance different, tested in Blender and MuJoCo.",
         home,
         notes["primvaria"],
-    ).replace(
-        "</head>",
-        "".join(
-            f'<script type="application/ld+json">{json.dumps(v, ensure_ascii=False)}</script>\n'
-            for v in videos
-        )
-        + "</head>",
-        1,
     )
+    # Google indexes a video only on a watch page, where the video is the main content: each home
+    # page video also has its own page, which alone declares it (VideoObject, video sitemap)
+    for video, section_id in zip(videos, VIDEOS, strict=True):
+        where = f"/videos/{section_id}/"
+        made_of[where] = [
+            ("primvaria", "site/pages/index.html"),
+            ("primvaria", f"site/{VIDEOS[section_id][0]}"),
+        ]
+        site[where] = wrap(
+            layout,
+            jsonld,
+            where,
+            f"{video['name']} · video",
+            video["description"][:155].rsplit(" ", 1)[0] + "…"
+            if len(video["description"]) > 155
+            else video["description"],
+            watch_page(home, section_id),
+            notes["primvaria"],
+        ).replace(
+            "</head>",
+            f'<script type="application/ld+json">{json.dumps(video, ensure_ascii=False)}</script>\n</head>',
+            1,
+        )
     site["/engines/"] = wrap(
         layout,
         jsonld,
@@ -578,13 +622,13 @@ def build(out: Path, source: Source) -> dict[str, str]:
         return html.escape(text, quote=False)
 
     def media(where: str) -> str:
-        """The page's images, and the home page's videos, as sitemap extensions."""
+        """The page's images, and a watch page's video, as sitemap extensions."""
         seen, parts = set(), []
         for url, _ in page_images(site[where]):
             if url not in seen:
                 seen.add(url)
                 parts.append(f"<image:image><image:loc>{x(url)}</image:loc></image:image>")
-        for v in videos if where == "/" else []:
+        for v in [v for v in videos if v["url"] == SITE + where]:
             seconds = round(mp4_seconds(HERE / v["contentUrl"].rsplit("/", 1)[1]))
             parts.append(
                 "<video:video>"
