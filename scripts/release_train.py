@@ -275,7 +275,7 @@ def cmd_follow() -> int:
             f.write(f"raised={summary}\ninstall={pins(latest)}\n")
     if raised:
         changelog = Path("CHANGELOG.md")
-        line = f"- Generators released: {summary}; primvaria requires them, notebooks and site follow."
+        line = f"- Generators released: {summary}; primvaria requires them."
         text = add_entry(changelog.read_text(encoding="utf-8"), "Changed", line)
         changelog.write_text(text, encoding="utf-8")
     return 0
