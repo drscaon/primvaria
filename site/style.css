@@ -128,3 +128,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .carousel .dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
 .carousel .dots button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:var(--line);cursor:pointer}
 .carousel .dots button[aria-current]{background:var(--accent)}
+
+/* How Primvaria differs: a three-column comparison that fits a phone */
+.compare table{min-width:520px}
+.compare tbody th{font:600 15px var(--f-display);white-space:nowrap}
+.compare td:last-child{color:var(--ink)}
+.compare td:nth-child(2){color:var(--muted)}
+#differs .note{margin-top:16px;color:var(--muted);font-size:15px}
+@media (max-width:600px){.compare table{min-width:0}.compare thead{display:none}.compare tr,.compare th,.compare td{display:block}.compare tbody th{padding-bottom:4px;border-bottom:0}.compare td{padding-top:4px;padding-bottom:4px;border-bottom:0}.compare td:last-child{padding-bottom:14px;border-bottom:1px solid var(--line)}.compare tbody tr:last-child td:last-child{border-bottom:0}.compare td::before{content:attr(data-label);display:block;font:500 12px var(--f-mono);color:var(--muted)}}
