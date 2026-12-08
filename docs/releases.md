@@ -23,8 +23,11 @@ not.
 ## What a night does
 
 The train runs on the nights after Monday to Friday, that is from Tuesday to Saturday
-morning, not on Saturday and Sunday nights. Each generator's `nightly.yml` runs at 01:13 in
-Paris (02:13 in summer); primvaria's at 03:43, after the generators have finished. The 7
+morning, not on Saturday and Sunday nights. Each generator's `nightly.yml` starts at 22:13 in
+Paris (23:13 in summer); primvaria's at 00:43, after the generators have finished. GitHub
+often starts scheduled runs hours late, so the evening start leaves the whole night for them
+to finish. When a night is skipped, **Run workflow** on `nightly.yml` does the same run by
+hand. The 7
 days and the 1 day of the rules below are calendar days: a minor that reaches 7 days on a
 weekend is released on the next night the train runs. `scripts/release_train.py plan` decides, from
 `pyproject.toml`, `CHANGELOG.md` and the git history:
