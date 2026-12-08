@@ -8,8 +8,8 @@ name: Nightly
 on:
   schedule:
     # the nights after Monday to Friday, after the generators' nights (about 75 min each):
-    # 03:43 in Paris from Tuesday to Saturday morning (04:43 in summer)
-    - cron: "43 2 * * 2-6"
+    # 00:43 in Paris from Tuesday to Saturday (01:43 in summer)
+    - cron: "43 23 * * 1-5"
   workflow_dispatch:
 
 permissions:
