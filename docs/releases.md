@@ -57,7 +57,9 @@ generator's `release.yml` has published on PyPI, it sends primvaria the event
 the generators' latest releases, exactly those versions from PyPI, rebuilds the Colab
 notebooks and the site's facts with them, and runs primvaria's tests. Only if all of that
 passes does it raise primvaria's minimum versions in `pyproject.toml`, in a pull request merged
-at once, with a CHANGELOG entry. If it fails, main keeps the last versions that worked and the
+at once, with a CHANGELOG entry. The pull request keeps the README, notebooks and site as they
+are: those follow the generators' main branches, which `ci.yml` checks, so a part already on a
+generator's main but not yet on PyPI stays listed. If it fails, main keeps the last versions that worked and the
 run is red in the Actions tab. Primvaria's own night repeats the same step first, as a fallback
 (it does nothing when primvaria already follows every latest release), and primvaria's
 release of the change then follows its own rules.
