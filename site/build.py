@@ -52,7 +52,7 @@ STATIC = (
     "demo_poster.jpg",
     "bench.mp4",
     "bench_poster.jpg",
-    "filaire_connectors.jpg",
+    "filaire_articulated.jpg",
     "style.css",
 )
 
