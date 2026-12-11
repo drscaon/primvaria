@@ -16,16 +16,17 @@
     <h2>Start with a cable</h2>
     <p class="lede" style="margin-top:0">Plugging a cable in is still hard for a robot. Filaire generates the cable and what it plugs into, as OpenUSD with physics, ready to test in an engine.</p>
     <ul class="points">
-      <li><b>Male and female, with what they plug into.</b> 30 presets, 35 connector families: USB-C, HDMI, DisplayPort, SATA, M12, BNC with its bayonet lock, FC, LC, SC and ST fibre, the battery and servo leads of robots and drones, coiled cords.</li>
+      <li><b>Connectors that move as the real ones do.</b> Latches, nuts and sleeves are bodies of their own, on joints with springs, in the OpenUSD file itself, not in a simulation script. An RJ45 plug latches and holds the 89 N its latch is rated for, a DisplayPort plug the 49 N of its datasheet, and both let go when pressed. And no two cables are alike: spring forces, fits, openings and extraction forces are drawn per cable within their published ranges, and written into the file.</li>
+      <li><b>Male and female, with what they plug into.</b> 30 presets and 35 connector families so far, and growing: USB-C, HDMI, DisplayPort, SATA, M12, BNC with its bayonet lock, FC, LC, SC and ST fibre, the battery and servo leads of robots and drones, coiled cords.</li>
       <li><b>Clearances you can trust.</b> The gap between plug and receptacle comes from published dimensions where they exist (USB-C, USB-A, HDMI, 3.5 mm jack) and is an estimate, said as such, elsewhere. It varies per cable and is recorded with it.</li>
-      <li><b>Checked in engines.</b> Drop, sag, coil, insertion and bayonet lock in MuJoCo, and the moving parts of eight connectors on their own joints: latches that snap in, hold their rated pull and let go when pressed (RJ45, DisplayPort, SATA, LC, SC), nuts and sleeves that turn (FC, ST, BNC). Drop in Blender. The <a href="/engines/">engine matrix</a> says what is not tested yet.</li>
+      <li><b>Checked in engines.</b> Drop, sag, coil, insertion and bayonet lock in MuJoCo, and the eight articulated connectors latched, pulled and released: latches (RJ45, DisplayPort, SATA, LC, SC), nuts and sleeves (FC, ST, BNC). Drop in Blender. The <a href="/engines/">engine matrix</a> says what is not tested yet.</li>
     </ul>
     <div class="install">
       <a class="btn" href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_filaire.ipynb">Try Filaire in Colab</a>
       <a class="btn" href="/filaire/">Documentation</a>
     </div>
   </div>
-  <img src="/filaire_connectors.jpg" alt="Four Filaire plugs in front of their receptacles: USB-C, HDMI, M12 and a battery plug" width="1100" height="890" loading="lazy">
+  <img src="/filaire_articulated.jpg" alt="Eight articulated Filaire connectors latched in their receptacles in MuJoCo: RJ45, DisplayPort, SATA, LC, SC, FC, ST and BNC, with the pull each holds" width="1600" height="747" loading="lazy">
 </div></section>
 
 <section id="demo" class="demo"><div class="wrap">
@@ -80,7 +81,7 @@
       <div class="body">
         <div class="name"><h3><a href="/filaire/">Filaire</a></h3><span class="fr">wired · wireframe</span></div>
         <p>Procedural cable assets: standard cables with real male and female connectors, from mains, USB and Ethernet to bayonet-locking BNC coax and the servo, battery and balance leads of robots and drones, the receptacles they plug into, connectors whose latches, nuts and sleeves move on their own joints, and rigid-segment physics from the cable's stiffness.</p>
-        <span class="num">30 presets · 35 connector families</span>
+        <span class="num">30 presets · 35 connector families · growing</span>
         <div class="links"><code>pip install filaire</code><a href="/filaire/">Documentation</a><a href="https://github.com/drscaon/filaire">GitHub</a><a href="https://pypi.org/project/filaire/">PyPI</a><a href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_filaire.ipynb">Try in Colab</a></div>
       </div>
     </article>
