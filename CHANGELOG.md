@@ -7,7 +7,14 @@ pre-release versions.
 
 ## [Unreleased]
 
-## [0.9.0b1] - 2026-12-11 (beta)
+## [0.9.0b2] - 2026-12-11 (beta)
+
+0.9.0b1 was tagged but never published: its release checks failed on the two points below.
+
+### Fixed
+
+- Windows: the `dev` extra installs `tzdata`, as the release train's tests read the time zone Europe/Paris, which Windows does not have.
+- The Newton check of a hung cable measures its bend at the lowest point reached during the run, not at the last step: a cable swings, and the DisplayPort cable is above its support at 1 s.
 
 ### Changed
 
