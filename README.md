@@ -49,7 +49,7 @@ Latin for "diverse things".
 
 | | Generator | Assets | Physics |
 |---|---|---|---|
-| ![Filaire](https://raw.githubusercontent.com/drscaon/filaire/main/docs/images/hero.jpg) | [**Filaire**](https://github.com/drscaon/filaire) | standard cables, BNC coaxial leads, robot and drone leads (servo, battery, balance, jumper) with male and female connectors and the receptacles they plug into | rigid-segment chains with joints; drop, sag, insertion and bayonet-lock tests in MuJoCo, drop in Blender |
+| ![Filaire](https://raw.githubusercontent.com/drscaon/filaire/main/docs/images/hero.jpg) | [**Filaire**](https://github.com/drscaon/filaire) | standard cables, BNC coaxial leads, robot and drone leads (servo, battery, balance, jumper) with male and female connectors and the receptacles they plug into | rigid-segment chains with joints; connectors with latches, nuts and sleeves on their own joints; drop, sag, insertion, bayonet-lock, latching, screwing and coupling tests in MuJoCo, drop in Blender |
 | ![Quincaillerie](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/fasteners.jpg) | [**Quincaillerie**](https://github.com/drscaon/quincaillerie) | metric screws, nuts and washers with modelled threads; dowel pins and their blocks; battery cells and their holders | rigid bodies, springs and clips; drop, screwing and insertion tests in MuJoCo and Blender |
 | ![Granulaire](https://raw.githubusercontent.com/drscaon/granulaire/main/docs/images/moisture_gallery.png) | [**Granulaire**](https://github.com/drscaon/granulaire) | sand, gravel, pebbles, seeds, fruit, pellets, packing peanuts; measured shapes, masses and moisture | rigid bodies, pile test in Blender and MuJoCo; deformables for OmniPhysics |
 | ![Maillage](https://raw.githubusercontent.com/drscaon/maillage/main/docs/images/blender_drape.jpg) | [**Maillage**](https://github.com/drscaon/maillage) | towels, napkins, tablecloths, sheets, scarves, flags; real sizes, fabrics and masses | cloth meshes with engine-neutral stiffness; drape test in Blender and MuJoCo; OmniPhysics surface deformables |
@@ -69,7 +69,7 @@ OpenUSD file alone.
 |---|---|---|---|---|---|---|---|
 | Granulaire | tested | tested: pile | tested: pile | tested: mass, settling | not yet | exported, not run | tested: --simready |
 | Maillage | tested | tested: drape | tested: flex drape | read, mass, drop; drape not converged in Newton | n/a (cloth) | exported, structure checked, not run | n/a (cloth) |
-| Filaire | tested | tested: drop (add-on) | tested: drop, sag, coil, insertion, bayonet lock | read, mass; holds its shape, bend set by XPBD's iteration count | not yet | n/a | tested: --simready |
+| Filaire | tested | tested: drop (add-on) | tested: drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors | read, mass; holds its shape, bend set by XPBD's iteration count | not yet | n/a | tested: --simready |
 | Quincaillerie | tested | tested: drop, assemblies (add-on) | tested: drop, screwing, jam, insertion | tested: mass, drop | not yet | n/a | tested: --simready |
 <!-- engines:end -->
 
