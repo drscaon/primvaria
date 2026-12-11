@@ -58,7 +58,7 @@ dev = [
     "pytest>=7",
     "ruff>=0.5",
     "markdown>=3.5",  # site
-    "pillow>=9",
+    "pillow>=9",  # site
     "mujoco>=4.0",  # composition test
     "tzdata; sys_platform == 'win32'",  # the release train's Europe/Paris: Windows has no time zone database
 ]
