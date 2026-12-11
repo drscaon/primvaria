@@ -7,6 +7,8 @@ pre-release versions.
 
 ## [Unreleased]
 
+## [0.9.0b1] - 2026-12-11 (beta)
+
 ### Changed
 
 - Quincaillerie: the pegs and holes of the NIST task board (drscaon/quincaillerie#66); `primvaria.generate` and `describe` take `NIST_<round|rect>_peg_<size>` and `NIST_<round|rect>_hole_<size>`; the Colab notebooks list them; the home page says M3–M20, dowel pins, NIST pegs, 101 catalogue assets.
@@ -19,6 +21,7 @@ pre-release versions.
 ### Documentation
 
 - Website: each home page video has its own watch page (/videos/demo/, /videos/bench/), which alone declares it to search engines (VideoObject, video sitemap), as Google indexes a video only where it is the main content; the home page links to them.
+- Home page, Filaire: the articulated connectors first (latches, nuts and sleeves on jointed bodies, in the OpenUSD file), with a new image of the eight latched in MuJoCo; cables drawn different within published ranges; the counts say they keep growing; the engine matrix names the articulated connectors' checks.
 - Home page: "Not another asset library", a comparison of Primvaria with typical asset libraries (instances, dimensions, physics, objects, checks, datasets, cost); on phones each row stacks.
 
 ## [0.8.0b1] - 2026-12-04 (beta)
