@@ -274,11 +274,14 @@ def check(item: dict) -> dict:
     contacts = pipeline.contacts()
     support = float(state.body_q.numpy()[0, 2]) if kind == "cable" else 0.0
     start = time.time()
+    lowest = support  # a hung cable swings: its lowest point over the run, not where it is at the end
     for _ in range(round(SECONDS[kind] / DT)):
         state.clear_forces()
         pipeline.collide(state, contacts)
         solver.step(state, other, control, contacts, DT)
         state, other = other, state
+        if kind == "cable":
+            lowest = min(lowest, float(np.nanmin(state.body_q.numpy()[:, 2])))
     r["simulate_s"] = round(time.time() - start, 1)
     seconds = f"{SECONDS[kind]:g} s"
     if kind == "cloth":
@@ -311,7 +314,7 @@ def check(item: dict) -> dict:
         return r
     r["fastest_m_s"] = float(np.nanmax(np.linalg.norm(speeds[:, :3], axis=1)))
     if kind == "cable":
-        r["bent_m"] = support - float(np.nanmin(poses[:, 2]))
+        r["bent_m"] = support - lowest
         if not r["bent_m"] >= BENT:
             r["failed"].append(f"hung from one end, it does not bend: {r['bent_m'] * 1e3:.1f} mm")
         r["read"] = (
