@@ -2,8 +2,9 @@
 
 Each generator has its own command line, with names that differ (Granulaire's ``--count`` is a
 number of grain shapes, each drawn ``--copies`` times; Quincaillerie takes a kind and a size where
-the others take a preset). ``generate`` gives them one signature, calls the generator's own command line, which is
-tested and checks its options, and reads the pack it wrote back with primvaria-contract::
+the others take a preset). ``generate`` gives them one signature, calls the generator's own
+command line, which is tested and checks its options, and reads the pack it wrote back with
+primvaria-contract::
 
     import primvaria
     result = primvaria.generate("filaire", "usb_c", seed=3, count=2, engines="newton")
