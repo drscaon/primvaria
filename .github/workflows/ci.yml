@@ -97,7 +97,7 @@ jobs:
         run: |
           primvaria --version
           primvaria list
-          primvaria granulaire generate --preset crushed_gravel --shapes 5 --copies 2 --out ci-output
+          primvaria granulaire generate --preset crushed_gravel --count 5 --copies 2 --out ci-output
           primvaria filaire generate --preset usb_c --count 1 --out ci-output
 
   newton:

@@ -24,7 +24,7 @@ spec.loader.exec_module(guard)
 GENERATORS = guard.GENERATORS
 # a small pack of each, for the checks that read one
 SMALL = {
-    "granulaire": ["generate", "--preset", "beach_sand", "--shapes", "2", "--copies", "1"],
+    "granulaire": ["generate", "--preset", "beach_sand", "--count", "2", "--copies", "1"],
     "maillage": ["generate", "--preset", "tea_towel", "--count", "1"],
     "filaire": ["generate", "--preset", "usb_c", "--count", "1"],
     "quincaillerie": ["generate", "washer", "M8", "--count", "1"],
@@ -34,7 +34,7 @@ SUBCOMMANDS = {"list", "generate", "sim-test"}
 OPTIONS = {"--seed", "--out", "--no-vary", "--nominal"}
 # differences that are meant: (generator, what) -> why
 INTENDED = {
-    ("granulaire", "--count"): "a grain pack is --shapes distinct shapes times --copies copies",
+    ("granulaire", "--count"): "a grain pack is --count distinct shapes times --copies copies",
     ("quincaillerie", "--preset"): "a part is named by kind and size (screw M8), not by a preset",
 }
 

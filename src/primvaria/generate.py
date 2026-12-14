@@ -1,8 +1,8 @@
 """One Python entry point for the four generators: ``primvaria.generate``.
 
-Each generator has its own command line, with names that differ (Granulaire draws ``--shapes``
-where the others draw ``--count``; Quincaillerie takes a kind and a size where the others take a
-preset). ``generate`` gives them one signature, calls the generator's own command line, which is
+Each generator has its own command line, with names that differ (Granulaire's ``--count`` is a
+number of grain shapes, each drawn ``--copies`` times; Quincaillerie takes a kind and a size where
+the others take a preset). ``generate`` gives them one signature, calls the generator's own command line, which is
 tested and checks its options, and reads the pack it wrote back with primvaria-contract::
 
     import primvaria
@@ -31,7 +31,7 @@ from .suite import get_member
 __all__ = ["generate", "Result", "describe", "options", "quincaillerie_preset", "LIMITS"]
 
 # what each generator calls the number of distinct assets drawn
-COUNT_OPTION = {"granulaire": "shapes", "maillage": "count", "filaire": "count", "quincaillerie": "count"}
+COUNT_OPTION = {"granulaire": "count", "maillage": "count", "filaire": "count", "quincaillerie": "count"}
 # the most distinct assets a request asks for, where a shared machine runs it (the Hugging Face
 # Space): enough to see the variation, little enough for a minute of CPU. Not enforced here.
 LIMITS = {"granulaire": 50, "maillage": 4, "filaire": 6, "quincaillerie": 10}

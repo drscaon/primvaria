@@ -105,7 +105,7 @@ def generate(out: Path) -> None:
         subprocess.run([sys.executable, "-m", *args], check=True, stdout=subprocess.DEVNULL)
 
     for preset in sample(sorted(granulaire.presets.PRESETS), "crushed_gravel"):
-        run("granulaire", "generate", "--preset", preset, "--shapes", "12", "--copies", "2",
+        run("granulaire", "generate", "--preset", preset, "--count", "12", "--copies", "2",
             "--no-deformable", "--out", str(out / "granulaire"))  # fmt: skip
         folder = out / "granulaire" / preset
         rows = pack_rows(folder)

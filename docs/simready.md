@@ -21,7 +21,7 @@ something else, one prop per folder. So Granulaire, Filaire and Quincaillerie ex
 request, each distinct asset of the pack in the profile's layout, and leave the pack as it is:
 
 ```bash
-granulaire generate --preset rice --shapes 5 --simready --author "Me" --license CC-BY-4.0
+granulaire generate --preset rice --count 5 --simready --author "Me" --license CC-BY-4.0
 ```
 
 ```
