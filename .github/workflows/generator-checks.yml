@@ -75,9 +75,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # full: every Python on Linux, and one run on Windows and macOS on a recent Python;
+        # full: every Python on Linux, and Windows and macOS on Python 3.12 and 3.14;
         # otherwise Linux and Python 3.12 only
-        include: ${{ fromJSON(inputs.full && '[{"os":"ubuntu-latest","python-version":"3.11"},{"os":"ubuntu-latest","python-version":"3.12"},{"os":"ubuntu-latest","python-version":"3.13"},{"os":"windows-latest","python-version":"3.12"},{"os":"macos-latest","python-version":"3.12"}]' || '[{"os":"ubuntu-latest","python-version":"3.12"}]') }}
+        include: ${{ fromJSON(inputs.full && '[{"os":"ubuntu-latest","python-version":"3.11"},{"os":"ubuntu-latest","python-version":"3.12"},{"os":"ubuntu-latest","python-version":"3.13"},{"os":"ubuntu-latest","python-version":"3.14"},{"os":"windows-latest","python-version":"3.12"},{"os":"windows-latest","python-version":"3.14"},{"os":"macos-latest","python-version":"3.12"},{"os":"macos-latest","python-version":"3.14"}]' || '[{"os":"ubuntu-latest","python-version":"3.12"}]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

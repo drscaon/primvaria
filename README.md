@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/drscaon/primvaria/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/drscaon/primvaria/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://pypi.org/project/primvaria/"><img alt="PyPI" src="https://img.shields.io/pypi/v/primvaria"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
+  <img alt="Python 3.11 to 3.14" src="https://img.shields.io/badge/python-3.11%20to%203.14-3776AB">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <a href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_primvaria.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
   <a href="https://pysimhub.io/projects/primvaria"><img alt="PySimHub" src="https://pysimhub.io/badge.svg"></a>
@@ -98,6 +98,8 @@ pip install primvaria             # the four generators
 pip install "primvaria[all]"      # + renders, MuJoCo checks, MaterialX
 pip install "primvaria[blender]"  # + Blender as a Python module (Python 3.13 only)
 ```
+
+Requires Python 3.11 to 3.14 (3.15 waits for `usd-core` wheels).
 
 | Extra | Adds |
 |---|---|
