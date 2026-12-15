@@ -7,6 +7,10 @@ pre-release versions.
 
 ## [Unreleased]
 
+### Documentation
+
+- Engine matrix: per engine, what was not run and whose limit it is (Granulaire's inertia in Newton, Quincaillerie's screwing not run in Newton, Isaac Sim needing an RTX GPU); dated 15 December.
+
 ### Changed
 
 - `primvaria.generate` and the checks pass Granulaire's count as `--count`, its only name since `--shapes` was removed before 1.0.
