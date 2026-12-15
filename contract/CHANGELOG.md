@@ -6,6 +6,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the projec
 
 ## [Unreleased]
 
+## [0.7.0b1] - 2026-12-15 (beta)
+
 ### Changed
 
 - Classifiers list Python 3.11 to 3.14, the Pythons the suite's release checks run on.
