@@ -9,7 +9,7 @@ pre-release versions.
 
 ### Documentation
 
-- Engine matrix: Granulaire's Blender and MuJoCo pile tests run in scaled units (grains at least 10 cm and 2 cm big), as its physics notes say.
+- Engine matrix: Granulaire's Blender and MuJoCo pile tests run in scaled units (grains at least 10 cm and 2 cm big), as its physics notes say; the SimReady check validates three assets of each preset.
 - Engine matrix: per engine, what was not run and whose limit it is (Granulaire's inertia in Newton, Quincaillerie's screwing not run in Newton, Isaac Sim needing an RTX GPU); dated 15 December.
 
 ### Changed
