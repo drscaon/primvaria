@@ -17,6 +17,7 @@ pre-release versions.
 - `primvaria.generate` and the checks pass Granulaire's count as `--count`, its only name since `--shapes` was removed before 1.0.
 - Supported Pythons are the tested ones, 3.11 to 3.14: the release checks run on 3.14 on Linux, Windows and macOS, and the classifiers list 3.11 to 3.14. Python 3.15 waits for `usd-core` wheels.
 - The Newton check keeps the files' inertia: Newton's default floor (1e-10 kg m², for robot links) raised the inertia of grains, latch arms and small pins 1e4 to 1e16 times. Only the two regoliths, whose finest dust XPBD cannot hold at 1 ms, keep Newton's floor, and their line says so (docs/trials/newton-cpu.md, section 7).
+- Generators released: maillage 0.8.0b1; primvaria requires them.
 
 ## [0.9.0b2] - 2026-12-11 (beta)
 
