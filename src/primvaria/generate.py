@@ -142,7 +142,10 @@ def describe(generator: str) -> dict:
         presets, lengths = _quincaillerie_catalogue()
     else:
         presets, lengths = sorted(actions["preset"].choices), {}
-    count = actions[COUNT_OPTION[generator]]
+    # by its option rather than its destination: Granulaire's --count was stored as "shapes" up
+    # to 0.9.0b1, the release on PyPI until its next one, and as "count" since
+    by_option = {s: a for a in parser._actions for s in a.option_strings}
+    count = by_option[f"--{COUNT_OPTION[generator]}"]
     described = {}
     for action in parser._actions:
         longs = [s for s in action.option_strings if s.startswith("--") and not s.startswith("--no-")]
