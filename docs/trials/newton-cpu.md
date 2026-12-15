@@ -284,3 +284,28 @@ the iteration count (`newton:maxSolverIterations` on the physics scene, which
 import), but no count gives a stable answer here, so the Newton layer does not
 set one. What would: Newton converging the drape to rest on CPU in a time CI
 can afford, or a bending stiffness that does not depend on the mesh.
+
+### 7. Newton raises the inertia of small bodies (14 December 2026)
+
+Newton 1.8 checks every body's inertia when it builds a model. Below a floor,
+`1e-10` kg m² by default (meant for robot links), it adds `1e-6` kg m² to the
+body's principal moments and warns "Inertia validation corrected N bodies".
+Many of the suite's bodies are lighter than that floor, and their inertia, as
+written or as Newton computes it from their colliders, is right:
+
+| Bodies | Inertia (kg m²) | Raised by |
+|---|---|---|
+| Granulaire grains of most presets, from regolith dust to the smaller gravel | 1e-22 to 1e-11 | 1e5 to 1e16 times |
+| Filaire's latch arms and ferrules (RJ45, DisplayPort, LC) | 1e-11 to 1e-10 | 1e4 to 1e5 times |
+| Quincaillerie's 2 mm dowel pin (ISO 8734 2x6) | 7e-11 | 1e4 times |
+
+Raised, a grain turns like lead: the check passed, but on a body that was not
+the file's. The check now keeps the files' inertia
+(`builder.inertia_absolute_tolerance`, set to `1e-20`). All 169 checks pass
+with it, except the two regoliths: their finest dust, under about `1e-16`
+kg m², goes non-finite in XPBD at a 1 ms step. For them the check falls back
+to Newton's default floor and says so in its line ("inertia of 24 raised by
+Newton (too small for XPBD at 1 ms)"). This is a limit of the solver at that
+step, not of the file: in Newton, set `inertia_absolute_tolerance` on the
+`ModelBuilder` to keep the files' inertia, and use a smaller step for
+sub-millimetre grains.
