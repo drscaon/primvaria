@@ -4,8 +4,9 @@ The five repositories (primvaria and its four generators: Granulaire, Maillage, 
 Quincaillerie) are released by a nightly release train. Nobody tags by hand: changes are
 merged during the day, each with its line in `CHANGELOG.md`, and the night (Monday to
 Friday) decides what
-they become. primvaria-contract is the exception: its tags hold only `contract/` changes
-and are still made by hand (`release-contract.yml`).
+they become. primvaria-contract is the exception: its tags hold only `contract/` changes,
+are made by hand on the branch `contract` (see [primvaria-contract](#primvaria-contract))
+and published by `release-contract.yml`.
 
 ## Channels
 
@@ -66,6 +67,25 @@ generator's main but not yet on PyPI stays listed. If it fails, main keeps the l
 run is red in the Actions tab. Primvaria's own night repeats the same step first, as a fallback
 (it does nothing when primvaria already follows every latest release), and primvaria's
 release of the change then follows its own rules.
+
+## primvaria-contract
+
+The contract lives in this repository, so a tag made on `main` carries every commit of
+`main` since the previous contract tag, though only `contract/` is packaged. Its tags are
+made on the branch `contract` instead, which receives only the commits that change
+`contract/`:
+
+1. Merge the change to `contract/` into `main` as usual (a pull request limited to
+   `contract/`), then the version bump in `contract/pyproject.toml` and the changelog
+   section, also limited to `contract/`.
+2. Bring both commits onto `contract`:
+   `git checkout contract && git cherry-pick <commit>... && git push origin contract`.
+3. Tag the head of `contract`: `git tag contract-vX.Y.Z && git push origin contract-vX.Y.Z`.
+   `release-contract.yml` checks that the tag matches `contract/pyproject.toml`, tests,
+   publishes to PyPI and creates the GitHub release from `contract/CHANGELOG.md`.
+
+Between two contract tags, GitHub then shows only the contract's commits. The branch starts
+at `contract-v0.7.0b1` (15 December 2026), the last tag made on `main`.
 
 ## Stopping a night
 
