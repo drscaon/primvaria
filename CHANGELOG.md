@@ -7,6 +7,10 @@ pre-release versions.
 
 ## [Unreleased]
 
+### Changed
+
+- `primvaria.generate` and the checks pass Granulaire's count as `--count`, its only name since `--shapes` was removed before 1.0.
+
 ## [0.9.0b2] - 2026-12-11 (beta)
 
 0.9.0b1 was tagged but never published: its release checks failed on the two points below.
