@@ -8,8 +8,8 @@
     <tbody>
       <tr><th scope="row">Granulaire</th>
         <td><span class="st ok">tested</span><small>every preset and moisture state</small></td>
-        <td><span class="st ok">tested</span><small>pile test, every preset</small></td>
-        <td><span class="st ok">tested</span><small>pile test, every preset</small></td>
+        <td><span class="st ok">tested</span><small>pile test, every preset, in scaled units: grains run at least 10 cm big, gravity scaled with them (same Froude number), because the engine&#x27;s absolute tolerances are coarser than a sand grain</small></td>
+        <td><span class="st ok">tested</span><small>pile test, every preset, in scaled units: grains run at least 2 cm big, gravity scaled with them (same Froude number), because the engine&#x27;s absolute tolerances are coarser than a sand grain</small></td>
         <td><span class="st ok">tested</span><small>every preset, from its Newton layer: mass as the pack, at rest on the ground after 2 s (XPBD), with the grains&#x27; own inertia, which Newton would raise below 1e-10 kg m²; the regoliths&#x27; finest dust goes non-finite at a 1 ms step with it, so for them the check leaves Newton&#x27;s floor on (a limit of the solver at that step)</small></td>
         <td><span class="st warn">not yet</span><small>standard UsdPhysics rigid bodies; not loaded yet: Isaac Sim needs an NVIDIA RTX GPU, a gap in the checks</small></td>
         <td><span class="st warn">exported</span><small>peanuts, tomatoes: a layer over the file, structure checked; not run</small></td>

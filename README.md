@@ -67,7 +67,7 @@ OpenUSD file alone.
 <!-- engines:start -->
 | | OpenUSD validators | Blender | MuJoCo | Newton · CPU | Isaac Sim · PhysX | OmniPhysics deformables | SimReady · Robotics-Prop |
 |---|---|---|---|---|---|---|---|
-| Granulaire | tested | tested: pile | tested: pile | tested: mass, settling | not yet | exported, not run | tested: --simready |
+| Granulaire | tested | tested: pile, scaled units | tested: pile, scaled units | tested: mass, settling | not yet | exported, not run | tested: --simready |
 | Maillage | tested | tested: drape | tested: flex drape | read, mass, drop; drape not converged in Newton | n/a (cloth) | exported, structure checked, not run | n/a (cloth) |
 | Filaire | tested | tested: drop (add-on) | tested: drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors | read, mass; holds its shape, bend set by XPBD's iteration count; moving parts not run yet | not yet | n/a | tested: --simready |
 | Quincaillerie | tested | tested: drop, assemblies (add-on) | tested: drop, screwing, jam, insertion | tested: mass, drop; screwing not run yet | not yet | n/a | tested: --simready |

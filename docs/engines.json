@@ -13,8 +13,8 @@
     "granulaire": {
       "facts": "{presets} presets · 0.07 mm to 5 cm",
       "validators": {"status": "tested", "readme": "tested", "site": "every preset and moisture state"},
-      "blender": {"status": "tested", "readme": "tested: pile", "site": "pile test, every preset"},
-      "mujoco": {"status": "tested", "readme": "tested: pile", "site": "pile test, every preset"},
+      "blender": {"status": "tested", "readme": "tested: pile, scaled units", "site": "pile test, every preset, in scaled units: grains run at least 10 cm big, gravity scaled with them (same Froude number), because the engine's absolute tolerances are coarser than a sand grain"},
+      "mujoco": {"status": "tested", "readme": "tested: pile, scaled units", "site": "pile test, every preset, in scaled units: grains run at least 2 cm big, gravity scaled with them (same Froude number), because the engine's absolute tolerances are coarser than a sand grain"},
       "newton": {"status": "tested", "readme": "tested: mass, settling", "site": "every preset, from its Newton layer: mass as the pack, at rest on the ground after 2 s (XPBD), with the grains' own inertia, which Newton would raise below 1e-10 kg m²; the regoliths' finest dust goes non-finite at a 1 ms step with it, so for them the check leaves Newton's floor on (a limit of the solver at that step)"},
       "isaac": {"status": "not yet", "readme": "not yet", "site": "standard UsdPhysics rigid bodies; not loaded yet: Isaac Sim needs an NVIDIA RTX GPU, a gap in the checks"},
       "omniphysics": {"status": "exported", "readme": "exported, not run", "site": "peanuts, tomatoes: a layer over the file, structure checked; not run"},
