@@ -47,7 +47,11 @@ whether a file is right):
   10 iterations: VBD's drape is not converged (it moves with the iteration count and the time
   step), so this figure watches Newton releases, it does not measure the file.
 
-Exits 1 if a check fails. See docs/trials/newton-cpu.md.
+Bodies keep the files' inertia: Newton's default floor (1e-10 kg m^2) would raise a sand grain's or a
+latch arm's 1e4 to 1e16 times. Only where XPBD cannot hold it at 1 ms (regolith dust) does Newton's
+floor apply, and the line says so.
+
+Exits 1 if a check fails. See docs/trials/newton-cpu.md, section 7.
 """
 
 from __future__ import annotations
@@ -56,6 +60,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -72,6 +77,12 @@ SAG_SECONDS = 3.0
 SAG_ITERATIONS = (5, 20, 50)
 DRAPE_SECONDS = 5.0  # as Maillage's MuJoCo drape test
 HANG = 5.0  # m: a hung cable is lifted so high that it cannot reach the ground
+# kg m^2: Newton raises a body's inertia below a floor, 1e-10 by default, meant for robot links,
+# by adding 1e-6 kg m^2. A sand grain, a 2 mm dowel pin or a latch arm is lighter, and would turn
+# like lead (its inertia raised 1e4 to 1e14 times). The check keeps the files' inertia; only where
+# XPBD does not hold it at a 1 ms step (the finest regolith dust, under about 1e-16 kg m^2) does it
+# leave Newton's floor on, and says so.
+INERTIA_FLOOR = 1e-20
 
 
 def pack_rows(folder: Path) -> list[dict]:
@@ -257,31 +268,52 @@ def check(item: dict) -> dict:
         r["failed"].append(f"mass {mass:.6g} kg, pack {item['mass_kg']:.6g} kg")
     if kind in ("cloth", "scene") and not r["cloths"]:
         r["failed"].append("no cloth read")
-    builder = newton.ModelBuilder()  # the content in a world of its own (gravity is per world)
-    if item.get("ground", True) is False:
-        builder.add_ground_plane()
-    builder.add_world(part)
-    if kind == "cable":  # hung from its first segment, high above the ground: the segment no longer moves
-        builder.body_q = [wp.transform(wp.vec3(t.p[0], t.p[1], t.p[2] + HANG), t.q) for t in builder.body_q]
-        builder.body_mass[0], builder.body_inv_mass[0] = 0.0, 0.0
-        builder.body_inertia[0], builder.body_inv_inertia[0] = wp.mat33(0.0), wp.mat33(0.0)
-    if kind == "cloth":
-        builder.particle_q = [(x, y, z + RAISE) for x, y, z in builder.particle_q]
-    model = builder.finalize()
-    solver = newton.solvers.SolverXPBD(model, iterations=20 if kind == "cable" else 10)
-    state, other, control = model.state(), model.state(), model.control()
-    pipeline = newton.CollisionPipeline(model)
-    contacts = pipeline.contacts()
-    support = float(state.body_q.numpy()[0, 2]) if kind == "cable" else 0.0
+
+    def simulate(keep_inertia: bool):
+        builder = newton.ModelBuilder()  # the content in a world of its own (gravity is per world)
+        if keep_inertia:
+            builder.inertia_absolute_tolerance = INERTIA_FLOOR
+        if item.get("ground", True) is False:
+            builder.add_ground_plane()
+        builder.add_world(part)
+        if kind == "cable":  # hung from its first segment, high above the ground: it no longer moves
+            builder.body_q = [
+                wp.transform(wp.vec3(t.p[0], t.p[1], t.p[2] + HANG), t.q) for t in builder.body_q
+            ]
+            builder.body_mass[0], builder.body_inv_mass[0] = 0.0, 0.0
+            builder.body_inertia[0], builder.body_inv_inertia[0] = wp.mat33(0.0), wp.mat33(0.0)
+        if kind == "cloth":
+            builder.particle_q = [(x, y, z + RAISE) for x, y, z in builder.particle_q]
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            model = builder.finalize()
+        for w in caught:  # Newton's own count of the bodies whose inertia it raised
+            if "Inertia validation corrected" not in str(w.message):
+                warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)
+        raised = sum(int(re.search(r"corrected (\d+)", str(w.message)).group(1))
+                     for w in caught if "Inertia validation corrected" in str(w.message))  # fmt: skip
+        solver = newton.solvers.SolverXPBD(model, iterations=20 if kind == "cable" else 10)
+        state, other, control = model.state(), model.state(), model.control()
+        pipeline = newton.CollisionPipeline(model)
+        contacts = pipeline.contacts()
+        support = float(state.body_q.numpy()[0, 2]) if kind == "cable" else 0.0
+        lowest = support  # a hung cable swings: its lowest point over the run, not where it is at the end
+        for _ in range(round(SECONDS[kind] / DT)):
+            state.clear_forces()
+            pipeline.collide(state, contacts)
+            solver.step(state, other, control, contacts, DT)
+            state, other = other, state
+            if kind == "cable":
+                lowest = min(lowest, float(np.nanmin(state.body_q.numpy()[:, 2])))
+        return model, state, support, lowest, raised
+
     start = time.time()
-    lowest = support  # a hung cable swings: its lowest point over the run, not where it is at the end
-    for _ in range(round(SECONDS[kind] / DT)):
-        state.clear_forces()
-        pipeline.collide(state, contacts)
-        solver.step(state, other, control, contacts, DT)
-        state, other = other, state
-        if kind == "cable":
-            lowest = min(lowest, float(np.nanmin(state.body_q.numpy()[:, 2])))
+    model, state, support, lowest, raised = simulate(keep_inertia=True)
+    if kind != "cloth" and not (
+        np.isfinite(state.body_q.numpy()).all() and np.isfinite(state.body_qd.numpy()).all()
+    ):
+        model, state, support, lowest, raised = simulate(keep_inertia=False)
+        r["inertia_raised"] = raised
     r["simulate_s"] = round(time.time() - start, 1)
     seconds = f"{SECONDS[kind]:g} s"
     if kind == "cloth":
@@ -329,6 +361,8 @@ def check(item: dict) -> dict:
         r["failed"].append(f"not at rest: {r['fastest_m_s']:.3g} m/s")
     dofs = f"{part.joint_dof_count} degrees of freedom"
     r["read"] = f"{part.body_count} bodies, {dofs}; at rest after {seconds}"
+    if r.get("inertia_raised"):
+        r["read"] += f"; inertia of {r['inertia_raised']} raised by Newton (too small for XPBD at 1 ms)"
     return r
 
 
@@ -348,6 +382,7 @@ def _load(path: str):
             path, schema_resolvers=[newton.usd.SchemaResolverNewton()], return_deformable_results=True
         )
     builder = newton.ModelBuilder()
+    builder.inertia_absolute_tolerance = INERTIA_FLOOR  # the files' inertia, as in check()
     builder.add_world(part)
     return builder
 
