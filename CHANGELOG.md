@@ -19,6 +19,7 @@ pre-release versions.
 - The Newton check keeps the files' inertia: Newton's default floor (1e-10 kg m², for robot links) raised the inertia of grains, latch arms and small pins 1e4 to 1e16 times. Only the two regoliths, whose finest dust XPBD cannot hold at 1 ms, keep Newton's floor, and their line says so (docs/trials/newton-cpu.md, section 7).
 - Generators released: maillage 0.8.0b1; primvaria requires them.
 - Generators released: granulaire 0.10.0b1; primvaria requires them.
+- Generators released: quincaillerie 0.10.0b1; primvaria requires them.
 
 ## [0.9.0b2] - 2026-12-11 (beta)
 
