@@ -7,6 +7,8 @@ pre-release versions.
 
 ## [Unreleased]
 
+## [0.10.0b1] - 2026-12-18 (beta)
+
 ### Documentation
 
 - Engine matrix: Granulaire's Blender and MuJoCo pile tests run in scaled units (grains at least 10 cm and 2 cm big), as its physics notes say; the SimReady check validates three assets of each preset.
