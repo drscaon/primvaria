@@ -37,6 +37,7 @@ writes it.
 | collider `Mesh` (convex hull approximation) | mesh, which MuJoCo collides through its convex hull |
 | physics material | sliding friction of each geom |
 | revolute and prismatic joint, drive, limits | hinge or slide with stiffness, damping, spring reference, range |
+| a joint's dry friction (`filaire:jointFriction`: a bayonet's sleeve, a coupling nut) | the joint's `frictionloss` |
 | generic joint (Filaire's cable links) | one slide per free translation, one hinge per free rotation (X, Y, Z) |
 | fixed joint (Filaire's connector on its cable) | the body nested without a joint |
 | Maillage cloth (`maillage:*` stiffness, mass, friction, `pin` primvar) | flex shell with the Young's modulus and thickness that give exactly its tensile stiffness and bending rigidity; pinned vertices pinned |
@@ -55,8 +56,17 @@ cables that rest is the straight cable; the tests check it to a millionth of a d
 These are not in the file, and the exported file says so in a comment. None changes a static
 equilibrium.
 
-- Revolute joints get an armature (added inertia) of 2e-6 kg m² and stiff limits, prismatic
-  joints 0.01 kg: they keep the springs of the smallest parts (battery contacts, latches) stable.
+- **Articulated parts get the settings their generator checks them with.** MuJoCo's default
+  contacts (a 20 ms time constant) let parts millimetres apart go through each other: with them, a
+  plug pushed with 15 N went tens of millimetres through its receptacle, and none of Filaire's eight
+  articulated connectors latched.
+  - A file with a connector's moving parts (Filaire's latches, nuts, sleeves, ferrules, buttons):
+    Filaire's fit checks' settings, a 0.1 ms time step, stiff contacts and limits (solref 0.5 ms,
+    solimp 0.95 0.99 0.0001), `impratio` 10, and an armature of 1e-8 kg m² on a sprung latch arm.
+    Its time step is five times smaller than that of a file without them.
+  - A file with a holder's spring or clip (Quincaillerie): its insertion check's settings, a 0.5 ms
+    time step, 2 ms contacts with torsional friction, an armature (added inertia) of 2e-6 kg m² on
+    hinges and 0.01 kg on slides, and stiff hinge limits.
 - The axes of generic joints (Filaire's links, very stiff and very light) get the armature that
   keeps their highest frequency under 0.3 / time step and at least critical damping for it, as
   Filaire's own MuJoCo model does.
@@ -83,15 +93,29 @@ springs would not follow.
   2 s of a 1 m Ethernet cord took 61 s to compute, a 1 m USB-C cord 159 s, a coiled handset cord
   23 s. Filaire's own drop test drops the twist and merges links to run faster; the export does
   not, since it would no longer be the file's cable.
-- **Moving parts of the connectors** (latches, bayonets, nuts) are exported as their joints, with
-  their springs and limits, but the export has not been checked against Filaire's latching,
-  bayonet and screwing tests.
+- **The moving parts are checked by their generators' tests, not in a whole scene.** Filaire's
+  fit checks and Quincaillerie's insertion check run with the time step, contacts, armatures and
+  limits the exported file holds (below); a cable with its connector in a scene is not checked
+  against them as a whole.
 - **Cloth:** air drag cannot be written in MJCF (Maillage's drape test applies it as a force), so an
   exported cloth swings longer than in Maillage's test.
 - **Looks:** one diffuse colour per mesh; textures and other material inputs are not exported.
 - Tested with MuJoCo 4.1.0.
 
 ## What was checked
+
+Articulated parts, on 21 December:
+
+- the joints the export writes for Filaire's eight articulated connectors (RJ45, DisplayPort and
+  SATA latches, LC and SC fibre, the FC nut, the ST and BNC bayonets) equal what Filaire's checks
+  read from the file: stiffness, damping, dry friction, limits, rest;
+- Filaire's own fit checks (latch, bayonet, screw, push-pull), run with the time step, contacts,
+  armatures and limits read from the exported files (cable and sockets), pass for all eight, with
+  the same numbers as with Filaire's settings; with the export's former settings all eight failed;
+- Quincaillerie's battery insertion check, run on the exported model (AA, AAA, C, D and 9V cells in
+  their holders, normal and reversed), gives the same results to the hundredth of a millimetre and
+  newton as with Quincaillerie's own converter, case by case, including the cases where that check
+  fails with Quincaillerie's default colliders (reversed cells, the 9V cell), which are its own.
 
 `tests/test_mjcf.py`, on a file of each generator and on the four composed in one stage: the model
 loads and runs, the masses equal those of the file, a cable's springs rest at the straight cable,

@@ -52,7 +52,21 @@ import numpy as np
 from pxr import Gf, Usd, UsdGeom, UsdPhysics, UsdShade
 from scipy.spatial.transform import Rotation
 
-TIMESTEP = 5e-4  # s: the step of the suite's MuJoCo checks of small parts
+TIMESTEP = 5e-4  # s: the step of the suite's MuJoCo checks of rigid parts and cables
+# Files with articulated parts get the settings the generator that made them checks them with.
+# A connector's latch, nut or ferrule (Filaire's joints): Filaire's fit checks' settings. Their
+# contacts are millimetres apart and must hold a latch to 0.2 mm, which MuJoCo's default contacts
+# (a 20 ms time constant) do not: a plug pushed with 15 N
+# goes tens of millimetres through its receptacle.
+FINE_TIMESTEP = 1e-4
+FINE_IMPRATIO = 10
+FINE_SOLREF = "0.0005 1"
+FINE_SOLIMP = "0.95 0.99 0.0001 0.5 2"
+FINE_HINGE_ARMATURE = 1e-8  # a sprung latch arm weighs tens of milligrams: keeps it from chattering
+# A holder's spring or clip (Quincaillerie): its insertion check's contacts, 2 ms, with torsional
+# friction, at the rigid parts' time step and with their armatures.
+HOLDER_SOLREF = "0.002 1"
+HOLDER_SOLIMP = "0.95 0.99 0.0002"
 SLIDE_ARMATURE = 0.01
 HINGE_ARMATURE = 2e-6
 DEFAULT_FRICTION = 0.5
@@ -151,6 +165,14 @@ def _world_points(prim: Usd.Prim, M: Gf.Matrix4d) -> np.ndarray:
     return (np.c_[pts, np.ones(len(pts))] @ np.array(M))[:, :3]
 
 
+def _joint_friction(prim: Usd.Prim) -> float:
+    """A joint's dry friction (N m or N), which UsdPhysics has no attribute for: Filaire writes it
+    as ``filaire:jointFriction`` (a bayonet's sleeve, a coupling nut). PhysX's
+    ``physxJoint:jointFriction`` is a coefficient, not a torque, so it is not read."""
+    a = prim.GetAttribute("filaire:jointFriction")
+    return float(a.Get()) if a and a.HasAuthoredValue() and a.Get() else 0.0
+
+
 def _check_stage(stage: Usd.Stage) -> None:
     up = UsdGeom.GetStageUpAxis(stage)
     mpu = UsdGeom.GetStageMetersPerUnit(stage)
@@ -244,6 +266,14 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
         joint_of[b1[0]] = p
         if b0 and b0[0] in body_set:
             parent[b1[0]] = b0[0]
+    articulated = [
+        jp
+        for jp in joint_of.values()
+        if jp.IsA(UsdPhysics.RevoluteJoint) or jp.IsA(UsdPhysics.PrismaticJoint)
+    ]
+    fine = any(any(a.GetName().startswith("filaire:") for a in jp.GetAttributes()) for jp in articulated)
+    holder = bool(articulated) and not fine
+    step = FINE_TIMESTEP if fine else TIMESTEP
     if k != 1 and (joint_of or cloths):
         raise ExportError(
             "a file with joints or cloth cannot be exported in scaled units: its springs would not follow"
@@ -345,12 +375,15 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
 
         def add(kind, i, ks, cs, ref, lo, hi, extra, suffix=""):
             if extra is None:  # a generic joint's axis: armature for 0.3 / time step, critical damping
-                arm = ks * (TIMESTEP / 0.3) ** 2
+                arm = ks * (step / 0.3) ** 2
                 cs = max(cs, 2 * math.sqrt(ks * arm))
                 extra = f'armature="{arm:.9g}"' if arm else ""
             limits = ""
             if lo is not None and hi is not None and math.isfinite(lo) and math.isfinite(hi):
                 limits = f' range="{ref + lo:.9g} {ref + hi:.9g}" limited="true"'
+            friction = _joint_friction(jp)
+            if friction:
+                limits += f' frictionloss="{friction:.9g}"'
             out.append(
                 f'<joint name={quoteattr(uniq(jp.GetName() + suffix))} type="{kind}" pos="{_num(lp1 * k)}" '
                 f'axis="{_num(lr1 @ UNIT[i])}" stiffness="{ks:.9g}" damping="{cs:.9g}" springref="{ref:.9g}"'
@@ -370,10 +403,30 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
                 ks, cs, tg = ks / DEG, cs / DEG, tg * DEG
                 lo, hi = (lo * DEG if lo is not None else None), (hi * DEG if hi is not None else None)
                 add(
-                    "hinge", i, ks, cs, ref + tg, lo, hi, f'solreflimit="0.001 1" armature="{HINGE_ARMATURE}"'
+                    "hinge",
+                    i,
+                    ks,
+                    cs,
+                    ref + tg,
+                    lo,
+                    hi,
+                    (
+                        f'armature="{FINE_HINGE_ARMATURE if ks > 0 else 0}"'
+                        if fine
+                        else f'solreflimit="0.001 1" armature="{HINGE_ARMATURE}"'
+                    ),
                 )
             else:
-                add("slide", i, ks, cs, float(gap[i]) + tg, lo, hi, f'armature="{SLIDE_ARMATURE}"')
+                add(
+                    "slide",
+                    i,
+                    ks,
+                    cs,
+                    float(gap[i]) + tg,
+                    lo,
+                    hi,
+                    "" if fine else f'armature="{SLIDE_ARMATURE}"',
+                )
             return "".join(out)
 
         # generic (D6) joint: the translational axes, then the rotational ones in X, Y, Z order
@@ -452,31 +505,51 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
         return f'<body name={name} pos="{_num(t)}" quat="{_num(_quat(R))}">{inside}</body>'
 
     out = "".join(emit(b, None) for b in children.get(None, []))
-    flexes, dt = [], TIMESTEP
+    flexes, dt = [], step
     for p in cloths:
         xml, dt_p = _cloth_xml(p, cache.GetLocalToWorldTransform(p), uniq(p.GetName()), ground_top)
         flexes.append(xml)
         dt = min(dt, dt_p)
+    imp = f' impratio="{FINE_IMPRATIO}"' if fine else ""
     if cloths:  # Maillage's settings: flex elasticity is integrated implicitly only by "discrete"
         options = (
             f'<option timestep="{dt:.6g}" integrator="discrete" solver="CG" tolerance="1e-10" '
-            'iterations="100"/>'
+            f'iterations="100" cone="elliptic"{imp}/>'
         )
     else:
         options = (
             f'<option timestep="{dt:.6g}" gravity="0 0 {-9.81 * k:.9g}" integrator="implicitfast" '
-            'cone="elliptic"/>'
+            f'cone="elliptic"{imp}/>'
         )
+    if fine:
+        options += (
+            f'<default><geom solref="{FINE_SOLREF}" solimp="{FINE_SOLIMP}"/>'
+            f'<joint solreflimit="{FINE_SOLREF}" solimplimit="{FINE_SOLIMP}"/></default>'
+        )
+    elif holder:
+        options += f'<default><geom solref="{HOLDER_SOLREF}" solimp="{HOLDER_SOLIMP}" condim="4"/></default>'
     scaled = (
         f" Scaled units: lengths and gravity x {k:g}, masses x {km:g}; the motion is the same in time."
         if k != 1
         else ""
     )
+    if fine:
+        joints_note = (
+            f"articulated parts: time step {FINE_TIMESTEP} s, stiff contacts and limits "
+            f"(solref {FINE_SOLREF}, solimp {FINE_SOLIMP}, impratio {FINE_IMPRATIO}), "
+            f"sprung hinges an armature of {FINE_HINGE_ARMATURE} kg m2"
+        )
+    else:
+        joints_note = (
+            f"revolute armature {HINGE_ARMATURE} kg m2 and stiff limits, "
+            f"prismatic armature {SLIDE_ARMATURE} kg"
+        )
+        if holder:
+            joints_note += f", contacts solref {HOLDER_SOLREF}, solimp {HOLDER_SOLIMP}, torsional friction"
     note = (
         f"<!-- Exported by primvaria from {Path(stage.GetRootLayer().identifier).name}, using only the file. "
-        f"Numerical additions, not in the file: revolute armature {HINGE_ARMATURE} kg m2 and stiff limits, "
-        f"prismatic armature {SLIDE_ARMATURE} kg, generic joints an armature for 0.3 / time step and "
-        f"critical damping; none changes a static equilibrium.{scaled} -->"
+        f"Numerical additions, not in the file: {joints_note}; generic joints an armature for 0.3 / time "
+        f"step and critical damping; none changes a static equilibrium.{scaled} -->"
     )
     return (
         f'<mujoco model={quoteattr(model)}>{note}<compiler angle="radian" autolimits="true"/>{options}'

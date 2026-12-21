@@ -124,3 +124,95 @@ def test_the_command_writes_the_model_beside_each_file_and_skips_engine_layers(f
     assert written == [files["grains"].with_suffix(".xml").name]
     assert main(["mjcf", str(files["sand"])]) == 1
     assert "--scale" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------- articulated parts
+
+
+@pytest.fixture(scope="module")
+def connectors(tmp_path_factory):
+    out = tmp_path_factory.mktemp("connectors")
+    return {
+        key: filaire.write_outputs(filaire.generate_scene(preset, count=1, seed=1), out / key)
+        for key, preset in (("rj45", "ethernet"), ("bnc", "bnc_coax"))
+    }
+
+
+def exported_settings(folder):
+    """Solver settings and joints as the export writes them, for a cable file and its sockets."""
+    cable = mujoco.MjModel.from_xml_string(to_mjcf(Usd.Stage.Open(str(next(folder.glob("filaire_*.usdc"))))))
+    joints = {}
+    for j in range(cable.njnt):
+        if cable.jnt_type[j] in (int(mujoco.mjtJoint.mjJNT_HINGE), int(mujoco.mjtJoint.mjJNT_SLIDE)):
+            joints.setdefault(cable.joint(j).name, j)
+    return cable, joints
+
+
+def test_a_joints_dry_friction_is_exported(connectors):
+    """The BNC sleeve's friction (filaire:jointFriction) holds it where it is turned."""
+    m, joints = exported_settings(connectors["bnc"])
+    j = joints["SleeveJoint"]
+    assert m.dof_frictionloss[m.jnt_dofadr[j]] == pytest.approx(1e-3)
+
+
+def test_connectors_get_the_settings_of_filaires_fit_checks(connectors):
+    from primvaria.mjcf import FINE_IMPRATIO, FINE_TIMESTEP
+
+    m, _ = exported_settings(connectors["rj45"])
+    assert m.opt.timestep == pytest.approx(FINE_TIMESTEP) and m.opt.impratio == FINE_IMPRATIO
+    assert m.geom_solref[0][0] == pytest.approx(5e-4)
+
+
+def test_an_exported_rj45_latches_holds_89_n_and_releases_by_filaires_check(connectors):
+    """Filaire's own latch check (push in, let go, pull 89 N, press the latch and pull), run with the
+    time step, contacts, armature and limits the exported MJCF holds."""
+    from dataclasses import replace
+
+    import filaire.sim.checks as ck
+    from filaire import rj45
+    from filaire.sim.usd_reader import cable_paths, read_cable, read_sockets
+
+    folder = connectors["rj45"]
+    m, joints = exported_settings(folder)
+    latch = joints["LatchJoint"]
+    stage = Usd.Stage.Open(str(next(folder.glob("filaire_*.usdc"))))
+    body = read_cable(stage, cable_paths(stage)[0], {"a": "rj45_plug"}).ends["a"][0]
+    plug = replace(body, hulls=body.mate_hulls)
+    plug.moving = body.moving
+    original = mujoco.MjSpec.compile
+
+    def compile_(spec):
+        spec.option.timestep, spec.option.impratio = m.opt.timestep, m.opt.impratio
+        for g in spec.geoms:
+            g.solref, g.solimp = list(m.geom_solref[0]), list(m.geom_solimp[0])
+        for j in spec.joints:
+            if j.name != "slide":
+                j.armature = float(m.dof_armature[m.jnt_dofadr[latch]])
+                j.solref_limit, j.solimp_limit = list(m.jnt_solref[latch]), list(m.jnt_solimp[latch])
+        return original(spec)
+
+    mujoco.MjSpec.compile = compile_
+    try:
+        r = ck.latch_check(
+            plug, read_sockets(folder / "sockets.usdc")["rj45"]["hulls"], pull=rj45.LATCHED_MIN
+        )
+    finally:
+        mujoco.MjSpec.compile = original
+    assert r["passed"], r
+
+
+def test_holders_get_the_settings_of_quincaillerie_insertion_check(tmp_path):
+    from primvaria.mjcf import HOLDER_SOLREF
+
+    q = quincaillerie.generate(
+        quincaillerie.resolve("cell", "AA", None, ["holder"]),
+        str(tmp_path),
+        "c",
+        count=1,
+        seed=1,
+        detail="low",
+    )
+    holder = next((Path(q.out_dir) / "assets").glob("Holder_AA_000.usd*"))
+    m = mujoco.MjModel.from_xml_string(to_mjcf(Usd.Stage.Open(str(holder))))
+    assert m.opt.timestep == pytest.approx(5e-4)
+    assert m.geom_solref[0][0] == pytest.approx(float(HOLDER_SOLREF.split()[0])) and m.geom_condim[0] == 4
