@@ -105,5 +105,6 @@ the tests, on 21 December, with MuJoCo 4.1.0:
 - Granulaire: beach and dune sand and the two regoliths need `--scale` (50 was enough); volcanic
   sand and glass beads load at real scale;
 - Filaire: in all 60 cables the springs rest at the straight cable, to 5e-6 degree;
-- settling, run longer: river pebbles in 3 s; three cables (Ethernet, USB-C, coiled handset) and
-  beach sand at scale 50 move slower than 1 cm/s after 2 to 3 s.
+- settling, run longer: after 3 s the fastest river pebble moves at 0.2 mm/s and the fastest beach
+  sand grain (scale 50) at 9 mm/s, in real units; after 2 s the largest joint speed of three cables
+  (Ethernet, USB-C, coiled handset) is 0.005 to 0.023 (m/s or rad/s).
