@@ -10,11 +10,11 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/contract.md", "MISSION.md", ".github/workflows/pages.yml"]
+    paths: ["site/**", "docs/*.md", "MISSION.md", ".github/workflows/pages.yml"]
   # also started by release.yml after a Primvaria release (from main: the github-pages
   # environment deploys main only), so the line under the header names it
   schedule:
-    - cron: "17 4 * * 1"  # weekly, to pick up new hero images
+    - cron: "17 4 * * *"  # daily: the generators' pages and hero images come from their main branches
   workflow_dispatch:
 
 permissions:

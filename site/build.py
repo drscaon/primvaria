@@ -67,6 +67,11 @@ HEROES = {
 NO_PLATE = {"quincaillerie"}
 # Markdown files of this repository that are pages of the site
 OWN = {
+    "docs/usage.md": (
+        "usage",
+        "Usage",
+        "Install, the primvaria commands (list, compose, mjcf) and the Python entry point, with examples.",
+    ),
     "docs/contract.md": (
         "contract",
         "OpenUSD contract",
@@ -607,6 +612,51 @@ def build(out: Path, source: Source) -> dict[str, str]:
                 notes[repo],
             )
             made_of[where] = [(repo, path)]
+
+    # one page that lists every page of documentation, linked from the header of every page
+    suite = [
+        ("/usage/", "Usage", OWN["docs/usage.md"][2]),
+        ("/mjcf/", "MuJoCo export", OWN["docs/mjcf.md"][2]),
+    ]
+    suite += [
+        (
+            "/engines/",
+            "Engine matrix",
+            "Where each generator stands in each engine: what was tested, what was not.",
+        )
+    ]
+    suite += [(f"/{n}/", t, d) for path, (n, t, d) in OWN.items() if n not in ("usage", "mjcf")]
+    items = "".join(
+        f'<li><a href="{href}">{html.escape(t)}</a>: {html.escape(d)}</li>' for href, t, d in suite
+    )
+    blocks = []
+    for repo in HEROES:
+        links = [f'<a href="/{repo}/">Overview</a>'] + [
+            f'<a href="/{repo}/{Path(p).stem}/">{html.escape(t)}</a>' for p, t in pages_of[repo]
+        ]
+        blocks.append(
+            f"<h3>{repo.capitalize()}</h3><p>{' · '.join(links)}</p>"
+            f"<p><code>{repo} generate --help</code> explains every option.</p>"
+        )
+    content = (
+        header(
+            '<a href="/">Primvaria</a>',
+            "Documentation",
+            "Every page of the suite and of its four generators.",
+        )
+        + "\n"
+        + prose(f"<h2>The suite</h2><ul>{items}</ul><h2>The generators</h2>{''.join(blocks)}")
+    )
+    site["/docs/"] = wrap(
+        layout,
+        jsonld,
+        "/docs/",
+        "Documentation · Primvaria",
+        "Every page of documentation of Primvaria and of its four generators.",
+        content,
+        notes["primvaria"],
+    )
+    made_of["/docs/"] = [("primvaria", "site/build.py")] + [(r, "README.md") for r in HEROES]
 
     shutil.rmtree(out, ignore_errors=True)
     (out / "img").mkdir(parents=True)
