@@ -201,6 +201,15 @@ def test_an_exported_rj45_latches_holds_89_n_and_releases_by_filaires_check(conn
     assert r["passed"], r
 
 
+def test_a_receptacle_without_moving_parts_gets_the_same_contacts_as_its_plug(connectors):
+    """Both sides of a mating need the same contacts: MuJoCo mixes the two geoms' settings."""
+    from primvaria.mjcf import FINE_TIMESTEP
+
+    jack = mujoco.MjModel.from_xml_string(to_mjcf(Usd.Stage.Open(str(connectors["rj45"] / "sockets.usdc"))))
+    assert jack.njnt == 0
+    assert jack.opt.timestep == pytest.approx(FINE_TIMESTEP) and jack.geom_solref[0][0] == pytest.approx(5e-4)
+
+
 def test_holders_get_the_settings_of_quincaillerie_insertion_check(tmp_path):
     from primvaria.mjcf import HOLDER_SOLREF
 
