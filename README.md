@@ -127,53 +127,14 @@ primvaria quincaillerie generate screw M10 --with nut,washer --count 10
 primvaria compose scene.usda output/ quincaillerie_output/   # one scene from their outputs
 ```
 
-`primvaria compose OUT INPUT...` builds one scene from what the generators
-wrote: each input is an asset file or a folder searched for them. Every asset
-is referenced from its own file (paths relative to the scene, so the scene
-moves with the outputs), set on its own spot of the shared ground (in rows,
-in the order of the inputs, only shifted along x and y), under one
-physics scene, in a scope per generator (`/World/Grains`, `Cloths`, `Cables`,
-`Parts`). Assets named alike take their preset's name, and their instance
-label follows. The scene itself is plain UsdPhysics; beside it, compose writes
-one engine layer per engine the assets have layers for (`scene_newton.usda`,
-`scene_physx.usda`, `scene_omniphysics.usda`), which brings each asset's own
-engine settings to its place in the scene: open the one of your engine
-instead of the scene. `--engines` chooses them, as in the generators. `--limit N` takes at most N assets per
-file, `--gap` and `--width` set the spacing and row width in metres. The
-command then checks the scene against the contract and exits 1 if it does not
-conform (`--no-check` skips it).
-
 [![Pebbles, screws, cells, cables, sockets and cloth from the four generators on one workbench](docs/images/bench.jpg)](https://primvaria.com/#bench)
 <sub>Assets of the four generators, laid out on a bench by external Blender scripts made for this video, not part of Primvaria: `compose` only sets them side by side. [Watch the video](https://primvaria.com/#bench).</sub>
 
-`primvaria <generator> ...` runs that generator's own command line: it is the
-same as typing `granulaire ...`, `maillage ...`, which keep working.
-
-From Python, `primvaria.generate` reaches the four generators with one
-signature and returns what they wrote, read back from the pack:
-
-```python
-import primvaria
-
-result = primvaria.generate("filaire", "usb_c", seed=3, count=2, engines="newton")
-result.files  # the OpenUSD files written, in out/usb_c/
-result.instances  # one row per asset: what was drawn and what was measured
-
-primvaria.generate("quincaillerie", "ISO4762_M8x30", count=10, usdz=True)
-primvaria.generate("granulaire", "rice", count=5, simready=True, author="Me", license="CC-BY-4.0")
-primvaria.options("granulaire")  # the options a generator takes
-primvaria.describe("quincaillerie")  # presets, count, each option's type, default and choices
-```
-
-`preset` is the generator's preset (`rice`, `napkin`, `usb_c`), or for
-Quincaillerie the asset's name as its catalogue gives it (`ISO4762_M8x30`,
-`ISO4032_M8`, `Cell_AA`). `count` is the number of distinct assets drawn
-(Granulaire's grain shapes). The other options are the generator's own, by
-their command-line name (`engines="newton"`, `usdz=True`,
-`simready=True`, `no_physics=True`); one it does not take is refused with the ones it does.
-The function calls the generator's own command line, so it behaves exactly
-as the command does. Each generator can also be imported directly
-(`from granulaire import generate_scene, write_outputs`).
+`primvaria compose` sets the assets of several outputs side by side on one
+ground, `primvaria mjcf` writes their MuJoCo model, and `primvaria.generate`
+reaches the four generators from Python with one signature. Every command and
+option, with examples: [Usage](docs/usage.md). Each generator's own options:
+`primvaria <generator> generate --help` and its Usage page.
 
 ## Logo
 
