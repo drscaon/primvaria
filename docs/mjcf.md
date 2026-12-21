@@ -15,6 +15,7 @@ primvaria mjcf output/beach_sand --scale 50    # sand: scaled units, see below
 
 ```python
 import mujoco
+
 model = mujoco.MjModel.from_xml_path("output/river_pebbles/granulaire_river_pebbles.xml")
 ```
 
