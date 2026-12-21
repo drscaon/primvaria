@@ -96,5 +96,14 @@ springs would not follow.
 `tests/test_mjcf.py`, on a file of each generator and on the four composed in one stage: the model
 loads and runs, the masses equal those of the file, a cable's springs rest at the straight cable,
 sand is refused at real scale and loads in scaled units, a file with joints is not scaled. Outside
-the tests, on 21 December: every file of Quincaillerie's catalogue (306, scenes included) loads and
-runs 1 s, and river pebbles settle in 3 s.
+the tests, on 21 December, with MuJoCo 4.1.0:
+
+- every preset of the four generators exports, loads and runs without a non-finite value: the 306
+  files of Quincaillerie's catalogue (scenes included) for 1 s; two instances of each of
+  Granulaire's 25, Maillage's 12 and Filaire's 30 presets for 0.1 s (a load and stability check,
+  not a settling test);
+- Granulaire: beach and dune sand and the two regoliths need `--scale` (50 was enough); volcanic
+  sand and glass beads load at real scale;
+- Filaire: in all 60 cables the springs rest at the straight cable, to 5e-6 degree;
+- settling, run longer: river pebbles in 3 s; three cables (Ethernet, USB-C, coiled handset) and
+  beach sand at scale 50 move slower than 1 cm/s after 2 to 3 s.
