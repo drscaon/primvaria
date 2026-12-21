@@ -38,9 +38,9 @@ one is checked in CI, except the last two, which are read by a person.
 | 2 | What is drawn follows what the preset declares, by a statistical test per generator. **Met** since 17 November (`tests/test_distributions.py` and `docs/variation.md` in each generator) | PRV-34 |
 | 3 | The four generators agree on their shared behaviour: command line, pack columns, documentation pages. **Met** since 17 November (`scripts/check_consistency.py`, `tests/test_consistency.py`) | PRV-35 |
 | 4 | Every contract rule is checked by a test, including those section 11 lists as not checked. **Met** since 17 November: sections 7 and 8 were the last (section 11) | PRV-35 |
-| 5 | Every physical value of a preset names its source, or is marked as an estimate | PRV-33 |
-| 6 | The engine matrix and every Limits section say, per engine, what was tested and what was not, and whose limit it is (the asset's or the engine's) | review |
-| 7 | One full sprint with no breaking change to the contract or to the values of any generator | review |
+| 5 | Every physical value of a preset names its source, or is marked as an estimate. **Met** since 15 December (`tests/test_sources.py` in each generator; Filaire's articulated springs, strengths and turns were the last) | PRV-33 |
+| 6 | The engine matrix and every Limits section say, per engine, what was tested and what was not, and whose limit it is (the asset's or the engine's). **Met** since 15 December (reviewed: the engine matrix and the four generators' Limits sections) | review |
+| 7 | One full sprint with no breaking change to the contract or to the values of any generator. Running since 18 December, when the last betas were out (Filaire 0.11.0b1 and primvaria 0.10.0b1 were the last); it ends on 25 December, 7 days later | review |
 
 ## Not required for 1.0
 
