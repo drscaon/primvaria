@@ -2,6 +2,7 @@
 
 ``primvaria list`` shows the generators and their installed versions;
 ``primvaria compose`` writes one stage that references assets from the generators' outputs;
+``primvaria mjcf`` writes the MuJoCo model (MJCF) of generated files;
 ``primvaria <generator> ...`` runs that generator's own command line, so
 ``primvaria granulaire generate --preset beach_sand`` is the same as
 ``granulaire generate --preset beach_sand``.
@@ -23,12 +24,15 @@ commands:
   list                 the generators of the suite and their installed versions
   compose OUT INPUT... one stage with the assets of generator outputs (folders or files)
                        on the shared ground (primvaria compose --help)
+  mjcf INPUT...        the MuJoCo model (MJCF) of generated files, beside them
+                       (primvaria mjcf --help)
   <generator> [args]   run a generator's command line ({", ".join(m.name for m in MEMBERS)})
 
 examples:
   primvaria list
   primvaria compose scene.usda output/crushed_gravel output/tea_towel output/usb_c
   primvaria granulaire generate --preset beach_sand
+  primvaria mjcf output/usb_c
   primvaria filaire --help
 """
 
@@ -95,6 +99,74 @@ def _compose(args: list[str]) -> int:
     return 1 if problems else 0
 
 
+ENGINE_LAYERS = ("_newton", "_physx", "_omniphysics")
+
+
+def _usd_files(inputs: list[str]) -> list:
+    """The generated files of the inputs: files as given, folders searched (engine layers left out)."""
+    from pathlib import Path
+
+    files = []
+    for i in map(Path, inputs):
+        if i.is_dir():
+            found = sorted(
+                p
+                for p in i.rglob("*.usd*")
+                if p.suffix in (".usd", ".usda", ".usdc")
+                and not p.stem.endswith(ENGINE_LAYERS)
+                and "materials" not in p.parts
+            )
+            files += found
+        elif i.exists():
+            files.append(i)
+        else:
+            raise FileNotFoundError(f"{i} does not exist")
+    return files
+
+
+def _mjcf(args: list[str]) -> int:
+    import argparse
+
+    from .mjcf import ExportError, export
+
+    ap = argparse.ArgumentParser(
+        prog="primvaria mjcf",
+        description="Write the MuJoCo model (MJCF) of generated OpenUSD files, from the files only: "
+        "rigid bodies, colliders, joints and their springs, cloth, visual meshes (docs/mjcf.md).",
+    )
+    ap.add_argument("inputs", nargs="+", help="generated OpenUSD files, or folders to search")
+    ap.add_argument(
+        "-o", "--out", help="the MJCF file to write, for a single input (default: beside it, .xml)"
+    )
+    ap.add_argument(
+        "--scale",
+        type=float,
+        default=1.0,
+        help="scaled units for grains too small for MuJoCo (lengths and gravity x SCALE, masses x SCALE³; "
+        "the motion is the same in time). Default: 1, real scale",
+    )
+    ap.add_argument(
+        "--no-check", action="store_true", help="write without compiling the model in MuJoCo first"
+    )
+    a = ap.parse_args(args)
+    try:
+        files = _usd_files(a.inputs)
+    except FileNotFoundError as e:
+        ap.error(str(e))
+    if a.out and len(files) != 1:
+        ap.error(f"--out needs a single input file ({len(files)} found)")
+    failed = 0
+    for f in files:
+        try:
+            out = export(f, a.out, scale=a.scale, check=not a.no_check)
+        except ExportError as e:
+            print(f"{f}: {e}", file=sys.stderr)
+            failed += 1
+            continue
+        print(f"{out}")
+    return 1 if failed else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] in ("-h", "--help", "help"):
@@ -108,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
         return _list()
     if command == "compose":
         return _compose(rest)
+    if command == "mjcf":
+        return _mjcf(rest)
     try:
         member = get_member(command)
     except KeyError as e:

@@ -61,7 +61,7 @@ def built(tmp_path_factory):
 
 def test_one_page_per_subject(built):
     out, site = built
-    expected = {"/", "/engines/", "/contract/", "/stability/", "/mission/", "/standards/"}
+    expected = {"/", "/engines/", "/contract/", "/stability/", "/mission/", "/standards/", "/mjcf/"}
     expected |= {f"/videos/{section_id}/" for section_id in site_build.VIDEOS}
     for repo in site_build.HEROES:
         expected |= {f"/{repo}/", f"/{repo}/usage/", f"/{repo}/limits/"}

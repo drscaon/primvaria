@@ -90,6 +90,9 @@ seed = 0  # @param {{type:"integer"}}
 # @markdown **Finish** (Quincaillerie only):
 finish = "(default)"  # @param {json.dumps(finishes)}
 usdz = False  # @param {{type:"boolean"}}
+# @markdown **MuJoCo model** (MJCF) beside each file; Granulaire's sands and regoliths need a scale, e.g. 50 (lengths and gravity x scale, the same motion in time):
+mjcf = False  # @param {{type:"boolean"}}
+mjcf_scale = 1  # @param {{type:"number"}}
 # @markdown **SimReady export** (Isaac Sim's asset check; not for cloth) needs an author and a licence, written in each asset's metadata:
 simready = False  # @param {{type:"boolean"}}
 author = ""  # @param {{type:"string"}}
@@ -121,6 +124,16 @@ out = Path("/content/primvaria_out") if Path("/content").exists() else Path("pri
 shutil.rmtree(out, ignore_errors=True)
 result = primvaria.generate(generator, preset, seed=seed, out=out, count=count, **options)
 print(f"{{len(result.instances)}} assets in {{len(result.files)}} OpenUSD files, in {{result.folder}}")
+if mjcf:
+    from primvaria.cli import ENGINE_LAYERS
+    from primvaria.mjcf import ExportError, export
+    for f in result.files:
+        if Path(f).stem.endswith(ENGINE_LAYERS) or "materials" in Path(f).parts:
+            continue
+        try:
+            print("MuJoCo model:", export(f, scale=mjcf_scale).name)
+        except ExportError as e:
+            print(f"{{Path(f).name}}: {{e}}")
 """),
         _code("""
 # @title 3. Look at them

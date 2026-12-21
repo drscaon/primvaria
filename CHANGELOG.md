@@ -7,6 +7,10 @@ pre-release versions.
 
 ## [Unreleased]
 
+### Added
+
+- `primvaria mjcf`: the MuJoCo model (MJCF) of a generated file or a composed stage, read from the file only: rigid bodies, colliders, revolute, prismatic, fixed and generic joints with their springs (resting where the joint frames coincide, so a coiled cable rests straight), Maillage's cloth as a flex shell, visual meshes in their colours. `--scale` writes fine grains in scaled units. docs/mjcf.md.
+
 ## [0.10.0b1] - 2026-12-18 (beta)
 
 ### Documentation

@@ -37,6 +37,10 @@ Blender, usdview, Omniverse and the other OpenUSD-aware tools, read back into
 MuJoCo for the checks. Each generator's README says in which engines its
 assets have been tested so far. Everything can run on CPU.
 
+For MuJoCo users, `primvaria mjcf` writes the MJCF of any generated file or
+composed stage, read from the file only: bodies, joints and their springs,
+cloth, colours ([MuJoCo export](docs/mjcf.md)).
+
 The name comes from *primvar*, OpenUSD's primitive variable, and *varia*,
 Latin for "diverse things".
 
@@ -104,7 +108,7 @@ Requires Python 3.11 to 3.14 (3.15 waits for `usd-core` wheels).
 | Extra | Adds |
 |---|---|
 | `render` | previews and renders (matplotlib, Pillow) |
-| `sim` | the MuJoCo checks of all four generators |
+| `sim` | the MuJoCo checks of all four generators, and the model check of `primvaria mjcf` |
 | `materialx` | MaterialX materials of Quincaillerie |
 | `all` | all of the above |
 | `blender` | Blender as a Python module, for the Blender checks of all four (Python 3.13 only, as the `bpy` wheels exist for one Python version; not part of `all`) |
