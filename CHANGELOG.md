@@ -7,6 +7,10 @@ pre-release versions.
 
 ## [Unreleased]
 
+### Documentation
+
+- The help of `primvaria`, `primvaria compose` and `primvaria mjcf` gives defaults, units and examples, says where each generator's options are explained (`primvaria <generator> generate --help`), names the Python API and links the documentation.
+
 ### Added
 
 - `primvaria mjcf`: the MuJoCo model (MJCF) of a generated file or a composed stage, read from the file only: rigid bodies, colliders, revolute, prismatic, fixed and generic joints with their springs (resting where the joint frames coincide, so a coiled cable rests straight), Maillage's cloth as a flex shell, visual meshes in their colours. `--scale` writes fine grains in scaled units. docs/mjcf.md.
