@@ -77,6 +77,11 @@ OWN = {
         "Stability and 1.0",
         "What the suite promises today, what 1.0 will promise, and what must hold before it.",
     ),
+    "docs/mjcf.md": (
+        "mjcf",
+        "MuJoCo export",
+        "One MJCF file from a generated OpenUSD file: bodies, joints and their springs, cloth, looks.",
+    ),
     "docs/standards.md": (
         "standards",
         "Standards",

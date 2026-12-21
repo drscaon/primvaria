@@ -5,8 +5,8 @@ generator wrote, are placed side by side on the shared ground by `primvaria comp
 composed stage must conform to the contract and pass the OpenUSD validators; each asset keeps its own
 materials (render and physics) and its labels; and the rigid ones settle in MuJoCo with their own friction.
 
-What MuJoCo is not given here: the cable and the cloth. Each generator's own MuJoCo checks build
-those (a chain of jointed segments, a flex); no converter reads both from one stage yet.
+What MuJoCo is not given here: the cable and the cloth. `primvaria mjcf` exports them from the
+composed stage too (tests/test_mjcf.py).
 """
 
 from pathlib import Path
