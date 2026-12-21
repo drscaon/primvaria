@@ -60,10 +60,11 @@ equilibrium.
   contacts (a 20 ms time constant) let parts millimetres apart go through each other: with them, a
   plug pushed with 15 N went tens of millimetres through its receptacle, and none of Filaire's eight
   articulated connectors latched.
-  - A file with a connector's moving parts (Filaire's latches, nuts, sleeves, ferrules, buttons):
-    Filaire's fit checks' settings, a 0.1 ms time step, stiff contacts and limits (solref 0.5 ms,
+  - A Filaire file, cables with their connectors or the receptacles (both sides of a mating need
+    the same contacts; a file has them when it holds a `MateFrame`): Filaire's fit checks' settings, a 0.1 ms time step, stiff contacts and limits (solref 0.5 ms,
     solimp 0.95 0.99 0.0001), `impratio` 10, and an armature of 1e-8 kg m² on a sprung latch arm.
-    Its time step is five times smaller than that of a file without them.
+    Its time step is five times smaller than that of a file without them, so its cables take five
+    times longer to compute than the times below.
   - A file with a holder's spring or clip (Quincaillerie): its insertion check's settings, a 0.5 ms
     time step, 2 ms contacts with torsional friction, an armature (added inertia) of 2e-6 kg m² on
     hinges and 0.01 kg on slides, and stiff hinge limits.
@@ -90,8 +91,9 @@ springs would not follow.
 ## Limits
 
 - **Cables are slow.** Every link keeps its three rotations, as the file says. On a two-core CPU,
-  2 s of a 1 m Ethernet cord took 61 s to compute, a 1 m USB-C cord 159 s, a coiled handset cord
-  23 s. Filaire's own drop test drops the twist and merges links to run faster; the export does
+  at the former 0.5 ms step, 2 s of a 1 m Ethernet cord took 61 s to compute, a 1 m USB-C cord
+  159 s, a coiled handset cord 23 s; at the 0.1 ms step of connectors (above), about five times
+  longer. Filaire's own drop test drops the twist and merges links to run faster; the export does
   not, since it would no longer be the file's cable.
 - **The moving parts are checked by their generators' tests, not in a whole scene.** Filaire's
   fit checks and Quincaillerie's insertion check run with the time step, contacts, armatures and

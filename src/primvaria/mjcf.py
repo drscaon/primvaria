@@ -54,7 +54,8 @@ from scipy.spatial.transform import Rotation
 
 TIMESTEP = 5e-4  # s: the step of the suite's MuJoCo checks of rigid parts and cables
 # Files with articulated parts get the settings the generator that made them checks them with.
-# A connector's latch, nut or ferrule (Filaire's joints): Filaire's fit checks' settings. Their
+# A connector or a receptacle (Filaire: a MateFrame, or joints with filaire: attributes): Filaire's
+# fit checks' settings, on both sides of a mating. Their
 # contacts are millimetres apart and must hold a latch to 0.2 mm, which MuJoCo's default contacts
 # (a 20 ms time constant) do not: a plug pushed with 15 N
 # goes tens of millimetres through its receptacle.
@@ -271,7 +272,12 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
         for jp in joint_of.values()
         if jp.IsA(UsdPhysics.RevoluteJoint) or jp.IsA(UsdPhysics.PrismaticJoint)
     ]
-    fine = any(any(a.GetName().startswith("filaire:") for a in jp.GetAttributes()) for jp in articulated)
+    # Filaire's connectors and receptacles mate where their MateFrame says: a plug and its jack must
+    # meet with the same contacts, whether the jack has moving parts or not
+    mating = any(p.GetName() == "MateFrame" for p in prims)
+    fine = mating or any(
+        any(a.GetName().startswith("filaire:") for a in jp.GetAttributes()) for jp in articulated
+    )
     holder = bool(articulated) and not fine
     step = FINE_TIMESTEP if fine else TIMESTEP
     if k != 1 and (joint_of or cloths):
