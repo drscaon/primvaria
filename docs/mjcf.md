@@ -112,10 +112,11 @@ Articulated parts, on 21 December:
 - Filaire's own fit checks (latch, bayonet, screw, push-pull), run with the time step, contacts,
   armatures and limits read from the exported files (cable and sockets), pass for all eight, with
   the same numbers as with Filaire's settings; with the export's former settings all eight failed;
-- Quincaillerie's battery insertion check, run on the exported model (AA, AAA, C, D and 9V cells in
-  their holders, normal and reversed), gives the same results to the hundredth of a millimetre and
-  newton as with Quincaillerie's own converter, case by case, including the cases where that check
-  fails with Quincaillerie's default colliders (reversed cells, the 9V cell), which are its own.
+- Quincaillerie's battery insertion check, run on the exported model (sound AA, AAA, C, D and 9V
+  cells in their holders, normal and reversed), passes all ten, with the same results to the
+  hundredth of a millimetre and newton as with Quincaillerie's own converter. A cell with a defect
+  in its colliders (a dent, a corroded terminal) behaves the same on both too: it does not seat,
+  as it should not.
 
 `tests/test_mjcf.py`, on a file of each generator and on the four composed in one stage: the model
 loads and runs, the masses equal those of the file, a cable's springs rest at the straight cable,
