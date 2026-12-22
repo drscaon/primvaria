@@ -7,6 +7,10 @@ pre-release versions.
 
 ## [Unreleased]
 
+### Changed
+
+- Generators released: quincaillerie 0.10.0b2; primvaria requires them.
+
 ### Documentation
 
 - The website has a Documentation page, linked from the header of every page, that lists every page of the suite and of the four generators; and a Usage page (docs/usage.md): install, the commands, compose's options, the Python entry point. The README keeps the examples and links it. The site is rebuilt when any page of docs/ changes, and daily for the generators' pages.
