@@ -19,6 +19,7 @@ pre-release versions.
 ### Added
 
 - `primvaria mjcf`, articulated parts: a joint's dry friction (`filaire:jointFriction`) is exported, and a file with articulated parts gets the settings its generator checks them with (Filaire's connectors and receptacles, moving parts or not, since both sides of a mating need the same contacts: a 0.1 ms step and stiff contacts; Quincaillerie's holders: its insertion check's contacts). Filaire's fit checks pass for all eight articulated connectors with the exported settings, and failed with the former ones.
+- `primvaria mjcf`, parts that fit: Quincaillerie's pins, pegs, their holes and its threads get the connectors' time step and contacts, and a battery cell gets its holder's. A dowel pin 13 µm too wide for its hole now stops at the hole's entry under 0.2 to 29 N; with MuJoCo's default contacts it went in. These files run at a 0.1 ms step, so they take five times longer to compute than before.
 - `primvaria mjcf`: the MuJoCo model (MJCF) of a generated file or a composed stage, read from the file only: rigid bodies, colliders, revolute, prismatic, fixed and generic joints with their springs (resting where the joint frames coincide, so a coiled cable rests straight), Maillage's cloth as a flex shell, visual meshes in their colours. `--scale` writes fine grains in scaled units. docs/mjcf.md.
 
 ## [0.10.0b1] - 2026-12-18 (beta)

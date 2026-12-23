@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from pxr import Usd, UsdPhysics
+from pxr import Usd, UsdGeom, UsdPhysics
 
 granulaire = pytest.importorskip("granulaire")
 maillage = pytest.importorskip("maillage")
@@ -224,4 +224,75 @@ def test_holders_get_the_settings_of_quincaillerie_insertion_check(tmp_path):
     holder = next((Path(q.out_dir) / "assets").glob("Holder_AA_000.usd*"))
     m = mujoco.MjModel.from_xml_string(to_mjcf(Usd.Stage.Open(str(holder))))
     assert m.opt.timestep == pytest.approx(5e-4)
+    assert m.geom_solref[0][0] == pytest.approx(float(HOLDER_SOLREF.split()[0])) and m.geom_condim[0] == 4
+
+
+def _pushed(pin, block, thickness, force):
+    """How deep (m) a dowel pin, held upright 0.5 mm above its block's hole, goes under a push."""
+    stage = Usd.Stage.CreateInMemory()
+    UsdGeom.SetStageMetersPerUnit(stage, 1.0)
+    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
+    for name, file, z in (("block", block, 0.0), ("pin", pin, thickness + 5e-4)):
+        UsdGeom.Xform.Define(stage, f"/{name}").AddTranslateOp().Set((0, 0, z))
+        stage.DefinePrim(f"/{name}/{name}_part").GetReferences().AddReference(str(file))
+    UsdPhysics.RigidBodyAPI(stage.GetPrimAtPath("/block/block_part")).CreateKinematicEnabledAttr(True)
+    spec = mujoco.MjSpec.from_string(to_mjcf(stage))
+    body = spec.body("pin_part")
+    for joint in list(body.joints):
+        spec.delete(joint)
+    body.add_joint(name="down", type=mujoco.mjtJoint.mjJNT_SLIDE, axis=[0, 0, -1])
+    m = spec.compile()
+    d = mujoco.MjData(m)
+    while d.time < 0.6:
+        # at most 50 mm/s, as a robot approaches: the pin does not strike the block
+        d.qfrc_applied[0] = np.clip(force * (1 - d.qvel[0] / 0.05), -force, force)
+        mujoco.mj_step(m, d)
+    return d.qpos[0] - 5e-4
+
+
+def test_a_dowel_pin_too_wide_for_its_hole_stops_at_the_entry(tmp_path):
+    """The micrometres of a fit hold under a push: with MuJoCo's default contacts both pins went in."""
+    q = quincaillerie.generate(
+        quincaillerie.resolve("pin", "8", 24, ["pin_block"], hole_class="H7"),
+        str(tmp_path),
+        "p",
+        count=6,
+        seed=1,
+        detail="low",
+    )
+    assets = Path(q.out_dir) / "assets"
+
+    def read(pattern, attr):
+        out = []
+        for f in sorted(assets.glob(pattern)):
+            if not f.stem.endswith(("_physx", "_newton", "_omniphysics")):
+                root = Usd.Stage.Open(str(f))
+                out.append((root.GetDefaultPrim().GetAttribute(f"quincaillerie:{attr}").Get(), f))
+        return sorted(out)
+
+    pins, holes = read("ISO8734_*", "diameter"), read("PinBlock_*", "holeDiameter")
+    thickness = 0.012
+    for (pin, pin_file), (hole, hole_file) in ((pins[0], holes[-1]), (pins[-1], holes[0])):
+        assert abs(hole - pin) > 2e-6
+        depth = _pushed(pin_file, hole_file, thickness, 5.0)
+        if hole > pin:
+            assert depth > thickness, f"{(hole - pin) * 1e6:.1f} um of clearance: {depth * 1e3:.2f} mm deep"
+        else:
+            assert depth < 0.25 * thickness, (
+                f"{(pin - hole) * 1e6:.1f} um too wide: {depth * 1e3:.2f} mm deep"
+            )
+
+
+def test_cells_and_threads_get_the_same_contacts_on_both_sides(files, tmp_path):
+    """MuJoCo mixes the two geoms' settings: a cell needs its holder's, a nut its screw's."""
+    from primvaria.mjcf import FINE_SOLREF, FINE_TIMESTEP, HOLDER_SOLREF
+
+    for kind in ("screw", "nut"):
+        m = model(files[kind])
+        assert m.opt.timestep == pytest.approx(FINE_TIMESTEP)
+        assert m.geom_solref[-1][0] == pytest.approx(float(FINE_SOLREF.split()[0]))
+    q = quincaillerie.generate(
+        quincaillerie.resolve("cell", "AA"), str(tmp_path), "c", count=1, seed=1, detail="low"
+    )
+    m = model(next((Path(q.out_dir) / "assets").glob("Cell_AA_000.usd*")))
     assert m.geom_solref[0][0] == pytest.approx(float(HOLDER_SOLREF.split()[0])) and m.geom_condim[0] == 4
