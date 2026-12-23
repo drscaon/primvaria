@@ -59,13 +59,18 @@ TIMESTEP = 5e-4  # s: the step of the suite's MuJoCo checks of rigid parts and c
 # contacts are millimetres apart and must hold a latch to 0.2 mm, which MuJoCo's default contacts
 # (a 20 ms time constant) do not: a plug pushed with 15 N
 # goes tens of millimetres through its receptacle.
+# So do Quincaillerie's parts that fit into each other, named by the roles of their mate frames: a
+# dowel pin 13 micrometres too wide for its hole stops at the hole's entry with these settings, and
+# goes in under 5 N with the default contacts.
+FIT_ROLES = frozenset({"pin", "peg", "bore", "male_thread", "female_thread"})
 FINE_TIMESTEP = 1e-4
 FINE_IMPRATIO = 10
 FINE_SOLREF = "0.0005 1"
 FINE_SOLIMP = "0.95 0.99 0.0001 0.5 2"
 FINE_HINGE_ARMATURE = 1e-8  # a sprung latch arm weighs tens of milligrams: keeps it from chattering
 # A holder's spring or clip (Quincaillerie): its insertion check's contacts, 2 ms, with torsional
-# friction, at the rigid parts' time step and with their armatures.
+# friction, at the rigid parts' time step and with their armatures. Its cell gets the same contacts.
+CELL_ROLES = frozenset({"terminal", "cell_seat"})
 HOLDER_SOLREF = "0.002 1"
 HOLDER_SOLIMP = "0.95 0.99 0.0002"
 SLIDE_ARMATURE = 0.01
@@ -272,13 +277,16 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
         for jp in joint_of.values()
         if jp.IsA(UsdPhysics.RevoluteJoint) or jp.IsA(UsdPhysics.PrismaticJoint)
     ]
-    # Filaire's connectors and receptacles mate where their MateFrame says: a plug and its jack must
-    # meet with the same contacts, whether the jack has moving parts or not
-    mating = any(p.GetName() == "MateFrame" for p in prims)
+    # Filaire's connectors and receptacles mate where their MateFrame says, Quincaillerie's parts by
+    # the role of theirs: both sides must meet with the same contacts, moving parts or not
+    roles = {
+        p.GetAttribute("quincaillerie:role").Get() for p in prims if p.HasAttribute("quincaillerie:role")
+    }
+    mating = any(p.GetName() == "MateFrame" for p in prims) or bool(roles & FIT_ROLES)
     fine = mating or any(
         any(a.GetName().startswith("filaire:") for a in jp.GetAttributes()) for jp in articulated
     )
-    holder = bool(articulated) and not fine
+    holder = not fine and (bool(articulated) or bool(roles & CELL_ROLES))
     step = FINE_TIMESTEP if fine else TIMESTEP
     if k != 1 and (joint_of or cloths):
         raise ExportError(
@@ -541,7 +549,7 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
     )
     if fine:
         joints_note = (
-            f"articulated parts: time step {FINE_TIMESTEP} s, stiff contacts and limits "
+            f"connectors, fits and threads: time step {FINE_TIMESTEP} s, stiff contacts and limits "
             f"(solref {FINE_SOLREF}, solimp {FINE_SOLIMP}, impratio {FINE_IMPRATIO}), "
             f"sprung hinges an armature of {FINE_HINGE_ARMATURE} kg m2"
         )

@@ -56,16 +56,21 @@ cables that rest is the straight cable; the tests check it to a millionth of a d
 These are not in the file, and the exported file says so in a comment. None changes a static
 equilibrium.
 
-- **Articulated parts get the settings their generator checks them with.** MuJoCo's default
-  contacts (a 20 ms time constant) let parts millimetres apart go through each other: with them, a
-  plug pushed with 15 N went tens of millimetres through its receptacle, and none of Filaire's eight
-  articulated connectors latched.
-  - A Filaire file, cables with their connectors or the receptacles (both sides of a mating need
-    the same contacts; a file has them when it holds a `MateFrame`): Filaire's fit checks' settings, a 0.1 ms time step, stiff contacts and limits (solref 0.5 ms,
+- **Parts that fit or latch get the settings their generator checks them with.** MuJoCo's default
+  contacts (a 20 ms time constant) let parts go through each other under a push: with them, a plug
+  pushed with 15 N went tens of millimetres through its receptacle, none of Filaire's eight
+  articulated connectors latched, and a dowel pin 13 µm too wide for its hole went in. Both sides
+  of a mating need the same contacts, so the settings follow the file's mate frames, whether it has
+  moving parts or not.
+  - A Filaire file, cables with their connectors or the receptacles (it holds a `MateFrame`):
+    Filaire's fit checks' settings, a 0.1 ms time step, stiff contacts and limits (solref 0.5 ms,
     solimp 0.95 0.99 0.0001), `impratio` 10, and an armature of 1e-8 kg m² on a sprung latch arm.
     Its time step is five times smaller than that of a file without them, so its cables take five
     times longer to compute than the times below.
-  - A file with a holder's spring or clip (Quincaillerie): its insertion check's settings, a 0.5 ms
+  - Quincaillerie's pins, pegs and their holes, screws, nuts and washers (the `quincaillerie:role`
+    of their mate frames is `pin`, `peg`, `bore`, `male_thread` or `female_thread`): the same
+    settings; their time step and contact stiffness are those of its screwing check.
+  - Quincaillerie's battery cells and holders: its insertion check's settings, a 0.5 ms
     time step, 2 ms contacts with torsional friction, an armature (added inertia) of 2e-6 kg m² on
     hinges and 0.01 kg on slides, and stiff hinge limits.
 - The axes of generic joints (Filaire's links, very stiff and very light) get the armature that
@@ -105,6 +110,14 @@ springs would not follow.
 - Tested with MuJoCo 4.1.0.
 
 ## What was checked
+
+Fits, on 23 December, each part from its own exported file, pushed along its axis:
+
+- an 8 mm dowel pin with 7.7 µm of clearance goes through its 12 mm thick block, and a pin 13 µm too
+  wide stops at the entry, 2.0 mm deep (its chamfer), pushed with 0.2, 5 or 29 N; with MuJoCo's
+  default contacts, the export's former ones, both pins went in at every push;
+- an M8 nut kept from turning on its screw moves by its thread's play, 0.14 mm, up to 20 N (0.46 mm
+  at 20 N with the default contacts); turned, it advances by one pitch per turn with both.
 
 Articulated parts, on 21 December:
 
