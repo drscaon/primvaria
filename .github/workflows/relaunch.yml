@@ -1,0 +1,23 @@
+name: Relaunch
+
+# GitHub cancels a job that no machine has taken after about 15 minutes, which happens with
+# macOS, and the night or the release stops there. When nothing else went wrong, its stopped
+# jobs run again, up to 10 attempts in all (docs/releases.md).
+on:
+  workflow_run:
+    workflows: [Nightly, Release, Release primvaria-contract]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  relaunch:
+    if: github.event.workflow_run.conclusion == 'failure'
+    uses: drscaon/primvaria/.github/workflows/release-train.yml@main
+    with:
+      step: relaunch
+      run: ${{ github.event.workflow_run.id }}
+    permissions:
+      actions: write
+      contents: read

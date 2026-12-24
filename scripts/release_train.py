@@ -7,6 +7,7 @@ CHANGELOG.md and its git history:
     python release_train.py prepare 0.9.0b1   # pyproject.toml and CHANGELOG.md for that release
     python release_train.py dev-version       # sets a .dev version in pyproject.toml, prints it
     python release_train.py follow            # primvaria: raise the generators' minimum versions
+    python release_train.py relaunch 12345    # a failed night or release: again, if it lacked a machine
 
 The rules, in order:
 
@@ -30,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -38,6 +40,7 @@ from packaging.version import Version
 
 MINOR_DAYS = 7  # between two minor releases, and before a beta becomes stable
 PATCH_DAYS = 1  # between two releases of the last number
+ATTEMPTS = 10  # of a night or a release that lacks a machine: about 15 minutes each
 FEATURES = ("Added", "Changed", "Removed", "Deprecated")
 FIXES = ("Fixed", "Security", "Documentation")
 RELEASE_SUBJECT = "Release "  # the subject of the commits the train itself makes
@@ -299,6 +302,56 @@ def add_entry(changelog: str, heading: str, line: str) -> str:
     return changelog[: m.start(1)] + part + changelog[m.end(1) :]
 
 
+def relaunch(attempt: int, jobs: list[dict]) -> tuple[bool, str]:
+    """(again, reason) for a failed night or release, from the jobs of its last attempt.
+
+    GitHub cancels a job that no machine has taken after about 15 minutes, which happens with macOS:
+    the job has no runner and no step, and the release stops there with nothing wrong in it. The run
+    goes again if that is all that stopped it."""
+    stopped = [j for j in jobs if j["conclusion"] not in ("success", "skipped")]
+    waited = [j for j in stopped if j["conclusion"] == "cancelled" and not j["runner_id"] and not j["steps"]]
+    others = [j["name"] for j in stopped if j not in waited]
+    names = ", ".join(j["name"] for j in waited)
+    if others:
+        return False, f"stopped by {', '.join(others)}"
+    if not waited:
+        return False, "no job lacked a machine"
+    if attempt >= ATTEMPTS:
+        return False, f"no machine for {names} in {attempt} attempts: left as it is"
+    return True, f"no machine for {names}: attempt {attempt + 1} of {ATTEMPTS}"
+
+
+def gh_api(*args: str) -> dict:
+    out = subprocess.run(["gh", "api", *args], check=True, capture_output=True, text=True).stdout
+    return json.loads(out or "{}")
+
+
+def cmd_relaunch(run: str) -> int:
+    url = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run}"
+    now = gh_api(url)
+    if now["conclusion"] != "failure":  # none yet: someone has already started it again
+        again, reason = False, f"{now['status']}, {now['conclusion'] or 'no conclusion yet'}"
+    else:
+        again, reason = relaunch(now["run_attempt"], gh_api(f"{url}/jobs?per_page=100")["jobs"])
+    if again:
+        for left in (2, 1, 0):  # GitHub may refuse for a moment, while it closes the last attempt
+            try:
+                gh_api("-X", "POST", f"{url}/rerun-failed-jobs")
+                break
+            except subprocess.CalledProcessError as e:
+                print(e.stderr, file=sys.stderr)
+                if not left:
+                    raise
+                time.sleep(30)
+    said = "started again" if again else "not started again"
+    line = f"{now['name']} {now['head_branch']}: {said}, {reason}"
+    print(line)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["plan"]:
@@ -309,6 +362,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_dev_version()
     if argv[:1] == ["follow"]:
         return cmd_follow()
+    if argv[:1] == ["relaunch"] and len(argv) == 2:
+        return cmd_relaunch(argv[1])
     print(__doc__, file=sys.stderr)
     return 2
 
