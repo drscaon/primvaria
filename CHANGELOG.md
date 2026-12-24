@@ -16,6 +16,7 @@ pre-release versions.
 
 - The website has a Documentation page, linked from the header of every page, that lists every page of the suite and of the four generators; and a Usage page (docs/usage.md): install, the commands, compose's options, the Python entry point. The README keeps the examples and links it. The site is rebuilt when any page of docs/ changes, and daily for the generators' pages.
 - The help of `primvaria`, `primvaria compose` and `primvaria mjcf` gives defaults, units and examples, says where each generator's options are explained (`primvaria <generator> generate --help`), names the Python API and links the documentation.
+- Engine matrix: a napkin's drape coefficient in MuJoCo is 0.49 with 4.2, whose cloth bending model changed; the 0.44 given until now is 4.1's.
 
 ### Added
 
