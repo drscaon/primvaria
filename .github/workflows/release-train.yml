@@ -1,8 +1,8 @@
 name: Release train
 
 # The nightly release train of the five Primvaria repositories (docs/releases.md), written
-# once and called by each repository's nightly.yml and tag-release.yml. The decisions are
-# made by scripts/release_train.py of this repository.
+# once and called by each repository's nightly.yml, tag-release.yml and relaunch.yml. The
+# decisions are made by scripts/release_train.py of this repository.
 #
 #   step: plan     what tonight does: none, dev or release (outputs action, version)
 #         release  a pull request "Release <version>" (version and CHANGELOG), merged by
@@ -13,6 +13,8 @@ name: Release train
 #         follow   primvaria: install the generators' latest releases, run `follow-commands`
 #                  (notebooks, site, tests); only if they pass, raise primvaria's minimum
 #                  versions to them in a pull request merged at once
+#         relaunch a night or a release that failed (input run): its stopped jobs run again if
+#                  all that went wrong is that GitHub had no machine for one of them
 #
 # RELEASE_TOKEN: a fine-grained personal access token with Contents and Pull requests
 # read and write on the five repositories. Pull requests, merges and tags made with it
@@ -33,6 +35,11 @@ on:
         required: false
         type: string
         default: ""
+      run:
+        description: step relaunch - the id of the run that failed
+        required: false
+        type: string
+        default: ""
     outputs:
       action:
         value: ${{ jobs.plan.outputs.action }}
@@ -43,8 +50,9 @@ on:
         required: false
 
 # No permissions here or on the jobs: each job takes what the caller's job grants (read for
-# plan, tag and follow, which write with RELEASE_TOKEN; write for release and dev). A called
-# workflow may not ask for more than its caller grants, even in a job that will be skipped.
+# plan, tag and follow, which write with RELEASE_TOKEN; write for release and dev; actions write
+# for relaunch). A called workflow may not ask for more than its caller grants, even in a job that
+# will be skipped.
 
 env:
   TRAIN: .train/scripts/release_train.py
@@ -245,3 +253,22 @@ jobs:
           gh pr create --base main --head "$BRANCH" --title "Follow the generators: $RAISED" \
             --body "Minimum versions raised to the generators' latest releases ($RAISED); primvaria's notebooks, site and tests passed with exactly those versions installed from PyPI. Written by the release train (docs/releases.md)."
           gh pr merge "$BRANCH" --squash --auto --delete-branch || gh pr merge "$BRANCH" --squash --delete-branch
+
+  relaunch:
+    if: inputs.step == 'relaunch'
+    name: Start again what lacked a machine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: drscaon/primvaria
+          path: .train
+          sparse-checkout: scripts/release_train.py
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install packaging
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+        run: python "$TRAIN" relaunch "$RUN"

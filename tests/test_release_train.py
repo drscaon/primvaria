@@ -119,6 +119,53 @@ def test_pins_name_exact_versions_with_the_extras_the_tests_need():
     assert train.pins(latest) == "granulaire==0.9.0b1 maillage[sim]==0.7.0b1 filaire[sim]==0.9.0"
 
 
+def job(name, conclusion="success", machine=True):
+    return {
+        "name": name,
+        "conclusion": conclusion,
+        "runner_id": 1000009643 if machine else 0,
+        "steps": [{"name": "Set up job"}] if machine else [],
+    }
+
+
+def test_a_release_that_only_lacked_a_machine_runs_again_up_to_the_limit():
+    # as GitHub reported Granulaire 0.10.0b2's release on 22 December 2026
+    jobs = [
+        job("Tests (Python 3.12, ubuntu-latest)"),
+        job("Tests (Python 3.12, macos-latest)", "cancelled", machine=False),
+        job("release", "skipped", machine=False),
+        job("pypi", "skipped", machine=False),
+    ]
+    again, reason = train.relaunch(1, jobs)
+    assert again and "macos-latest" in reason and "ubuntu" not in reason
+    assert train.relaunch(train.ATTEMPTS - 1, jobs)[0]
+    assert not train.relaunch(train.ATTEMPTS, jobs)[0]
+    # a test that failed, a job stopped while it ran: the release must not go out on a second try
+    assert not train.relaunch(1, [*jobs, job("Tests (Python 3.12, windows-latest)", "failure")])[0]
+    assert not train.relaunch(1, [*jobs, job("Newton on CPU", "cancelled")])[0]
+    assert not train.relaunch(1, jobs[:1])[0]
+
+
+def test_relaunch_asks_github_only_when_the_run_is_still_stopped(monkeypatch):
+    run = {"name": "Release", "head_branch": "v0.10.0b2", "status": "completed", "run_attempt": 2}
+    jobs = {"jobs": [job("Tests (Python 3.12, macos-latest)", "cancelled", machine=False)]}
+    asked = []
+
+    def gh_api(*args):
+        asked.append(args)
+        return jobs if "jobs?" in args[-1] else run
+
+    monkeypatch.setattr(train, "gh_api", gh_api)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "drscaon/granulaire")
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    again = ("-X", "POST", "repos/drscaon/granulaire/actions/runs/123/rerun-failed-jobs")
+    run["conclusion"] = "failure"
+    assert train.main(["relaunch", "123"]) == 0 and asked[-1] == again
+    asked.clear()
+    run.update(status="queued", conclusion=None)  # someone has already started it again
+    assert train.main(["relaunch", "123"]) == 0 and again not in asked
+
+
 def test_versions_order_as_the_channels_mean():
     # a nightly sorts after the release it builds on and before the next one
     v = [Version(x) for x in ("0.8.0b1", "0.8.0b1.post0.dev20261205", "0.8.0b2", "0.8.0", "0.8.1", "0.9.0b1")]

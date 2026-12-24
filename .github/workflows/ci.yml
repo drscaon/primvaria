@@ -30,7 +30,9 @@ env:
   FULL: ${{ inputs.full && 'true' || 'false' }}  # read by scripts/newton_check.py
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # a night's full checks are apart: a merge into main meanwhile, such as the train's own "Follow
+  # the generators", would cancel them, and the night's release with them
+  group: ci-${{ github.ref }}${{ inputs.full && '-full' || '' }}
   cancel-in-progress: true
 
 jobs:

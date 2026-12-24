@@ -52,6 +52,13 @@ under it in `CHANGELOG.md`, and GitHub merges it once its required checks pass.
 `tag-release.yml` then tags `vX.Y.Z`, and the repository's `release.yml` publishes the GitHub
 release and the PyPI package, as before.
 
+GitHub cancels a job that no machine has taken after about 15 minutes. That happens with macOS, and
+the night or the release then stops with nothing wrong in it: Granulaire 0.10.0b2, tagged on 22
+December, reached PyPI on the 24th. Each repository's `relaunch.yml` starts the stopped jobs again
+when that is all that went wrong, up to 10 attempts in all, about two and a half hours. If a test
+failed too, or if someone cancelled the run, it leaves it as it is. After the last attempt the run
+stays red in the Actions tab, where **Re-run failed jobs** does the same by hand.
+
 A fix merged while a feature waits for its 7 days waits with it: the train releases main
 as it is, and keeps no separate branch per version.
 
