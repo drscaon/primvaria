@@ -10,6 +10,7 @@ pre-release versions.
 ### Changed
 
 - Generators released: quincaillerie 0.10.0b2; primvaria requires them.
+- Generators released: quincaillerie 0.10.0b3; primvaria requires them.
 
 ### Documentation
 
