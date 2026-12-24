@@ -210,21 +210,33 @@ def test_a_receptacle_without_moving_parts_gets_the_same_contacts_as_its_plug(co
     assert jack.opt.timestep == pytest.approx(FINE_TIMESTEP) and jack.geom_solref[0][0] == pytest.approx(5e-4)
 
 
-def test_holders_get_the_settings_of_quincaillerie_insertion_check(tmp_path):
-    from primvaria.mjcf import HOLDER_SOLREF
-
+def _holder(cell, out):
     q = quincaillerie.generate(
-        quincaillerie.resolve("cell", "AA", None, ["holder"]),
-        str(tmp_path),
-        "c",
-        count=1,
-        seed=1,
-        detail="low",
+        quincaillerie.resolve("cell", cell, None, ["holder"]), str(out), "c", count=1, seed=1, detail="low"
     )
-    holder = next((Path(q.out_dir) / "assets").glob("Holder_AA_000.usd*"))
-    m = mujoco.MjModel.from_xml_string(to_mjcf(Usd.Stage.Open(str(holder))))
-    assert m.opt.timestep == pytest.approx(5e-4)
+    return model(next((Path(q.out_dir) / "assets").glob(f"Holder_{cell}_000.usd*")))
+
+
+def test_holders_get_the_settings_of_quincaillerie_insertion_check(tmp_path):
+    from primvaria.mjcf import FINE_TIMESTEP, HOLDER_SOLREF
+
+    m = _holder("AA", tmp_path)
+    assert m.opt.timestep == pytest.approx(FINE_TIMESTEP)
     assert m.geom_solref[0][0] == pytest.approx(float(HOLDER_SOLREF.split()[0])) and m.geom_condim[0] == 4
+
+
+def test_the_clip_of_an_empty_coin_holder_stays_on_its_stop(tmp_path):
+    """Its spring would rest 7 degrees below the stop, which is what presses the clip on a cell. The
+    limits were exported from the spring's rest: the clip hung there, in the way of the cell."""
+    m = _holder("CR2032", tmp_path)
+    m.opt.gravity[:] = 0
+    clip = next(j for j in range(m.njnt) if m.jnt_type[j] == mujoco.mjtJoint.mjJNT_HINGE)
+    q = m.jnt_qposadr[clip]
+    assert np.degrees(m.qpos_spring[q]) < -5
+    d = mujoco.MjData(m)
+    while d.time < 0.1:
+        mujoco.mj_step(m, d)
+    assert abs(np.degrees(d.qpos[q])) < 0.2
 
 
 def _pushed(pin, block, thickness, force):
