@@ -20,8 +20,10 @@ Joint frames. A spring's rest is where the two joint frames (``localPos``/``loca
 body) coincide, as UsdPhysics defines it, not the pose authored in the file: a coiled or slack
 cable is not at rest. Bodies are placed in the authored pose (the model loads as the file shows
 it) and each spring's reference (``springref``) is the joint value at which the frames coincide,
-plus the drive's target. For a joint with several rotational axes the values are the intrinsic
-X, Y, Z angles of the rotation between the frames, the order in which MuJoCo applies the hinges.
+plus the drive's target. The limits count from where the frames coincide, whatever the target: a
+clip's spring may rest below the stop that holds the clip up. For a joint with several rotational
+axes the values are the intrinsic X, Y, Z angles of the rotation between the frames, the order in
+which MuJoCo applies the hinges.
 
 Units: UsdPhysics angular drives are per degree and revolute limits in degrees; MJCF works in
 radians, so angular values are converted.
@@ -68,8 +70,9 @@ FINE_IMPRATIO = 10
 FINE_SOLREF = "0.0005 1"
 FINE_SOLIMP = "0.95 0.99 0.0001 0.5 2"
 FINE_HINGE_ARMATURE = 1e-8  # a sprung latch arm weighs tens of milligrams: keeps it from chattering
-# A holder's spring or clip (Quincaillerie): its insertion check's contacts, 2 ms, with torsional
-# friction, at the rigid parts' time step and with their armatures. Its cell gets the same contacts.
+# A holder's spring or clip (Quincaillerie): its insertion check's settings, the fine time step (at
+# 0.5 ms a coin cell now and then caught on the corner of its clip) and 2 ms contacts with torsional
+# friction, with the rigid parts' armatures. Its cell gets the same.
 CELL_ROLES = frozenset({"terminal", "cell_seat"})
 HOLDER_SOLREF = "0.002 1"
 HOLDER_SOLIMP = "0.95 0.99 0.0002"
@@ -287,7 +290,7 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
         any(a.GetName().startswith("filaire:") for a in jp.GetAttributes()) for jp in articulated
     )
     holder = not fine and (bool(articulated) or bool(roles & CELL_ROLES))
-    step = FINE_TIMESTEP if fine else TIMESTEP
+    step = FINE_TIMESTEP if fine or holder else TIMESTEP
     if k != 1 and (joint_of or cloths):
         raise ExportError(
             "a file with joints or cloth cannot be exported in scaled units: its springs would not follow"
@@ -387,21 +390,23 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
         gap = F1.T @ ((t0 + R0 @ lp0) - (t1 + R1 @ lp1))  # anchor 1 -> anchor 0, in frame 1
         out = []
 
-        def add(kind, i, ks, cs, ref, lo, hi, extra, suffix=""):
+        def add(kind, i, ks, cs, zero, target, lo, hi, extra, suffix=""):
+            # zero: the joint value where the frames coincide; UsdPhysics counts the drive's target
+            # and the limits from it, each on its own
             if extra is None:  # a generic joint's axis: armature for 0.3 / time step, critical damping
                 arm = ks * (step / 0.3) ** 2
                 cs = max(cs, 2 * math.sqrt(ks * arm))
                 extra = f'armature="{arm:.9g}"' if arm else ""
             limits = ""
             if lo is not None and hi is not None and math.isfinite(lo) and math.isfinite(hi):
-                limits = f' range="{ref + lo:.9g} {ref + hi:.9g}" limited="true"'
+                limits = f' range="{zero + lo:.9g} {zero + hi:.9g}" limited="true"'
             friction = _joint_friction(jp)
             if friction:
                 limits += f' frictionloss="{friction:.9g}"'
             out.append(
                 f'<joint name={quoteattr(uniq(jp.GetName() + suffix))} type="{kind}" pos="{_num(lp1 * k)}" '
-                f'axis="{_num(lr1 @ UNIT[i])}" stiffness="{ks:.9g}" damping="{cs:.9g}" springref="{ref:.9g}"'
-                f"{limits} {extra}/>"
+                f'axis="{_num(lr1 @ UNIT[i])}" stiffness="{ks:.9g}" damping="{cs:.9g}" '
+                f'springref="{zero + target:.9g}"{limits} {extra}/>'
             )
 
         if jp.IsA(UsdPhysics.RevoluteJoint) or jp.IsA(UsdPhysics.PrismaticJoint):
@@ -413,7 +418,7 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
             tg = d.GetTargetPositionAttr().Get() or 0.0
             lo, hi = Jt.GetLowerLimitAttr().Get(), Jt.GetUpperLimitAttr().Get()
             if revolute:
-                ref = float(Rotation.from_matrix(E).as_rotvec() @ UNIT[i])
+                zero = float(Rotation.from_matrix(E).as_rotvec() @ UNIT[i])
                 ks, cs, tg = ks / DEG, cs / DEG, tg * DEG
                 lo, hi = (lo * DEG if lo is not None else None), (hi * DEG if hi is not None else None)
                 add(
@@ -421,7 +426,8 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
                     i,
                     ks,
                     cs,
-                    ref + tg,
+                    zero,
+                    tg,
                     lo,
                     hi,
                     (
@@ -436,7 +442,8 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
                     i,
                     ks,
                     cs,
-                    float(gap[i]) + tg,
+                    float(gap[i]),
+                    tg,
                     lo,
                     hi,
                     "" if fine else f'armature="{SLIDE_ARMATURE}"',
@@ -464,14 +471,15 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
                     i,
                     ks / DEG,
                     cs / DEG,
-                    float(angles[i]) + tg * DEG,
+                    float(angles[i]),
+                    tg * DEG,
                     lo,
                     hi,
                     None,
                     f"_r{dof[-1].lower()}",
                 )
             else:
-                add("slide", i, ks, cs, float(gap[i]) + tg, lo, hi, None, f"_t{dof[-1].lower()}")
+                add("slide", i, ks, cs, float(gap[i]), tg, lo, hi, None, f"_t{dof[-1].lower()}")
         return "".join(out)
 
     children: dict = {}
@@ -559,7 +567,10 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
             f"prismatic armature {SLIDE_ARMATURE} kg"
         )
         if holder:
-            joints_note += f", contacts solref {HOLDER_SOLREF}, solimp {HOLDER_SOLIMP}, torsional friction"
+            joints_note += (
+                f", time step {FINE_TIMESTEP} s, contacts solref {HOLDER_SOLREF}, solimp {HOLDER_SOLIMP}, "
+                "torsional friction"
+            )
     note = (
         f"<!-- Exported by primvaria from {Path(stage.GetRootLayer().identifier).name}, using only the file. "
         f"Numerical additions, not in the file: {joints_note}; generic joints an armature for 0.3 / time "

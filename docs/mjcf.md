@@ -49,7 +49,10 @@ Identical meshes (the copies of a grain, the parts of a scene) are written once.
 coincide, not the pose authored in the file. A coiled or slack cable is not at rest, its links
 are bent. The export keeps both: the model loads in the authored pose, and each joint's spring
 reference is the joint value where the frames coincide (plus the drive's target). For Filaire's
-cables that rest is the straight cable; the tests check it to a millionth of a degree.
+cables that rest is the straight cable; the tests check it to a millionth of a degree. A joint's
+limits count from that same value, without the target: the spring of a coin holder's clip would rest
+6.9° below the clip's stop, which is what presses it on a cell, and the empty holder's clip stays on
+the stop.
 
 ## Numerical additions
 
@@ -70,15 +73,16 @@ equilibrium.
   - Quincaillerie's pins, pegs and their holes, screws, nuts and washers (the `quincaillerie:role`
     of their mate frames is `pin`, `peg`, `bore`, `male_thread` or `female_thread`): the same
     settings; their time step and contact stiffness are those of its screwing check.
-  - Quincaillerie's battery cells and holders: its insertion check's settings, a 0.5 ms
-    time step, 2 ms contacts with torsional friction, an armature (added inertia) of 2e-6 kg m² on
-    hinges and 0.01 kg on slides, and stiff hinge limits.
+  - Quincaillerie's battery cells and holders: its insertion check's settings, a 0.1 ms time step
+    (at 0.5 ms, one insertion of a varied coin cell in 84 caught on the corner of its clip), 2 ms
+    contacts with torsional friction, an armature (added inertia) of 2e-6 kg m² on hinges and
+    0.01 kg on slides, and stiff hinge limits.
 - The axes of generic joints (Filaire's links, very stiff and very light) get the armature that
   keeps their highest frequency under 0.3 / time step and at least critical damping for it, as
   Filaire's own MuJoCo model does.
-- Time step 0.5 ms and the implicit-fast integrator; with cloth, Maillage's settings (the
-  `discrete` integrator, the only one that integrates flex elasticity implicitly, the CG solver,
-  and a step small enough for the stiffest piece).
+- For every other file a 0.5 ms time step, and the implicit-fast integrator; with cloth, Maillage's
+  settings (the `discrete` integrator, the only one that integrates flex elasticity implicitly, the
+  CG solver, and a step small enough for the stiffest piece).
 
 ## Scaled units for fine grains
 
@@ -107,9 +111,16 @@ springs would not follow.
 - **Cloth:** air drag cannot be written in MJCF (Maillage's drape test applies it as a force), so an
   exported cloth swings longer than in Maillage's test.
 - **Looks:** one diffuse colour per mesh; textures and other material inputs are not exported.
-- Tested with MuJoCo 4.1.0.
+- Tested with MuJoCo 4.1.0 and 4.2.0.
 
 ## What was checked
+
+Batteries, on 24 December, with MuJoCo 4.2.0: Quincaillerie's insertion check, in which a hand of
+bounded force puts the cell in its holder, run on the exported models of the nominal cell and holder
+of all ten formats, normal and reversed. All twenty pass, with the same contact force to 0.01 N and
+the cell at the same place to 2 µm as with Quincaillerie's own converter. Cells with a defect in
+their colliders behave the same on both too: a dented AA or D cell goes in, an AA, D, CR2032 or 9V
+cell with a corroded terminal fails the check.
 
 Fits, on 23 December, each part from its own exported file, pushed along its axis:
 
@@ -126,12 +137,14 @@ Articulated parts, on 21 December:
   read from the file: stiffness, damping, dry friction, limits, rest;
 - Filaire's own fit checks (latch, bayonet, screw, push-pull), run with the time step, contacts,
   armatures and limits read from the exported files (cable and sockets), pass for all eight, with
-  the same numbers as with Filaire's settings; with the export's former settings all eight failed;
-- Quincaillerie's battery insertion check, run on the exported model (sound AA, AAA, C, D and 9V
-  cells in their holders, normal and reversed), passes all ten, with the same results to the
-  hundredth of a millimetre and newton as with Quincaillerie's own converter. A cell with a defect
-  in its colliders (a dent, a corroded terminal) behaves the same on both too: it does not seat,
-  as it should not.
+  the same numbers as with Filaire's settings; with the export's former settings all eight failed.
+
+`tests/test_mjcf_same_as_the_file.py` reads nine files of the four generators again, with code of its
+own, and compares them with the compiled model: the pose, mass, centre of mass and inertia of every
+body, the extent and friction of its colliders, the anchor, axis, spring, rest and limits of every
+joint, a cloth's stiffnesses, mass and friction. It holds no reference value, so a preset may change;
+each of ten errors put into the exporter on purpose (a stiffness times ten, a reversed axis, no
+friction...) makes it fail.
 
 `tests/test_mjcf.py`, on a file of each generator and on the four composed in one stage: the model
 loads and runs, the masses equal those of the file, a cable's springs rest at the straight cable,
