@@ -13,6 +13,7 @@ pre-release versions.
 - Generators released: quincaillerie 0.10.0b3; primvaria requires them.
 - Generators released: granulaire 0.10.0b2; primvaria requires them.
 - Generators released: maillage 0.8.0b2; primvaria requires them.
+- Generators released: filaire 0.12.0b1; primvaria requires them.
 
 ### Documentation
 
