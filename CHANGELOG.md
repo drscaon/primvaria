@@ -7,6 +7,8 @@ pre-release versions.
 
 ## [Unreleased]
 
+## [0.11.0b1] - 2026-12-25 (beta)
+
 ### Changed
 
 - Generators released: quincaillerie 0.10.0b2; primvaria requires them.
