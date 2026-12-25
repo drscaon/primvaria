@@ -41,7 +41,7 @@ dependencies = [
     "granulaire>=0.10.0b2",
     "maillage>=0.8.0b2",
     "filaire>=0.12.0b1",
-    "quincaillerie>=0.10.0b3",
+    "quincaillerie>=0.10.0b4",
 ]
 
 [project.optional-dependencies]
