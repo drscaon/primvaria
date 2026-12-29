@@ -1,4 +1,4 @@
-# the suite from its repository until primvaria.describe is released (then: primvaria>=0.8.0b1)
-primvaria @ git+https://github.com/drscaon/primvaria
+# a release, by its number: the Space is built again only when this folder changes
+primvaria==1.0.0
 gradio[mcp]>=6.0
 trimesh>=4.0
