@@ -45,7 +45,7 @@ __all__ = [  # what <generator>.ground gives, as before
 
 GRAVITY = 9.81  # m/s², along -Z
 # m. An engine without continuous collision moves a body by its speed times the step: a lump of
-# coal that fell 0.8 m passes a 2 cm box (the thickness before 0.8.0b1) in one step of 1/120 s.
+# coal that fell 0.8 m passes a 2 cm box (the thickness up to 0.7) in one step of 1/120 s.
 GROUND_THICKNESS = 0.25
 GROUND_THICKNESS_MIN = 0.02  # m, what a conforming file has at least
 GROUND_MARGIN = 0.5  # m of floor around the content, on each side
