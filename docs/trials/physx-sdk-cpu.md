@@ -28,7 +28,7 @@ only, were left out.
 
 | Checked | 1/60 s | 1/120 s | 1/240 s | 1/1000 s |
 |---|---|---|---|---|
-| Every preset at rest on the ground (157 files, a scene of the four generators among them) | 146 | 157 | 156, a coax cable still rolling after 3 s | |
+| Every preset at rest on the ground (157 files, a scene of the four generators among them) | 148 | 157 | 157 | |
 | Fasteners, pins, pegs, cells and holders, dropped or in place (306 scenes) | 297 | 306 | 306 | 303 |
 | A nut turned on its screw, both ways: one pitch per turn, to 5 % (8 sizes) | | 0: they turn, 5 to 11 % too far | 8 | 8 |
 | A plug pushed into its socket, straight and turned (27 connectors) | | 15 | 17 | 27 |
@@ -115,8 +115,9 @@ coal that fell 0.8 m moves 33 mm in 1/120 s, and the shared ground was a box
 - At 1/1000 s two of the 8 mm square pegs, dropped straight with 75 µm of play,
   hang on the rim of their hole, and a coin is still spinning down. At 1/120 and
   1/240 s the pegs go in.
-- Two coiled fibre cables creep by up to 5 mm in half a second, 3 s after the
-  drop: they are straight at rest, and open slowly.
+- Stiff cables laid in a coil open slowly, since they are straight at rest and
+  only friction holds them: 4 s after the drop a coax cable still moves by 1 to
+  2 cm in half a second, and stops after about 10 s.
 - The latches of three plugs, pushed in and pulled, hold at 1/1000 s as they do
   in MuJoCo (RJ45 89 N, SATA 20 N, DisplayPort 49 N). The LC latch did not snap
   in, and the turning parts of the FC, ST, SC and BNC plugs were not run.

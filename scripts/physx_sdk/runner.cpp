@@ -9,6 +9,7 @@
 // the centre of mass of every body. scene.txt is described in scene.py.
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <map>
@@ -330,8 +331,9 @@ int main(int argc, char** argv) {
     if (argc > 5) poses.open(argv[5]);
     const int steps = int(seconds * hz + 0.5f);
     int lost = -1;
-    float lowest = 0, fastest = 0, moved = 0;  // moved: the longest way of a body in the last half second
-    int lowestBody = -1, fastestBody = -1, movedBody = -1;
+    float lowest = 0, fastest = 0;
+    float moved = 0, climbed = 0;  // the longest way of a body in the last half second, and the longest up or down
+    int lowestBody = -1, fastestBody = -1, movedBody = -1, climbedBody = -1;
     std::map<int, PxVec3> before;
     const auto begin = std::chrono::steady_clock::now();
     for (int s = 0; s < steps && lost < 0; s++) {
@@ -354,8 +356,11 @@ int main(int argc, char** argv) {
             if (centre.z < lowest) lowest = centre.z, lowestBody = i;
             if (speed > fastest) fastest = speed, fastestBody = i;
             if (s == std::max(0, steps - 1 - int(hz / 2))) before[i] = centre;
-            if (s == steps - 1 && (centre - before[i]).magnitude() > moved)
-                moved = (centre - before[i]).magnitude(), movedBody = i;
+            if (s == steps - 1) {
+                const PxVec3 way = centre - before[i];
+                if (way.magnitude() > moved) moved = way.magnitude(), movedBody = i;
+                if (std::fabs(way.z) > climbed) climbed = std::fabs(way.z), climbedBody = i;
+            }
             if (poses) poses << ' ' << centre.x << ' ' << centre.y << ' ' << centre.z;
             if (poses && motors.count(i) && motors[i].kind == "turn")
                 poses << ' ' << actor->getAngularVelocity().dot(motors[i].axis);
@@ -371,8 +376,9 @@ int main(int argc, char** argv) {
         printf("\"finite\": false, \"lost_at_s\": %.4f, ", (lost + 1) * gStep);
     else
         printf("\"finite\": true, \"lowest_mm\": %.4f, \"lowest_body\": %d, \"fastest_m_s\": %.6f, "
-               "\"fastest_body\": %d, \"moved_mm\": %.4f, \"moved_body\": %d, ",
-               1e3f * lowest, lowestBody, fastest, fastestBody, 1e3f * moved, movedBody);
+               "\"fastest_body\": %d, \"moved_mm\": %.4f, \"moved_body\": %d, \"climbed_mm\": %.4f, "
+               "\"climbed_body\": %d, ", 1e3f * lowest, lowestBody, fastest, fastestBody, 1e3f * moved,
+               movedBody, 1e3f * climbed, climbedBody);
     printf("\"times_real_time\": %.2f, \"final\": [", (lost < 0 ? steps : lost + 1) * gStep / wall);
     const char* comma = "";
     for (auto& [i, actor] : actors) {  // of each body: x y z, qx qy qz qw, vx vy vz
