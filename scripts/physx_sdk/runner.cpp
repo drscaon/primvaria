@@ -46,10 +46,21 @@ struct Joint {
     PxTransform parentFrame, childFrame;
     std::vector<Axis> axes;
 };
-// moves a body about an axis of the world (turn: the body free otherwise) or along it (push: held on that
-// line), at a speed, with at most `effort`; from the time `back` on, the other way, with at most `pull`
+// moves a body about an axis of the world (turn: the body free otherwise) or along it (push), at a speed,
+// with at most `effort`; from the time `back` on, the other way, with at most `pull`.
+// What pushes is a robot's hand, closed on the body and carried by an arm that yields: HAND_MASS and
+// HAND_INERTIA are added to the body, springs hold it on its line and at its angle, and the force along
+// the line goes from `effort` on a body that does not move to none at that speed. Without the hand, a
+// speed imposed on a plug of 1 g leaves the solver a few tenths of a newton to push it with; without the
+// springs, a plug held to the last micrometre goes in or not according to the rounding of the machine.
+static const float HAND_MASS = 0.5f, HAND_INERTIA = 1e-3f;  // kg, kg m^2
+static const float HAND_SPRING = 2000.0f, HAND_TURN = 10.0f;  // N/m, N m/rad: an arm under impedance control
 struct Motor { std::string kind; PxVec3 axis; float speed, effort, back = PX_MAX_F32, pull = 0; };
 struct Articulation { int root, positionIterations, velocityIterations, held; };
+
+static PxD6JointDrive drive(const Motor& m, float effort) {
+    return PxD6JointDrive(0, m.kind == "turn" ? 1e6f : effort / std::fabs(m.speed), effort);
+}
 
 static PxTransform readPose(std::istream& in) {
     float v[7];
@@ -316,9 +327,22 @@ int main(int argc, char** argv) {
         const PxTransform at(pose.p, PxShortestRotation(PxVec3(1, 0, 0), m.axis.getNormalized()));
         PxD6Joint* joint = PxD6JointCreate(*gPhysics, nullptr, at, actors[i], pose.getInverse() * at);
         const bool turn = m.kind == "turn";
-        for (int k = 0; k < PxD6Axis::eCOUNT; k++) joint->setMotion(PxD6Axis::Enum(k), turn ? PxD6Motion::eFREE : PxD6Motion::eLOCKED);
-        if (!turn) joint->setMotion(PxD6Axis::eX, PxD6Motion::eFREE);
-        joint->setDrive(turn ? PxD6Drive::eTWIST : PxD6Drive::eX, PxD6JointDrive(0, 1e6f, m.effort));
+        for (int k = 0; k < PxD6Axis::eCOUNT; k++) joint->setMotion(PxD6Axis::Enum(k), PxD6Motion::eFREE);
+        // PhysX puts a body that moves by 2 cm/s to sleep after 0.4 s, and a plug would stop half way in
+        if (PxRigidDynamic* body = actors[i]->is<PxRigidDynamic>()) body->setSleepThreshold(0);
+        if (PxArticulationLink* link = actors[i]->is<PxArticulationLink>()) link->getArticulation().setSleepThreshold(0);
+        if (!turn) {
+            PxRigidBody& held = *actors[i];
+            held.setMass(held.getMass() + HAND_MASS);
+            held.setMassSpaceInertiaTensor(held.getMassSpaceInertiaTensor() + PxVec3(HAND_INERTIA));
+            held.setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true);
+            const float across = 2 * std::sqrt(HAND_SPRING * HAND_MASS), about = 2 * std::sqrt(HAND_TURN * HAND_INERTIA);
+            joint->setDrive(PxD6Drive::eY, PxD6JointDrive(HAND_SPRING, across, PX_MAX_F32));
+            joint->setDrive(PxD6Drive::eZ, PxD6JointDrive(HAND_SPRING, across, PX_MAX_F32));
+            joint->setAngularDriveConfig(PxD6AngularDriveConfig::eSLERP);
+            joint->setDrive(PxD6Drive::eSLERP, PxD6JointDrive(HAND_TURN, about, PX_MAX_F32));
+        }
+        joint->setDrive(turn ? PxD6Drive::eTWIST : PxD6Drive::eX, drive(m, m.effort));
         joint->setDriveVelocity(PxVec3(turn ? 0 : m.speed, 0, 0), PxVec3(turn ? -m.speed : 0, 0, 0));
         drives[i] = joint;
     }
@@ -340,7 +364,7 @@ int main(int argc, char** argv) {
         for (auto& [i, m] : motors) {
             if (s * gStep < m.back) continue;
             const bool turn = m.kind == "turn";
-            drives[i]->setDrive(turn ? PxD6Drive::eTWIST : PxD6Drive::eX, PxD6JointDrive(0, 1e6f, m.pull));
+            drives[i]->setDrive(turn ? PxD6Drive::eTWIST : PxD6Drive::eX, drive(m, m.pull));
             drives[i]->setDriveVelocity(PxVec3(turn ? 0 : -m.speed, 0, 0), PxVec3(turn ? m.speed : 0, 0, 0));
             m.back = PX_MAX_F32;
         }

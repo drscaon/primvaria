@@ -77,7 +77,7 @@ OpenUSD file alone.
 |---|---|---|---|---|---|---|---|---|
 | Granulaire | tested | tested: pile, scaled units | tested: a different grain in each environment | tested: settling | tested: mass, settling | tested: pile, scaled units | exported, not run | tested: --simready |
 | Maillage | tested | tested: flex drape | not run yet | n/a (cloth) | read, mass, drop; drape not converged in Newton | tested: drape | exported, structure checked, not run | n/a (cloth) |
-| Filaire | tested | tested: drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors | tested: a different cable in each environment | tested: drop, sag, plugging; latches in part | read, mass; bend set by XPBD's iteration count | tested: drop (add-on) | n/a | tested: --simready |
+| Filaire | tested | tested: drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors | tested: a different cable in each environment | tested: drop, sag, plugging, latches | read, mass; bend set by XPBD's iteration count | tested: drop (add-on) | n/a | tested: --simready |
 | Quincaillerie | tested | tested: drop, screwing, jam, insertion | tested: a different part in each environment | tested: drop, nuts turned on screws, pins and pegs in their holes, seated cells | tested: mass, drop | tested: drop, assemblies (add-on) | n/a | tested: --simready |
 <!-- engines:end -->
 
