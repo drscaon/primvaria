@@ -25,6 +25,7 @@ pre-release versions.
 
 ### Documentation
 
+- docs/isaaclab.md: how to take what the page needs from GitHub until it is released.
 - The README opens on the connectors that latch, turn and let go, no longer on a 3 MB animation.
 - The engine matrix has a column for Isaac Lab and one for PhysX, in place of the one that said that Isaac Sim was not run, and shorter notes. docs/contract.md, section 9: what the PhysX and Newton layers hold now, and that they are run. docs/simready.md: the PhysX variant of an exported asset, to select in Isaac Sim and Isaac Lab.
 
