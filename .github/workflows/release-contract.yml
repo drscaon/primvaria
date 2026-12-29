@@ -1,7 +1,7 @@
 name: Release primvaria-contract
 
 # Pushing a tag contract-vX.Y.Z (or a pre-release tag such as contract-v0.1.0b1) tests the
-# package on every platform and supported Python, builds it from contract/, publishes it on
+# package on Linux, Windows and every supported Python, builds it from contract/, publishes it on
 # PyPI through Trusted Publishing (no API token), then creates the GitHub release with the
 # package attached. Pre-release versions (a, b, rc) are marked as pre-releases.
 #
@@ -32,12 +32,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-latest, python-version: "3.11" }
-          - { os: ubuntu-latest, python-version: "3.12" }
-          - { os: ubuntu-latest, python-version: "3.13" }
-          - { os: windows-latest, python-version: "3.12" }
-          - { os: macos-latest, python-version: "3.12" }
+        # macOS only for a new major version (the tag contract-vX.0.0), as in ci.yml
+        include: ${{ fromJSON(format('[{0}{1}]', '{"os":"ubuntu-latest","python-version":"3.11"},{"os":"ubuntu-latest","python-version":"3.12"},{"os":"ubuntu-latest","python-version":"3.13"},{"os":"windows-latest","python-version":"3.12"}', endsWith(github.ref, '.0.0') && ',{"os":"macos-latest","python-version":"3.12"}' || '')) }}
     defaults:
       run:
         working-directory: contract
