@@ -8,6 +8,7 @@ pack::
 
     <pack>/simready/<asset>/
         <asset>.usda                          the asset alone, at the origin, UsdPhysics
+        runnables/physics/physx.usda          what PhysX needs besides, from the pack's PhysX layer
         <asset>.json                          SimReady metadata (author, licence, mass...)
         textures/                             the textures it uses
         .thumbs/256x256/<asset>.usda.png      a thumbnail rendered here, on CPU
@@ -15,9 +16,17 @@ pack::
 What the export adds to the asset, beyond the pack's file: normals on the meshes that had
 none (colliders, which are never rendered), the forward direction the profile asks for
 (``simready:assetFrame:forwardDirection``), the asset's own identifier in ``assetInfo``.
-Engine layers are not exported: the profile wants engine settings as variant sets inside the
-file, which it lists as optional. Author and licence are the user's to give; the generators
-refuse to export without them rather than invent them.
+
+The pack's PhysX layer (``<file>_physx.usda``, contract, section 9) is what makes a thin cable
+stable and a small nut fit in Isaac Sim. The asset gets it in two parts, as SimReady lays it
+out (capability CAP000_Core.PhysX). The colliders come from the layer, in millimetres under a
+scale of 0.001: plain OpenUSD, the same shapes. The rest, which only PhysX reads, is a payload
+that the variant set ``PhysX`` of the asset brings in when ``Enabled`` is selected; the
+profile asks for ``Disabled`` by default. The Newton layer is not exported: SimReady's rules
+for Newton refuse the settings of its MuJoCo solver.
+
+Author and licence are the user's to give; the generators refuse to export without them rather
+than invent them.
 
 Checked with NVIDIA's validator in Primvaria's CI (``scripts/simready_check.py``); this module
 does not depend on it. Needs numpy (the thumbnail), which every generator already has.
@@ -45,11 +54,19 @@ __all__ = [
     "check_arguments",
     "Describe",
     "FORWARD",
+    "PHYSX",
+    "PHYSX_PAYLOAD",
     "THUMB",
 ]
 
 FORWARD = "simready:assetFrame:forwardDirection"
 THUMB = 256
+# SimReady's variant set for PhysX, the payload it brings in, and the pack's layer they come from
+PHYSX = "PhysX"
+PHYSX_PAYLOAD = "runnables/physics/physx.usda"
+PHYSX_LAYER = "_physx"
+# the schemas and attributes that only PhysX reads (the state of a joint is a PhysX schema too)
+PHYSX_ONLY = ("Physx", "physx", "PhysicsJointStateAPI", "state:")
 # placement the asset had in its scene, dropped so that it sits at the origin
 PLACEMENT = ("xformOp:translate", "xformOp:orient", "xformOp:rotateXYZ", "xformOp:transform", "xformOpOrder")
 
@@ -162,6 +179,9 @@ def export_asset(
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
 
+    overlay = source.with_name(f"{source.stem}{PHYSX_LAYER}.usda")
+    if overlay.exists():
+        source = overlay  # the same asset, with what PhysX needs
     original = Usd.Stage.Open(str(source))
     stage = Usd.Stage.CreateInMemory()
     UsdGeom.SetStageMetersPerUnit(stage, UsdGeom.GetStageMetersPerUnit(original))
@@ -176,6 +196,7 @@ def export_asset(
         if attr in spec.attributes:
             spec.RemoveProperty(spec.attributes[attr])
     path = folder / f"{name}.usda"
+    engine = _take_physx(layer, folder / PHYSX_PAYLOAD)
     layer.Export(str(path))
 
     stage = Usd.Stage.Open(str(path))
@@ -189,6 +210,8 @@ def export_asset(
     info["identifier"] = Sdf.AssetPath(f"./{path.name}")
     prim.SetAssetInfo(info)
     _add_normals(stage)
+    if engine:
+        _add_physx_variant(stage)
     stage.GetRootLayer().Save()
 
     meta = _metadata(stage, row, author, license, category, qcode, command)
@@ -197,6 +220,55 @@ def export_asset(
     thumbs.mkdir(parents=True)
     thumbnail(stage, thumbs / f"{path.name}.png")
     return path
+
+
+def _take_physx(asset: Sdf.Layer, path: Path) -> bool:
+    """Move what only PhysX reads out of an asset's layer into a layer of its own (``path``), as
+    overs on the same prims; False, and no file, when there is nothing."""
+    found = []
+
+    def visit(at):
+        spec = asset.GetObjectAtPath(at)
+        if isinstance(spec, Sdf.PrimSpec):
+            schemas = spec.GetInfo("apiSchemas").GetAddedOrExplicitItems()
+            ours = [s for s in schemas if s.startswith(PHYSX_ONLY)]
+            names = [n for n in spec.attributes.keys() if n.startswith(PHYSX_ONLY)]
+            if ours or names:
+                found.append((at, ours, [s for s in schemas if s not in ours], names))
+
+    asset.Traverse(Sdf.Path.absoluteRootPath, visit)
+    if not found:
+        return False
+    path.parent.mkdir(parents=True)
+    engine = Sdf.Layer.CreateNew(str(path))
+    engine.defaultPrim = asset.defaultPrim
+    for at, ours, others, names in found:
+        spec, over = asset.GetPrimAtPath(at), Sdf.CreatePrimInLayer(engine, at)
+        if ours:
+            over.SetInfo("apiSchemas", Sdf.TokenListOp.Create(prependedItems=ours))
+            spec.SetInfo("apiSchemas", Sdf.TokenListOp.Create(prependedItems=others))
+        for name in names:
+            Sdf.CopySpec(asset, at.AppendProperty(name), engine, at.AppendProperty(name))
+            spec.RemoveProperty(spec.attributes[name])
+    engine.Save()
+    return True
+
+
+def _add_physx_variant(stage) -> None:
+    """The variant set ``PhysX`` on the asset, ``Disabled`` by default, and its entry in the
+    layer's SimReady metadata, by which a tool finds it (requirements RV.001 to RV.003)."""
+    prim = stage.GetDefaultPrim()
+    variants = prim.GetVariantSets().AddVariantSet(PHYSX)
+    for option in ("Disabled", "Enabled"):
+        variants.AddVariant(option)
+    variants.SetVariantSelection("Enabled")
+    with variants.GetVariantEditContext():
+        prim.GetPayloads().AddPayload(f"./{PHYSX_PAYLOAD}")
+    variants.SetVariantSelection("Disabled")
+    entry = {"prim": str(prim.GetPath()), "variantSetName": PHYSX, "activateOption": "Enabled"}
+    data = stage.GetRootLayer().customLayerData
+    data["SimReady_Metadata"] = {"Variants": {"Physics": {PHYSX: entry}}}
+    stage.GetRootLayer().customLayerData = data
 
 
 def _copy_textures(stage, source_dir: Path, folder: Path) -> None:
