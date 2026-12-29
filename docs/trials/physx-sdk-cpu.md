@@ -1,6 +1,6 @@
 # Trial: PhysX on CPU, from its open source
 
-PRV-88, 29 December 2026. PhysX is the physics engine of Isaac Sim, and of one
+PRV-90, 29 December 2026. PhysX is the physics engine of Isaac Sim, and of one
 of Isaac Lab's two backends. Isaac Sim needs an NVIDIA RTX GPU. The PhysX SDK
 does not: its [source](https://github.com/NVIDIA-Omniverse/PhysX) is open
 (Apache-2.0), builds on Linux with a C++ compiler, and runs rigid bodies,
