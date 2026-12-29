@@ -45,6 +45,8 @@ from pathlib import Path
 
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 
+from .contract import SIMREADY_FOLDER
+
 __all__ = [
     "export_pack",
     "export_asset",
@@ -136,7 +138,7 @@ def export_pack(
     if not author or not license:
         raise ValueError("a SimReady export needs an author and a licence (--author, --license)")
     pack = Path(pack)
-    out = Path(out) if out else pack / "simready"
+    out = Path(out) if out else pack / SIMREADY_FOLDER
     written = []
     for row in _distinct(_rows(pack)):
         what = describe(row)
@@ -242,6 +244,8 @@ def _take_physx(asset: Sdf.Layer, path: Path) -> bool:
     path.parent.mkdir(parents=True)
     engine = Sdf.Layer.CreateNew(str(path))
     engine.defaultPrim = asset.defaultPrim
+    for key in ("metersPerUnit", "kilogramsPerUnit", "upAxis"):  # an OpenUSD file states its units
+        engine.pseudoRoot.SetInfo(key, asset.pseudoRoot.GetInfo(key))
     for at, ours, others, names in found:
         spec, over = asset.GetPrimAtPath(at), Sdf.CreatePrimInLayer(engine, at)
         if ours:

@@ -71,6 +71,7 @@ def _physx_layer(pack):
     layer = Sdf.Layer.CreateNew(str(pack / "pack_physx.usda"))
     layer.subLayerPaths.append("./pack.usda")
     stage = Usd.Stage.Open(layer)
+    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
     UsdGeom.SetStageMetersPerUnit(stage, 1.0)
     UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)
     for i in range(2):
@@ -110,7 +111,9 @@ def test_what_only_physx_reads_is_a_variant_of_the_asset(tmp_path):
     assert prim.GetAttribute("physxRigidBody:solverPositionIterationCount").Get() == 32
     assert mesh.GetAttribute("physxCollision:contactOffset").Get() == pytest.approx(1e-4)
     assert engine_data()[0] == "PhysxCollisionAPI" and prim.HasAPI(UsdPhysics.RigidBodyAPI)
-    assert (path.parent / simready.PHYSX_PAYLOAD).exists()
+    payload = Usd.Stage.Open(str(path.parent / simready.PHYSX_PAYLOAD))
+    assert (UsdGeom.GetStageMetersPerUnit(payload), UsdGeom.GetStageUpAxis(payload)) == (1.0, "Z")
+    assert payload.GetRootLayer().pseudoRoot.HasInfo("kilogramsPerUnit")
 
 
 def test_a_pack_without_a_physx_layer_gives_a_plain_asset(tmp_path):

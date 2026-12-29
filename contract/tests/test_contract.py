@@ -7,7 +7,7 @@ generator's files.
 import json
 
 import pytest
-from pxr import Sdf, Usd, UsdGeom, UsdShade
+from pxr import Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 
 from primvaria_contract import conformance as cli
 from primvaria_contract import contract, ground, pack
@@ -166,6 +166,18 @@ def test_an_asset_that_points_outside_itself_is_reported():
     assert contract.conformance(stage) == []
 
 
+@pytest.mark.parametrize("name", ["physxCollision:contactOffset", "newton:contactGap", "mjc:solref"])
+def test_what_only_one_engine_reads_is_reported_in_a_file(tmp_path, name):
+    """Section 9: it belongs in an engine layer over the file, MuJoCo's own data in the Newton one."""
+    stage, prim = _one_asset()
+    stage.GetRootLayer().Export(str(tmp_path / "part.usda"))
+    assert contract.check(tmp_path / "part.usda") == []
+    prim.CreateAttribute(name, Sdf.ValueTypeNames.Float).Set(0.001)
+    assert contract.engine_data(stage) == [f"/World/Part: {name}"]
+    stage.GetRootLayer().Export(str(tmp_path / "other.usda"))
+    assert any("engine data in the file" in p for p in contract.check(tmp_path / "other.usda"))
+
+
 def test_the_generator_that_wrote_a_stage_is_checked_when_given():
     stage, prim = _one_asset("granulaire")
     assert contract.conformance(stage, "granulaire", "1.0") == []
@@ -202,6 +214,36 @@ def test_a_pack_names_its_generator_and_agrees_with_its_files(tmp_path):
     assert pack.check_pack(folder) == []
     with pytest.raises(TypeError):
         pack.write_pack(folder, pack="test", seed=1)
+
+
+def test_a_pack_leaves_out_the_copies_of_its_assets_in_nvidia_s_layout(tmp_path, capsys):
+    """--simready writes them beside the pack: a second run in the same folder used to list them as
+    assets, then fail on the files it had just deleted, and the check judged them by this contract."""
+    from primvaria_contract import simready
+
+    folder = _folder_with_a_file(tmp_path)
+    physx = Sdf.Layer.CreateNew(str(folder / "part_physx.usda"))
+    physx.subLayerPaths.append("./part.usda")
+    layer = Usd.Stage.Open(physx)
+    UsdPhysics.MassAPI.Apply(layer.GetPrimAtPath("/World/Part")).CreateMassAttr(0.1)
+    layer.GetPrimAtPath("/World/Part/Box").AddAppliedSchema("PhysxCollisionAPI")
+    physx.defaultPrim = "World"
+    physx.pseudoRoot.SetInfo("metersPerUnit", 1.0)
+    physx.pseudoRoot.SetInfo("upAxis", "Z")
+    physx.pseudoRoot.SetInfo("kilogramsPerUnit", 1.0)
+    physx.Save()
+    tables = []
+    for _ in range(2):
+        pack.write_pack(folder, pack="test", seed=1, generator="filaire", version="1.0")
+        tables.append((folder / pack.TABLE).read_text(encoding="utf-8"))
+        describe = simready.by_class({"part": ("part", "Q1", (1.0, 0.0, 0.0))})
+        (copy,) = simready.export_pack(folder, author="me", license="MIT", describe=describe)
+    assert tables[0] == tables[1] and len(pack.read_table(folder)) == 1
+    assert pack.read_manifest(folder)["files"] == ["part.usda", "part_physx.usda"]
+    assert copy.exists() and (copy.parent / simready.PHYSX_PAYLOAD).exists()
+    assert copy not in contract.usd_files([folder]) and contract.usd_files([copy]) == [copy]
+    assert cli.main([str(folder)]) == 0
+    assert "2 OpenUSD files and 1 packs checked" in capsys.readouterr().out
 
 
 def test_the_command_line_checks_files_of_any_generator_or_of_one(tmp_path, capsys):
