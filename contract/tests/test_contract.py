@@ -179,6 +179,19 @@ def test_the_generator_that_wrote_a_stage_is_checked_when_given():
     assert contract.conformance(stage) == ["/World/Part: unknown primvaria:generator 'someone'"]
 
 
+def test_an_asset_of_another_contract_is_reported():
+    """Section 12: a file states the version it follows. A beta's file states 0, the candidate."""
+    stage, prim = _one_asset()
+    stated = prim.GetAttribute("primvaria:contract")
+    assert stated.Get() == contract.CONTRACT == "1"
+    stated.Set("0")
+    assert contract.conformance(stage) == [
+        "/World/Part: primvaria:contract is '0', not '1' (from a beta of its generator: generate it again)"
+    ]
+    stated.Set("2")
+    assert contract.conformance(stage) == ["/World/Part: primvaria:contract is '2', not '1'"]
+
+
 def test_write_identity_needs_the_generator_and_its_version():
     stage, prim = _one_asset()
     with pytest.raises(TypeError):
@@ -232,7 +245,7 @@ def test_every_material_says_what_it_is_made_of():
     stage, prim = _one_asset()
     mat = UsdShade.Material.Define(stage, "/World/Part/Looks/steel")
     assert contract.unlabelled_materials(stage) == ["/World/Part/Looks/steel"]
-    assert contract.conformance(stage) == []  # optional in contract 0
+    assert contract.conformance(stage) == []  # optional in contract 1
     contract.write_material_label(mat, "steel")
     assert contract.unlabelled_materials(stage) == []
     assert contract.labels(mat.GetPrim(), contract.MATERIAL_LABEL) == ["steel"]

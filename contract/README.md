@@ -41,11 +41,14 @@ contract.write_identity(
     seed=1,
     identifier="./file.usdc",
     generator="granulaire",
-    version="0.6.0b1",
+    version="1.0.0",
 )
 problems = contract.conformance(stage)  # any generator of the suite
-problems = contract.conformance(stage, "granulaire", "0.6.0b1")  # and the assets name it
+problems = contract.conformance(stage, "granulaire", "1.0.0")  # and the assets name it
 ```
+
+The package's major version is the version of the contract it writes and checks: every 1.x is
+contract 1. Require it as `primvaria-contract>=1.0.0,<2`.
 
 Released from the [primvaria](https://github.com/drscaon/primvaria) repository
 (folder `contract/`, tags `contract-vX.Y.Z`), before the generators that need its new

@@ -10,7 +10,7 @@ files that are the same in the four generators (this module is shared by them, t
   number of assets, files) and the generator's summary.
 
     write_pack(folder, pack="beach_sand", seed=1, aspects=("size", "shape"), summary={...},
-               generator="granulaire", version="0.6.0b1")
+               generator="granulaire", version="1.0.0")
     check_pack(folder)        # [] when the table still says what the files say
 """
 

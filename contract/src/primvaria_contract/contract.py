@@ -1,4 +1,4 @@
-"""The Primvaria OpenUSD contract, version 0: what every generator of the suite writes alike.
+"""The Primvaria OpenUSD contract, version 1: what every generator of the suite writes alike.
 
 Shared by the four generators (Granulaire, Maillage, Filaire, Quincaillerie), each of which
 binds it to its own name and version in its ``<generator>.contract`` module; the contract
@@ -13,7 +13,7 @@ the generator::
     set_group(world, assembly=True)
     set_group(scope)
     write_identity(prim, name="Grain_000", preset="beach_sand", seed=1, identifier="./file.usdc",
-                   generator="granulaire", version="0.6.0b1")
+                   generator="granulaire", version="1.0.0")
 
 It also carries what was drawn for it, the ground truth of the variation: the aspects that
 were switched on and every drawn value, under ``primvaria:variation:*``::
@@ -84,7 +84,7 @@ __all__ = [  # what <generator>.contract gives, as before
 ]
 
 
-CONTRACT = "0"
+CONTRACT = "1"
 GENERATORS = ("granulaire", "maillage", "filaire", "quincaillerie")
 NAMESPACE = "primvaria"
 # Engine layers (contract, section 9): what only one engine reads lies in <file stem><suffix>,
@@ -194,7 +194,7 @@ def label_materials(stage, label: str) -> int:
 
 
 def unlabelled_materials(stage) -> list[str]:
-    """Paths of the Materials with no material label (section 5). Optional in contract 0, so not
+    """Paths of the Materials with no material label (section 5). Optional in contract 1, so not
     a conformance problem: the generators' own tests require it of their files."""
     return [
         str(prim.GetPath())
@@ -309,7 +309,9 @@ def _identity_problems(prim, generator: str | None, version: str | None) -> list
         else:
             values[key] = value
     if values.get("contract", CONTRACT) != CONTRACT:
-        problems.append(f"{where}: {NAMESPACE}:contract is {values['contract']!r}, not {CONTRACT!r}")
+        found = values["contract"]
+        beta = " (from a beta of its generator: generate it again)" if found == "0" else ""
+        problems.append(f"{where}: {NAMESPACE}:contract is {found!r}, not {CONTRACT!r}{beta}")
     written = values.get("generator")  # the asset's; generator: the one that wrote the stage
     if written is not None and written not in GENERATORS:
         problems.append(f"{where}: unknown {NAMESPACE}:generator {written!r}")
