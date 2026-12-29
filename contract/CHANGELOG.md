@@ -6,6 +6,19 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the projec
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-02
+
+First stable version. The contract is version 1, no longer a candidate; its rules are the ones of 0.7.0b1.
+
+### Added
+
+- `testing.golden` compares every asset a generator can make with stored values, before a release: `"every"` in the generator's `tests/golden/cases.json` gives the command line and the names, `tests/golden/every.json` holds the values. A change in any preset is then seen before it goes out, not only in the chosen cases.
+
+### Changed
+
+- Files state `primvaria:contract = "1"` (`contract.CONTRACT`). `contract.check` and `contract.conformance` report an asset that states 0, written by a beta of its generator, and say to generate it again.
+- The package's major version is the contract's version from here on: every 1.x writes and checks contract 1, so what depends on it requires `primvaria-contract>=1.0.0,<2`.
+
 ## [0.7.0b1] - 2026-12-15 (beta)
 
 ### Changed
