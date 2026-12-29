@@ -7,8 +7,8 @@ name: Generator checks
 #
 # Two levels, set by the input `full`. false (a commit): the fast tests (pytest -m "not
 # slow") on Ubuntu and Python 3.12 only. true (before a release, and the "Run workflow"
-# button): every test on Linux, Windows and macOS, on every supported Python, and on the
-# oldest OpenUSD.
+# button): every test on Linux and Windows, on every supported Python, and on the oldest
+# OpenUSD; on macOS too for a new major version (the tag vX.0.0).
 #
 #   jobs:
 #     checks:
@@ -75,9 +75,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # full: every Python on Linux, and Windows and macOS on Python 3.12 and 3.14;
-        # otherwise Linux and Python 3.12 only
-        include: ${{ fromJSON(inputs.full && '[{"os":"ubuntu-latest","python-version":"3.11"},{"os":"ubuntu-latest","python-version":"3.12"},{"os":"ubuntu-latest","python-version":"3.13"},{"os":"ubuntu-latest","python-version":"3.14"},{"os":"windows-latest","python-version":"3.12"},{"os":"windows-latest","python-version":"3.14"},{"os":"macos-latest","python-version":"3.12"},{"os":"macos-latest","python-version":"3.14"}]' || '[{"os":"ubuntu-latest","python-version":"3.12"}]') }}
+        # full: every Python on Linux, and Windows on Python 3.12 and 3.14; otherwise Linux and
+        # Python 3.12 only. macOS only for a new major version (the caller's tag vX.0.0): GitHub
+        # often has no macOS machine free, and every release waited for one
+        include: ${{ fromJSON(inputs.full && format('[{0}{1}]', '{"os":"ubuntu-latest","python-version":"3.11"},{"os":"ubuntu-latest","python-version":"3.12"},{"os":"ubuntu-latest","python-version":"3.13"},{"os":"ubuntu-latest","python-version":"3.14"},{"os":"windows-latest","python-version":"3.12"},{"os":"windows-latest","python-version":"3.14"}', endsWith(github.ref, '.0.0') && ',{"os":"macos-latest","python-version":"3.12"},{"os":"macos-latest","python-version":"3.14"}' || '') || '[{"os":"ubuntu-latest","python-version":"3.12"}]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

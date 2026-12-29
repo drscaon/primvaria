@@ -44,17 +44,21 @@ weekend is released on the next night the train runs. `scripts/release_train.py 
 5. Otherwise, with new commits: **a nightly build**, published on the rolling `nightly`
    GitHub release (the previous one is replaced).
 
-A release first runs the repository's full checks (`ci.yml` with `full: true`: every
-platform, Python and preset). If they fail, nothing is released and the night is red in the
+A release first runs the repository's full checks (`ci.yml` with `full: true`: Linux and
+Windows, every Python and every preset). If they fail, nothing is released and the night is red in the
 Actions tab; the next night tries again. If they pass, the train opens a pull request
 "Release X.Y.Z" with the version in `pyproject.toml` and the *Unreleased* entries moved
 under it in `CHANGELOG.md`, and GitHub merges it once its required checks pass.
 `tag-release.yml` then tags `vX.Y.Z`, and the repository's `release.yml` publishes the GitHub
 release and the PyPI package, as before.
 
-GitHub cancels a job that no machine has taken after about 15 minutes. That happens with macOS, and
-the night or the release then stops with nothing wrong in it: Granulaire 0.10.0b2, tagged on 22
-December, reached PyPI on the 24th. Each repository's `relaunch.yml` starts the stopped jobs again
+macOS is tested only for a new major version (X.0.0), once it is tagged and before it reaches
+PyPI. GitHub often has no macOS machine free, and until 29 December 2026 every release waited for
+one: Granulaire 0.10.0b2, tagged on 22 December, reached PyPI on the 24th. To test macOS at another
+time, run CI by hand on a branch whose name ends in `.0.0`.
+
+GitHub cancels a job that no machine has taken after about 15 minutes, and the night or the release
+then stops with nothing wrong in it. Each repository's `relaunch.yml` starts the stopped jobs again
 when that is all that went wrong, up to 10 attempts in all, about two and a half hours. If a test
 failed too, or if someone cancelled the run, it leaves it as it is. After the last attempt the run
 stays red in the Actions tab, where **Re-run failed jobs** does the same by hand.
