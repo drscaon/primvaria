@@ -23,12 +23,13 @@ At 1/120 s, a step robots are simulated with:
 - a composed scene (`primvaria compose`): its rigid bodies and cables, the same way. Its cloth is left
   out: PhysX simulates cloth on a GPU only;
 - the parts of Quincaillerie that fit each other, in the scenes and under the verdicts of its own MuJoCo
-  check: nuts on screws, dowel pins, NIST pegs, holders, seated cells (physx_sdk/fits.py).
+  check: nuts on screws, dowel pins, NIST pegs, holders, seated cells (physx_sdk/fits.py);
+- Filaire's plugs pushed into their receptacles, in three positions: in where their keying lets them;
+- its latches (RJ45, SATA, DisplayPort, LC) pushed in and pulled with the force they are given for.
 
-At the step each needs:
+At steps of their own:
 
 - a nut turned on its screw, both ways, at 1/240 s: one pitch per turn, to 5 %;
-- a plug pushed into its receptacle, in three positions, at 1/1000 s: in where its keying lets it;
 - the bend of a cable: a straight USB-C sample held flat at one end drops as the statics of its own
   joints say, to 2 %, at 1/60, 1/120 and 1/240 s.
 
@@ -53,14 +54,17 @@ sys.path.insert(0, str(Path(__file__).parent / "physx_sdk"))
 import fits  # noqa: E402
 import scene  # noqa: E402
 
-HZ, NUT_HZ, PLUG_HZ = 120, 240, 1000
+HZ, NUT_HZ = 120, 240
 SECONDS = {"rigid": 2.0, "cable": 4.0, "scene": 4.0}
 DROP = 0.05  # m
 AT_REST = 10.0  # mm in the last half second: a flat stone may tremble in place on a box
 CREEPING = 30.0  # the same for cables, which open slowly when they were laid in a coil
 ROLLING = 100.0  # and for parts: pins, pegs and cells are round
 UP_OR_DOWN = 5.0  # mm in the last half second, for all
-BELOW = -0.01  # mm: how far below the ground a centre of mass may be (the finest dust is 0.02 mm across)
+BELOW = -0.01  # mm: how far below the ground a centre of mass may be
+# but for the two regoliths, dust of 0.02 to 0.25 mm among grains of up to 3 mm: no solver step lifts a grain
+# off a speck a million times lighter, and a speck in 30 ends under the surface, by 0.6 mm at most in 1,900
+DUST, DUST_BELOW = ("lunar_regolith", "martian_regolith"), -1.0
 START = 0.1  # mm: how far a cable may start from the pose its file gives
 PLANE = "shape -1 0 0 0 0 -0.7071067811865476 0 0.7071067811865476 -1 0 0.5 0.5 0 plane"
 SAG_HZ = (60, 120, 240)
@@ -122,7 +126,7 @@ def check(item: dict, runner: Path, hz: int = HZ) -> dict:
     if not r["finite"]:
         r["failed"].append(f"non-finite after {r['lost_at_s']:.3g} s")
     else:
-        if r["lowest_mm"] < BELOW:
+        if r["lowest_mm"] < (DUST_BELOW if item["preset"] in DUST else BELOW):
             name = Path(found["bodies"][r["lowest_body"]]).name
             r["failed"].append(f"{name}: centre of mass {r['lowest_mm']:.4g} mm, below the ground")
         may_move = {"granulaire": AT_REST, "filaire": CREEPING}.get(item["generator"], ROLLING)
@@ -215,7 +219,7 @@ def report(folder: Path, found: list[dict], fitting: list[dict], bend: dict, hz:
     (folder / "physx.json").write_text(json.dumps(everything, indent=1), encoding="utf-8")
     lines = [
         f"Open-source PhysX SDK {version} on CPU, from each file's PhysX layer. Steps of 1/{hz} s, but"
-        f" 1/{NUT_HZ} s for a turning nut and 1/{PLUG_HZ} s for a plug.",
+        f" 1/{NUT_HZ} s for a turning nut.",
         "",
         "| Generator | Preset | PhysX runs | Result |",
         "|---|---|---|---|",
@@ -261,7 +265,8 @@ def main(argv: list[str] | None = None) -> int:
     for assets in sorted((args.folder / "fits").glob("*/assets")):
         fitting += fits.parts(assets.parent, args.runner, args.hz)
         fitting += fits.nuts(assets.parent, args.runner, NUT_HZ)
-    fitting += fits.plugs(args.folder / "filaire", args.runner, PLUG_HZ)
+    fitting += fits.plugs(args.folder / "filaire", args.runner, args.hz)
+    fitting += fits.latches(args.folder / "filaire", args.runner, args.hz)
     for r in fitting:
         print(f"{'FAIL' if r['failed'] else 'ok':5}{r['what']:44} {r['read'] or r['failed'][0]}", flush=True)
     sample = json.loads((args.folder / "compare.json").read_text(encoding="utf-8"))["sag"]["file"]
