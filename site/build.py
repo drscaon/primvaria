@@ -79,8 +79,9 @@ OWN = {
     ),
     "docs/stability.md": (
         "stability",
-        "Stability and 1.0",
-        "What the suite promises today, what 1.0 will promise, and what must hold before it.",
+        "Stability",
+        "The same version, preset, seed and options give the same values: what 1.0 promises, "
+        "and what it does not.",
     ),
     "docs/mjcf.md": (
         "mjcf",
@@ -415,7 +416,8 @@ def day(date: str) -> str:
 
 def channel(repo: str, release: dict | None) -> str:
     """One line under the header: the site follows the repositories' main branches, which can be
-    ahead of what pip installs. On a generator's pages it names that generator, elsewhere Primvaria."""
+    ahead of what pip installs. On a generator's pages it names that generator, elsewhere Primvaria.
+    pip installs a beta only when asked for it by its number."""
     name = repo.capitalize()
     latest = f'<a href="{GITHUB}/{repo}">latest code on GitHub</a>'
     if release is None:
@@ -424,9 +426,12 @@ def channel(repo: str, release: dict | None) -> str:
         text = f"This page describes {name} {release['version']}, its release of {day(release['date'])}."
     else:
         changes = f"{release['ahead']} commit{'s' if release['ahead'] > 1 else ''}"
+        beta = re.search(r"(a|b|rc)\d+$", release["version"])
+        package = f"{repo}=={release['version']}" if beta else repo
         text = (
             f"This page describes {name}'s {latest}: {changes} after its release "
-            f"{release['version']} of {day(release['date'])}, which <code>pip install {repo}</code> gives. "
+            f"{release['version']} of {day(release['date'])}, "
+            f"which <code>pip install {package}</code> gives. "
             f'For the latest code: <code>pip install "{repo} @ git+{GITHUB}/{repo}"</code>.'
         )
     return f'<div class="channel"><div class="wrap">{text}</div></div>'

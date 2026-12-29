@@ -13,13 +13,16 @@ The rules, in order:
 
 * nothing new on main since the last night (the `nightly` tag), and no beta due to become
   stable: nothing to do;
-* the [Unreleased] section of CHANGELOG.md has Added, Changed, Removed or Deprecated entries:
-  a new minor beta (0.8.0b1 -> 0.9.0b1), once the current minor is 7 days old;
-* it has only Fixed, Security or Documentation entries: the last number (0.9.0b1 -> 0.9.0b2,
-  0.9.0 -> 0.9.1), once the last release is 1 day old;
+* the [Unreleased] section of CHANGELOG.md has Changed values or Removed entries, from 1.0 on:
+  no release, they need a new major version, which a person releases (docs/stability.md);
+* it has Added, Changed or Deprecated entries: a new minor beta (1.1.0b1 -> 1.2.0b1), once the
+  current minor is 7 days old;
+* it has only Fixed, Security or Documentation entries: the last number (1.1.0b1 -> 1.1.0b2,
+  1.1.0 -> 1.1.1), once the last release is 1 day old;
 * it is empty and the version is a beta that has stood 7 days: the stable release of that
-  version (0.9.0b2 -> 0.9.0), unless an open issue carries the label `blocker`;
-* anything else with new commits: a development build (0.9.0b1.post0.dev20261205) on the
+  version (1.1.0b2 -> 1.1.0), unless an open issue carries the label `blocker`, or primvaria
+  still requires a beta of a generator;
+* anything else with new commits: a development build (1.1.0b1.post0.dev20270105) on the
   rolling `nightly` GitHub release.
 """
 
@@ -36,6 +39,7 @@ import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
 MINOR_DAYS = 7  # between two minor releases, and before a beta becomes stable
@@ -43,6 +47,7 @@ PATCH_DAYS = 1  # between two releases of the last number
 ATTEMPTS = 10  # of a night or a release that lacks a machine: about 15 minutes each
 FEATURES = ("Added", "Changed", "Removed", "Deprecated")
 FIXES = ("Fixed", "Security", "Documentation")
+BREAKING = ("Changed values", "Removed")  # from 1.0 on, only in a new major version, made by hand
 RELEASE_SUBJECT = "Release "  # the subject of the commits the train itself makes
 MARKER = "nightly"  # the tag on the last commit a night has seen
 MEMBERS = ("granulaire", "maillage", "filaire", "quincaillerie")
@@ -134,16 +139,21 @@ def decide(
     day: dt.date,
     blockers: int = 0,
     release_pr: bool = False,
+    betas: str = "",
 ) -> tuple[str, str, str]:
     """(action, version, reason): action is none, dev or release."""
     if not released:
         return "none", str(v), f"v{v} is not tagged yet: the release of the last night is not finished"
     if release_pr:
         return "none", str(v), "a release pull request is still open"
+    breaking = ", ".join(h for h in BREAKING if entries.get(h)) if v.major else ""
     features = ", ".join(h for h in FEATURES if entries.get(h))
     fixes = ", ".join(h for h in FIXES if entries.get(h))
     minor = f"{v.major}.{v.minor}"
-    if features:
+    if breaking:  # a beta of a major version may still change what that major version changes
+        major = v.major if v.pre and not (v.minor or v.micro) else v.major + 1
+        reason = f"{breaking} entries need version {major}.0.0, which a person releases"
+    elif features:
         age = (day - started).days
         if age >= MINOR_DAYS:
             return "release", next_minor(v), f"{features} entries; {minor} is {age} days old"
@@ -156,6 +166,8 @@ def decide(
     elif v.pre and (age := (day - last_release).days) >= MINOR_DAYS:
         if blockers:
             reason = f"v{v} would become stable, but {blockers} open issue(s) carry the label blocker"
+        elif betas:
+            reason = f"v{v} would become stable, but it requires {betas}"
         else:
             return "release", v.base_version, f"v{v} has stood {age} days with nothing new"
     else:
@@ -198,6 +210,7 @@ def cmd_plan() -> int:
         day=today(),
         blockers=open_blockers(),
         release_pr=open_release_pr(),
+        betas=required_betas(Path("pyproject.toml").read_text(encoding="utf-8")),
     )
     lines = [f"action={action}", f"version={version}", f"reason={reason}"]
     print("\n".join(lines))
@@ -243,10 +256,30 @@ def cmd_dev_version() -> int:
     return 0
 
 
-def latest_on_pypi(name: str) -> Version:
+def requirement(pyproject: str, name: str) -> tuple[str, str] | None:
+    """(minimum, bound) of a member in primvaria's dependencies: ("1.0.0", "<2"), the bound empty
+    when there is none; None when the member is not required, as in the generators themselves."""
+    m = re.search(rf'"{name}>=([^",]+)(?:,([^"]+))?"', pyproject)
+    return (m.group(1), m.group(2) or "") if m else None
+
+
+def required_betas(pyproject: str) -> str:
+    """The members whose minimum is a pre-release: pip would then take their betas too."""
+    found = {n: r[0] for n in MEMBERS if (r := requirement(pyproject, n))}
+    return ", ".join(f"{n} {v}" for n, v in found.items() if Version(v).is_prerelease)
+
+
+def latest_allowed(versions: list[str], bound: str) -> Version:
+    """The latest of these versions within the bound: a new major version of a generator changes its
+    values, so primvaria moves to it with a major version of its own, by hand."""
+    allowed = [Version(v) for v in versions if SpecifierSet(bound).contains(v, prereleases=True)]
+    return max(v for v in allowed if not v.is_devrelease)
+
+
+def latest_on_pypi(name: str, bound: str = "") -> Version:
     with urllib.request.urlopen(f"https://pypi.org/pypi/{name}/json", timeout=30) as r:
         releases = json.load(r)["releases"]
-    return max(Version(v) for v, files in releases.items() if files and not Version(v).is_devrelease)
+    return latest_allowed([v for v, files in releases.items() if files], bound)
 
 
 def follow(pyproject: str, latest: dict[str, Version]) -> tuple[str, dict[str, str]]:
@@ -254,9 +287,9 @@ def follow(pyproject: str, latest: dict[str, Version]) -> tuple[str, dict[str, s
     of the members raised."""
     raised = {}
     for name, version in latest.items():
-        m = re.search(rf'"{name}>=([^"]+)"', pyproject)
-        if m and Version(m.group(1)) < version:
-            pyproject = pyproject.replace(m.group(0), f'"{name}>={version}"')
+        required = requirement(pyproject, name)
+        if required and Version(required[0]) < version:
+            pyproject = pyproject.replace(f'"{name}>={required[0]}', f'"{name}>={version}')
             raised[name] = str(version)
     return pyproject, raised
 
@@ -268,8 +301,9 @@ def pins(latest: dict[str, Version]) -> str:
 
 def cmd_follow() -> int:
     path = Path("pyproject.toml")
-    latest = {n: latest_on_pypi(n) for n in MEMBERS}
-    text, raised = follow(path.read_text(encoding="utf-8"), latest)
+    text = path.read_text(encoding="utf-8")
+    latest = {n: latest_on_pypi(n, (requirement(text, n) or ("", ""))[1]) for n in MEMBERS}
+    text, raised = follow(text, latest)
     path.write_text(text, encoding="utf-8")
     summary = ", ".join(f"{n} {v}" for n, v in raised.items())
     print(f"raised={summary}\ninstall={pins(latest)}")

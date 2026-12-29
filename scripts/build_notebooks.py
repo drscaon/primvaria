@@ -22,7 +22,7 @@ import primvaria
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks"
 REPO = "drscaon/primvaria"
-INSTALL = f'"primvaria @ git+https://github.com/{REPO}"'  # until primvaria.describe is on PyPI
+INSTALL = "primvaria"  # the last stable release, as the README says; the menu follows the repository
 GENERATORS = ["filaire", "quincaillerie", "granulaire", "maillage"]
 START = {
     None: "filaire · usb_c",
@@ -105,6 +105,8 @@ from pathlib import Path
 
 LIMITS = {json.dumps(limits)}
 generator, preset = asset.split(" · ")
+if preset not in primvaria.describe(generator)["presets"]:
+    raise SystemExit(f"{{preset}} is not in the release installed above: it comes with {{generator}}'s next one.")
 options = json.loads(more_options or "{{}}")
 preset = options.pop("preset", preset)
 if finish != "(default)" and generator == "quincaillerie":

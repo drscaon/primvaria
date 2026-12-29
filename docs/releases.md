@@ -12,14 +12,14 @@ and published by `release-contract.yml`.
 
 | Channel | Versions | Install | What it holds |
 |---|---|---|---|
-| Stable | `0.9.0`, `0.9.1` | `pip install primvaria` | a beta that stood 7 days without a new release or an open blocker |
-| Beta | `0.9.0b1`, `0.9.0b2` | `pip install --pre primvaria` once a stable version exists (before that, plain `pip install` takes the beta) | main as it stood on the night it was released, then fixes only |
-| Nightly | `0.9.0b1.post0.dev20261205` | `pip install --pre --find-links https://github.com/drscaon/<repo>/releases/expanded_assets/nightly <repo>` | main of the night before, built only; not checked beyond the commit checks |
+| Stable | `1.1.0`, `1.1.1` | `pip install primvaria` | a beta that stood 7 days without a new release or an open blocker |
+| Beta | `1.1.0b1`, `1.1.0b2` | `pip install --pre primvaria` | main as it stood on the night it was released, then fixes only |
+| Nightly | `1.1.0b1.post0.dev20270105` | `pip install --pre --find-links https://github.com/drscaon/<repo>/releases/expanded_assets/nightly <repo>` | main of the night before, built only; not checked beyond the commit checks |
 
 The versions follow PEP 440 and sort as the channels mean: a nightly comes after the release
-it builds on and before the next one. Major version 0 means the interfaces may still
-change between minor versions (Semantic Versioning); 1.0 will be the promise that they do
-not.
+it builds on and before the next one. They also follow [Semantic
+Versioning](https://semver.org/): what a major version promises to keep is in
+[stability.md](stability.md).
 
 ## What a night does
 
@@ -35,13 +35,17 @@ weekend is released on the next night the train runs. `scripts/release_train.py 
 
 1. **No new commit** on main since the last night (the `nightly` tag; the train's own
    "Release" commits do not count), and no beta due to become stable: only the plan runs, a few seconds, and nothing else.
-2. **A new minor beta** (0.8.0b1 to 0.9.0b1) when *Unreleased* has Added, Changed, Removed
-   or Deprecated entries, once the current minor is 7 days old. Until then, a nightly build.
-3. **The last number** (0.9.0b1 to 0.9.0b2, or 0.9.0 to 0.9.1) when *Unreleased* has only
+2. **No release** when *Unreleased* has Changed values or Removed entries: they break what
+   1.0 promises, so they need [a new major version](#a-major-version), made by hand.
+   Everything else on main waits with them, as nightly builds.
+3. **A new minor beta** (1.1.0b1 to 1.2.0b1) when *Unreleased* has Added, Changed or
+   Deprecated entries, once the current minor is 7 days old. Until then, a nightly build.
+4. **The last number** (1.1.0b1 to 1.1.0b2, or 1.1.0 to 1.1.1) when *Unreleased* has only
    Fixed, Security or Documentation entries, once the last release is 1 day old.
-4. **Stable** (0.9.0b2 to 0.9.0) when *Unreleased* is empty and the beta is 7 days old,
-   unless an open issue carries the label `blocker`.
-5. Otherwise, with new commits: **a nightly build**, published on the rolling `nightly`
+5. **Stable** (1.1.0b2 to 1.1.0) when *Unreleased* is empty and the beta is 7 days old,
+   unless an open issue carries the label `blocker`, or primvaria still requires a beta of a
+   generator (pip would then install the generators' betas beside a stable primvaria).
+6. Otherwise, with new commits: **a nightly build**, published on the rolling `nightly`
    GitHub release (the previous one is replaced).
 
 A release first runs the repository's full checks (`ci.yml` with `full: true`: Linux and
@@ -65,6 +69,25 @@ stays red in the Actions tab, where **Re-run failed jobs** does the same by hand
 
 A fix merged while a feature waits for its 7 days waits with it: the train releases main
 as it is, and keeps no separate branch per version.
+
+## A major version
+
+The train never raises the first number: a person decides it, as for 1.0.0. In the repository
+concerned, on a branch `release/2.0.0b1` (an open pull request from a `release/` branch also
+stops the train):
+
+1. `python release_train.py prepare 2.0.0b1`, with primvaria's `scripts/release_train.py`,
+   moves the *Unreleased* entries under the new version and writes it in `pyproject.toml`.
+   Say in the section what changes for who compares results with 1.x.
+2. Open a pull request named "Release 2.0.0b1". Once it is merged, `tag-release.yml` tags it and
+   `release.yml` runs the full checks and publishes it, as for any other release. The train
+   takes over from there.
+
+primvaria requires its generators below their next major version (`granulaire>=1.0.0,<2`), so
+it does not follow a generator to 2.0.0 by itself: raising that bound changes primvaria's own
+assets, and is a major version of primvaria.
+
+## Following the generators
 
 primvaria follows its generators, and only to versions that worked with it. When a
 generator's `release.yml` has published on PyPI, it sends primvaria the event
