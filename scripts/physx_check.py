@@ -14,10 +14,12 @@ At 1/120 s, a step robots are simulated with:
 
 - grains and parts: after 2 simulated seconds every pose is finite, no centre of mass is below the
   ground (by more than 0.01 mm) and every body is at rest: none moved by more than 1 cm in the last
-  half second. Grains start as their file places them; a part is dropped from 5 cm onto a plane;
+  half second. Grains start as their file places them; a part is dropped from 5 cm onto a plane, and a
+  round one may roll on (UsdPhysics has no rolling resistance), at most 10 cm, but not up or down;
 - cables: every segment starts within 0.1 mm of where the file puts it (PhysX moves a cable by its
-  joint angles, which the PhysX layer gives), and 3 s after a drop from 5 cm every pose is finite,
-  above the ground and at rest;
+  joint angles, which the PhysX layer gives), and 4 s after a drop from 5 cm every pose is finite,
+  above the ground and at rest, or creeping: a stiff cable laid in a coil is straight at rest and
+  opens for some seconds more, at most 3 cm in half a second;
 - a composed scene (`primvaria compose`): its rigid bodies and cables, the same way. Its cloth is left
   out: PhysX simulates cloth on a GPU only;
 - the parts of Quincaillerie that fit each other, in the scenes and under the verdicts of its own MuJoCo
@@ -52,10 +54,12 @@ import fits  # noqa: E402
 import scene  # noqa: E402
 
 HZ, NUT_HZ, PLUG_HZ = 120, 240, 1000
-SECONDS = {"rigid": 2.0, "cable": 3.0, "scene": 3.0}
+SECONDS = {"rigid": 2.0, "cable": 4.0, "scene": 4.0}
 DROP = 0.05  # m
-AT_REST = 10.0  # mm in the last half second: a flat stone may tremble in place on a box, a coiled cable
-# creeps as it opens, and neither is going anywhere
+AT_REST = 10.0  # mm in the last half second: a flat stone may tremble in place on a box
+CREEPING = 30.0  # the same for cables, which open slowly when they were laid in a coil
+ROLLING = 100.0  # and for parts: pins, pegs and cells are round
+UP_OR_DOWN = 5.0  # mm in the last half second, for all
 BELOW = -0.01  # mm: how far below the ground a centre of mass may be (the finest dust is 0.02 mm across)
 START = 0.1  # mm: how far a cable may start from the pose its file gives
 PLANE = "shape -1 0 0 0 0 -0.7071067811865476 0 0.7071067811865476 -1 0 0.5 0.5 0 plane"
@@ -121,9 +125,13 @@ def check(item: dict, runner: Path, hz: int = HZ) -> dict:
         if r["lowest_mm"] < BELOW:
             name = Path(found["bodies"][r["lowest_body"]]).name
             r["failed"].append(f"{name}: centre of mass {r['lowest_mm']:.4g} mm, below the ground")
-        if r["moved_mm"] > AT_REST:
+        may_move = {"granulaire": AT_REST, "filaire": CREEPING}.get(item["generator"], ROLLING)
+        if r["moved_mm"] > may_move:
             name = Path(found["bodies"][r["moved_body"]]).name
             r["failed"].append(f"{name} not at rest: {r['moved_mm']:.3g} mm in the last half second")
+        if r["climbed_mm"] > UP_OR_DOWN:
+            name = Path(found["bodies"][r["climbed_body"]]).name
+            r["failed"].append(f"{name} not at rest: {r['climbed_mm']:.3g} mm up or down in half a second")
     what = f"{r['bodies']} bodies" + (f", {r['joints']} joints" if r["joints"] else "")
     r["read"] = f"{what}; at rest after {SECONDS[kind]:g} s"
     return r
