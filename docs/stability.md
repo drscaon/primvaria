@@ -47,7 +47,7 @@ one is checked in CI, except the last two, which are read by a person.
 These would add evidence, but 1.0 does not wait for them, and the
 documentation must not suggest they were done:
 
-- a run in Isaac Sim, PhysX or OmniPhysics (they need an RTX GPU);
-- a check in Newton or against NVIDIA's SimReady profiles;
+- a run in Isaac Sim itself, or of the OmniPhysics deformables (they need an RTX GPU);
+- the checks in Isaac Lab, PhysX, Newton and against NVIDIA's SimReady profiles, which CI runs all the same;
 - calibration against measurements of real materials;
 - outside users.

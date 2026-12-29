@@ -1,10 +1,10 @@
 name: CI
 
 # Two levels. On a commit (push to main, pull request): the fast checks, the tests on
-# Ubuntu and Python 3.12 and Newton on a sample of the presets. Before a release
+# Ubuntu and Python 3.12, and Newton and PhysX on a sample of the presets. Before a release
 # (release.yml calls this workflow with full: true) and with the "Run workflow" button:
 # the tests on Linux and Windows (and macOS for a new major version, the tag vX.0.0) and on
-# every Python, and Newton on every preset.
+# every Python, and Newton and PhysX on every preset.
 on:
   push:
     branches: [main]
@@ -28,7 +28,7 @@ permissions:
   contents: read
 
 env:
-  FULL: ${{ inputs.full && 'true' || 'false' }}  # read by scripts/newton_check.py
+  FULL: ${{ inputs.full && 'true' || 'false' }}  # read by scripts/newton_check.py and physx_check.py
 
 concurrency:
   # a night's full checks are apart: a merge into main meanwhile, such as the train's own "Follow
@@ -140,6 +140,88 @@ jobs:
         with:
           name: newton-report
           path: packs/newton.*
+
+  physx:
+    name: PhysX SDK on CPU, the presets
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install primvaria-contract from this repository
+        run: pip install -e ./contract
+      - name: Install the generators from GitHub
+        run: >
+          pip install
+          "granulaire @ git+https://github.com/drscaon/granulaire"
+          "maillage[sim] @ git+https://github.com/drscaon/maillage"
+          "filaire[sim] @ git+https://github.com/drscaon/filaire"
+          "quincaillerie @ git+https://github.com/drscaon/quincaillerie"
+          -e .
+      - name: Write a pack of the presets and the parts that fit (a sample on a commit)
+        run: |
+          python scripts/newton_check.py generate packs
+          python scripts/physx_check.py generate packs
+      # the engine of Isaac Sim, from its open source (Apache-2.0): no Isaac Sim, no GPU. Built once
+      # for each version of build.sh, in about 5 minutes, then kept
+      - uses: actions/cache@v5
+        with:
+          path: physx/sdk
+          key: physx-sdk-${{ runner.os }}-${{ hashFiles('scripts/physx_sdk/build.sh') }}
+      - name: Build the PhysX SDK, or only the runner
+        run: |
+          sudo apt-get update -q && sudo apt-get install -q -y ninja-build
+          scripts/physx_sdk/build.sh physx
+      - name: Run them in PhysX
+        run: python scripts/physx_check.py run packs physx/runner
+      - name: Report
+        if: always()
+        run: cat packs/physx.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: physx-report
+          path: packs/physx.*
+
+  isaaclab:
+    name: Isaac Lab on CPU, a different asset in each environment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"  # the Python of Isaac Lab 3.1
+      - name: Install primvaria-contract from this repository
+        run: pip install -e ./contract
+      - name: Install the generators from GitHub
+        run: >
+          pip install
+          "granulaire @ git+https://github.com/drscaon/granulaire"
+          "maillage[sim] @ git+https://github.com/drscaon/maillage"
+          "filaire[sim] @ git+https://github.com/drscaon/filaire"
+          "quincaillerie @ git+https://github.com/drscaon/quincaillerie"
+          -e .
+      # the commands of docs/isaaclab.md
+      - name: Write eight nuts and eight cables, one file each
+        run: |
+          primvaria quincaillerie generate nut M8 --count 8 --detail low --out output
+          primvaria split assets/m8 output/ISO4032_M8 --engines newton
+          primvaria filaire generate --preset usb_c --count 8 --length 0.5 --layout straight \
+            --max-segments 20 --no-vary ends --out output
+          primvaria split assets/usb_c output/usb_c/filaire_usb_c.usdc --engines newton
+      # Isaac Lab pins its own versions: an environment of its own. PyTorch for CPU first, or pip
+      # brings the CUDA libraries
+      - name: Install Isaac Lab
+        run: |
+          python -m venv .isaaclab
+          .isaaclab/bin/pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
+          .isaaclab/bin/pip install isaaclab==3.1.0
+      - name: Eight different nuts
+        run: .isaaclab/bin/python examples/isaaclab/batch.py assets/m8/*_newton.usda
+      - name: Eight different cables
+        run: .isaaclab/bin/python examples/isaaclab/batch.py assets/usb_c/*_newton.usda
 
   simready:
     name: SimReady export on CPU (Robotics-Prop)

@@ -11,8 +11,9 @@ The packs themselves are scenes (/World with a ground and many assets) with thei
 beside them, where the profile describes one prop per folder: on them the report is
 information. With ``--export``, every pack found is first exported the way ``generate
 --simready`` does (primvaria_contract.simready, each generator's own category table), and only
-the exported assets are checked: then any asset that does not pass fails the run
-(docs/simready.md)::
+the exported assets are checked: then any asset that does not pass fails the run, and so does one
+with a ``PhysX`` variant set that misses what the profile asks for PhysX, though that part is
+optional (docs/simready.md)::
 
     python scripts/simready_check.py packs                    # report on packs/
     python scripts/simready_check.py packs --export --validator .simready/bin/simready-validate
@@ -125,13 +126,24 @@ def validate(path: Path, validator: str, profile: str, version: str) -> dict:
     return entry.get("features_summary", {})
 
 
-def blocking(summary: dict) -> dict[str, str]:
-    """{requirement id: first message} of the requirements that make the profile fail."""
+def engines_of(path: Path) -> list[str]:
+    """The engines an exported asset has a variant set for (SimReady's name of each)."""
+    prim = Usd.Stage.Open(str(path)).GetDefaultPrim()
+    return [
+        name for name in ("PhysX", "Newton", "MuJoCo") if prim and prim.GetVariantSets().HasVariantSet(name)
+    ]
+
+
+def blocking(summary: dict, engines: list[str] = ()) -> dict[str, str]:
+    """{requirement id: first message} of the requirements that make the profile fail, and of the
+    optional ones about the engines the asset says it is ready for."""
     found = {}
-    for feature in summary.values():
-        if not feature.get("blocking_failure"):
+    for name, feature in summary.items():
+        ours = any(f".{engine}." in name for engine in engines) and not feature.get("passed")
+        if not feature.get("blocking_failure") and not ours:
             continue
         ids = ast.literal_eval(feature.get("failing requirements", "[]") or "[]")
+        ids += ast.literal_eval(feature.get("optional requirements", "[]") or "[]") if ours else []
         messages = json.loads(feature.get("requirement_messages", "{}") or "{}")
         for rid in ids:
             text = (messages.get(rid) or [""])[0]
@@ -180,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
         if not summary:
             print(f"{f}: no result from the validator", file=sys.stderr)
             continue
-        results[generator_of(f)].append((f, blocking(summary)))
+        results[generator_of(f)].append((f, blocking(summary, engines_of(f) if args.export else ())))
     text = report(results, args.profile, args.version)
     target = args.report or args.folders[0] / "simready.md"
     target.write_text(text, encoding="utf-8")

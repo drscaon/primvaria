@@ -64,9 +64,9 @@ work on the existing assets:
 
 | Parked | Comes back when |
 |---|---|
-| Isaac Sim / PhysX and OmniPhysics runs on a rented GPU | there is external engagement: a first outside issue or request |
+| Isaac Sim itself, and OmniPhysics, on a rented GPU (PhysX, its engine, runs on CPU since 1.0) | there is external engagement: a first outside issue or request |
 | New presets, connectors and parts | someone asks, through a preset-request issue |
-| CAD (STEP) and MJCF exports | someone outside the project asks |
+| A CAD (STEP) export | someone outside the project asks |
 
 ## How the mission is kept
 

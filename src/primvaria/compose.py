@@ -37,7 +37,7 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdSemantics
 from primvaria_contract import contract, ground  # the contract code the four generators share
 
 SCOPES = {"granulaire": "Grains", "maillage": "Cloths", "filaire": "Cables", "quincaillerie": "Parts"}
-SKIP = ("materials",)  # folders of a generator's output that hold no assets
+SKIP = ("materials", "simready")  # folders of a pack that hold no assets, or copies of its own
 
 
 ENGINES = contract.ENGINES  # the engine layers of the contract, section 9
