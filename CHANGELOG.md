@@ -10,6 +10,7 @@ pre-release versions.
 ### Changed
 
 - Generators released: quincaillerie 0.10.0b5; primvaria requires them.
+- Generators released: filaire 0.12.0b2; primvaria requires them.
 
 ## [0.11.0b1] - 2026-12-25 (beta)
 
