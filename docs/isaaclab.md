@@ -16,6 +16,16 @@ pip install primvaria              # in the first: generates the assets
 pip install isaaclab==3.1.0        # in the second: simulates them
 ```
 
+`primvaria split`, and parts that can share a batch, are not in the releases on PyPI
+yet (29 December 2026). Until the next ones, take them from GitHub:
+
+```bash
+pip install "granulaire @ git+https://github.com/drscaon/granulaire" \
+    "filaire @ git+https://github.com/drscaon/filaire" \
+    "quincaillerie @ git+https://github.com/drscaon/quincaillerie" \
+    "primvaria @ git+https://github.com/drscaon/primvaria"
+```
+
 ```bash
 # in the first
 primvaria quincaillerie generate nut M8 --count 8 --detail low --out output
