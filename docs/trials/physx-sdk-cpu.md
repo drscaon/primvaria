@@ -31,12 +31,23 @@ only, were left out.
 | Every preset at rest on the ground (157 files, a scene of the four generators among them) | 148 | 157 | 157 | |
 | Fasteners, pins, pegs, cells and holders, dropped or in place (306 scenes) | 297 | 306 | 306 | 303 |
 | A nut turned on its screw, both ways: one pitch per turn, to 5 % (8 sizes) | | 0: they turn, 5 to 11 % too far | 8 | 8 |
-| A plug pushed into its socket, straight and turned (27 connectors) | | 15 | 17 | 27 |
+| A plug pushed into its socket, straight and turned (27 connectors) | 27 | 27 | 27 | 27 |
+| A latched plug pushed in, then pulled: RJ45 with 89 N, SATA 20 N, DisplayPort 49 N, LC 20 N | 3 | 4 | 4 | 4 |
 
-So: 1/120 s for scenes, for parts that stay put and for pegs and pins, 1/240 s
-to turn a nut, 1/1000 s to plug a connector (25 of 27 go in at 1/500 s). Isaac
-Sim starts at 1/60 s, which is not enough for the thinnest cables: four of 30 fly
-apart.
+So: 1/120 s for scenes, for parts that stay put, for pegs and pins and for plugs,
+1/240 s to turn a nut. Isaac Sim starts at 1/60 s, which is not enough for the
+thinnest cables: four of 30 fly apart.
+
+A plug is pushed by a hand of 0.5 kg on springs (2 N/mm, 10 N m/rad), as a robot
+arm under impedance control holds it: at 2 cm/s, with at most 5 N, 15 N for a
+plug with a latch. Each push is made three times, a micrometre apart, and the
+middle one counts: held exactly in line, the 3.5 mm jack stops at the mouth once
+in 250 pushes.
+
+*Corrected on the evening of 29 December.* The first version of this page said
+that plugs need steps of 1/1000 s and that the LC latch does not catch. Both came
+from the test: it imposed a speed on a plug of 1 g, which PhysX pushed with a few
+tenths of a newton, and put to sleep half way (point 8).
 
 Cables also bend as they should. A USB-C sample of 13.8 cm, held flat at one
 end, drops by 13.92, 13.95 and 13.95 mm at 1/60, 1/120 and 1/240 s; the statics
@@ -107,6 +118,23 @@ PhysX, like most engines, moves a body by its speed times the step. A lump of
 coal that fell 0.8 m moves 33 mm in 1/120 s, and the shared ground was a box
 2 cm thick. It is now 25 cm thick, its top still at z = 0.
 
+### 8. It puts what moves slowly to sleep
+
+A body whose energy is low for 0.4 s stops being simulated, and 2 cm/s is low
+enough. A plug pushed at that speed on its own stopped 6 mm in, with nothing in
+its way. In the hand of a robot, which is awake, it goes on. To push a free part
+with a force or a speed, set its `physxRigidBody:sleepThreshold` to 0 (or its
+`physxArticulation:sleepThreshold`).
+
+### 9. A hard contact shows a latch without room
+
+Pressed down, a latch's lug reaches further back than at rest: the plug must go a
+little past its latched place before the latch can spring up. The SATA plug had
+0.01 mm for that before it was stopped, and an LC plug with the strongest spring
+of its range as little. MuJoCo's contacts give enough to hide it. In PhysX the
+SATA latch caught in some runs and not in others. Both plugs now have 0.2 mm and
+more, and a test in Filaire asks it of every latch.
+
 ## What remains
 
 - A flat stone can stay on two contact points of a box and tremble in place:
@@ -118,9 +146,13 @@ coal that fell 0.8 m moves 33 mm in 1/120 s, and the shared ground was a box
 - Stiff cables laid in a coil open slowly, since they are straight at rest and
   only friction holds them: 4 s after the drop a coax cable still moves by 1 to
   2 cm in half a second, and stops after about 10 s.
-- The latches of three plugs, pushed in and pulled, hold at 1/1000 s as they do
-  in MuJoCo (RJ45 89 N, SATA 20 N, DisplayPort 49 N). The LC latch did not snap
-  in, and the turning parts of the FC, ST, SC and BNC plugs were not run.
+- The parts that turn or slide on the FC, ST, SC and BNC plugs were not run.
+- The sockets' mouths have no lead-in. Held up to 0.05 mm and half a degree off,
+  a plug that should go in stops at the mouth in one push of six: USB-C, D-sub,
+  HDMI, the DC barrels, the 3.5 mm jack.
+- The dust of the two regoliths (0.02 to 0.25 mm) lies among grains of up to
+  3 mm, a million times heavier: at 1/120 s one speck in 30 ends under the
+  surface, by 0.6 mm at most in 1,900.
 - A crushed thread that jams its nut was checked in MuJoCo only.
 - The limits of the GPU (point 2) were read and measured, not run.
 
