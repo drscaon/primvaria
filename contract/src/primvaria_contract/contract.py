@@ -51,6 +51,7 @@ __all__ = [  # what <generator>.contract gives, as before
     "ENGINE_SCHEMAS",
     "ENGINES",
     "SUFFIXES",
+    "SIMREADY_FOLDER",
     "IDENTITY",
     "ASSET_INFO",
     "LABELS",
@@ -90,9 +91,12 @@ NAMESPACE = "primvaria"
 # Engine layers (contract, section 9): what only one engine reads lies in <file stem><suffix>,
 # a layer over the file, never in the file.
 ENGINE_LAYERS = ("_physx", "_omniphysics", "_newton")
-ENGINE_SCHEMAS = ("Physx", "OmniPhysics", "Newton")
+ENGINE_SCHEMAS = ("Physx", "OmniPhysics", "Newton", "Mjc")
 ENGINES = tuple(s.removeprefix("_") for s in ENGINE_LAYERS)  # the values of generate --engines
 SUFFIXES = (".usd", ".usda", ".usdc")
+# The folder of a pack where --simready copies its assets in NVIDIA's layout: they follow the rules
+# of that layout, which its own validator checks, and are not a part of the pack.
+SIMREADY_FOLDER = "simready"
 
 # attribute -> (value type, Python type of the value read back)
 IDENTITY = {
@@ -495,7 +499,8 @@ def is_engine_layer(path: str | Path) -> bool:
 
 def engine_data(stage) -> list[str]:
     """What a stage holds that only one engine reads, as 'path: name' lines: applied schemas
-    (Physx*, OmniPhysics*, Newton*) and attributes (physx*:, omniphysics:, newton:). Empty for a file."""
+    (Physx*, OmniPhysics*, Newton*, Mjc*) and attributes (physx*:, omniphysics:, newton:, mjc:). Empty
+    for a file."""
     found = []
     for prim in Usd.PrimRange.AllPrims(stage.GetPseudoRoot()):
         names = set()
@@ -504,7 +509,7 @@ def engine_data(stage) -> list[str]:
             names.update(listed.GetAppliedItems() if listed else ())
         names = {n for n in names if n.startswith(ENGINE_SCHEMAS)}
         for attr in prim.GetAttributes():
-            if attr.GetName().startswith(("physx", "newton:")) or "omniphysics:" in attr.GetName():
+            if attr.GetName().startswith(("physx", "newton:", "mjc:")) or "omniphysics:" in attr.GetName():
                 names.add(attr.GetName())
         found += [f"{prim.GetPath()}: {name}" for name in sorted(names)]
     return found
@@ -531,8 +536,13 @@ def check(path: str | Path, generator: str | None = None, version: str | None = 
 
 
 def usd_files(paths) -> list[Path]:
-    """The OpenUSD files among ``paths``, folders searched recursively."""
+    """The OpenUSD files among ``paths``, folders searched recursively, but for the copies of
+    their assets in NVIDIA's layout (``SIMREADY_FOLDER``)."""
     files = []
     for p in map(Path, paths):
-        files += sorted(f for f in p.rglob("*") if f.suffix in SUFFIXES) if p.is_dir() else [p]
+        if not p.is_dir():
+            files.append(p)
+            continue
+        found = (f for f in p.rglob("*") if f.suffix in SUFFIXES)
+        files += sorted(f for f in found if SIMREADY_FOLDER not in f.relative_to(p).parts)
     return files

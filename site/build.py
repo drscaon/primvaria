@@ -88,6 +88,11 @@ OWN = {
         "MuJoCo export",
         "One MJCF file from a generated OpenUSD file: bodies, joints and their springs, cloth, looks.",
     ),
+    "docs/isaaclab.md": (
+        "isaaclab",
+        "Isaac Lab",
+        "A different cable, nut or grain in every environment, on a CPU: commands and settings.",
+    ),
     "docs/standards.md": (
         "standards",
         "Standards",
@@ -621,6 +626,7 @@ def build(out: Path, source: Source) -> dict[str, str]:
     # one page that lists every page of documentation, linked from the header of every page
     suite = [
         ("/usage/", "Usage", OWN["docs/usage.md"][2]),
+        ("/isaaclab/", "Isaac Lab", OWN["docs/isaaclab.md"][2]),
         ("/mjcf/", "MuJoCo export", OWN["docs/mjcf.md"][2]),
     ]
     suite += [
@@ -630,7 +636,7 @@ def build(out: Path, source: Source) -> dict[str, str]:
             "Where each generator stands in each engine: what was tested, what was not.",
         )
     ]
-    suite += [(f"/{n}/", t, d) for path, (n, t, d) in OWN.items() if n not in ("usage", "mjcf")]
+    suite += [(f"/{n}/", t, d) for path, (n, t, d) in OWN.items() if n not in ("usage", "isaaclab", "mjcf")]
     items = "".join(
         f'<li><a href="{href}">{html.escape(t)}</a>: {html.escape(d)}</li>' for href, t, d in suite
     )

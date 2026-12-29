@@ -68,6 +68,7 @@ def test_one_page_per_subject(built):
         "/stability/",
         "/mission/",
         "/standards/",
+        "/isaaclab/",
         "/mjcf/",
         "/usage/",
         "/docs/",

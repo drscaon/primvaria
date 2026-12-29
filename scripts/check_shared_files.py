@@ -2,9 +2,10 @@
 
 The Primvaria contract (docs/contract.md) relies on a few files being byte-identical in
 Granulaire, Maillage, Filaire and Quincaillerie: the modules that bind primvaria-contract
-(the contract's code, in contract/ of this repository) to each generator. The tests of each
-generator's files are in primvaria-contract too (primvaria_contract.testing), which the
-generators' test files only import. This compares the modules::
+(the contract's code, in contract/ of this repository) to each generator, and the rule that writes
+hulls as PhysX keeps them, in the three that make rigid parts. The tests of each generator's files
+are in primvaria-contract too (primvaria_contract.testing), which the generators' test files only
+import. This compares the modules::
 
     python scripts/check_shared_files.py              # the main branches on GitHub
     python scripts/check_shared_files.py --local ..   # sibling clones of the four repositories
@@ -28,6 +29,8 @@ SHARED = (
     "src/{name}/pack.py",
     "src/{name}/validate.py",
 )
+RIGID = ("granulaire", "filaire", "quincaillerie")  # the generators that make rigid parts
+HULLS = "src/{name}/hulls.py"
 RAW = "https://raw.githubusercontent.com/drscaon/{name}/{ref}/{path}"
 
 
@@ -65,11 +68,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ref", default="main", help="branch or tag to read on GitHub (default: main)")
     args = parser.parse_args(argv)
     failed = 0
-    for pattern in SHARED:
-        contents = {g: read(g, pattern.format(name=g), args.local, args.ref) for g in GENERATORS}
+    for pattern, generators in [(p, GENERATORS) for p in SHARED] + [(HULLS, RIGID)]:
+        contents = {g: read(g, pattern.format(name=g), args.local, args.ref) for g in generators}
         problems = drift(contents)
         failed += bool(problems)
-        print(f"{pattern}: {'; '.join(problems) if problems else 'identical in the four generators'}")
+        same = "identical in " + ("the four generators" if generators is GENERATORS else ", ".join(RIGID))
+        print(f"{pattern}: {'; '.join(problems) if problems else same}")
     return 1 if failed else 0
 
 

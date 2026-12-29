@@ -17,6 +17,7 @@ htmlcov/
 output/
 *.usdc
 *.usda
+!examples/**/*.usda
 *.npz
 
 # OS / editors

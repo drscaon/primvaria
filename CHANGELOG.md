@@ -11,16 +11,28 @@ pre-release versions.
 
 First stable version of the suite. The same version, preset, seed and options give the same drawn and measured values on every platform, and primvaria 1.x keeps them: it requires the four generators from 1.0.0 on and below 2 ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)).
 
+### Added
+
+- **Primvaria in Isaac Lab**, on a CPU and without Isaac Sim. `primvaria split OUT INPUT...` writes one small file per asset of a pack, with its engine layers, and says which can share a batch; `examples/isaaclab/batch.py` drops a different cable, nut or grain in each environment. docs/isaaclab.md, with the settings small parts need. Checked with Isaac Lab 3.1.0: all 30 cable presets and 22 of 25 grain presets, fasteners, pins, pegs, cells and holders rest; CI runs a batch of nuts and one of cables on each commit (docs/trials/isaaclab-cpu.md).
+- **PhysX is an engine of the matrix.** The physics engine of Isaac Sim is open source and runs rigid bodies on a CPU: `scripts/physx_sdk/build.sh` builds it, and `scripts/physx_check.py` runs every preset in it from its PhysX layer, with the rules of NVIDIA's own importer. All rest at 1/120 s, cables bend as their statics say, nuts turn on their screws, pins, pegs and 27 plugs go in, batteries stay seated. CI does it on a sample on each commit and on everything before a release. What it found, and what was fixed for it in the generators: docs/trials/physx-sdk-cpu.md. Isaac Sim itself is not run.
+
 ### Changed
 
 - Files follow version 1 of the OpenUSD contract, no longer a candidate, and state it (`primvaria:contract = "1"`); its rules are the same. `primvaria compose` reports an asset written by a beta and says to generate it again.
 - Requires primvaria-contract and the four generators at 1.0.0 or later, below 2.
 - The Colab notebooks install the last stable release from PyPI, as `pip install primvaria` does, and say so when an asset of their menu only comes with the next one.
+- The SimReady check in CI also requires what the profile asks for PhysX, optional in it, of every exported asset that has a `PhysX` variant.
+
+### Fixed
+
+- `primvaria compose` does not take the assets of a pack's SimReady export (`simready/`) for assets of the pack.
 
 ### Documentation
 
 - docs/stability.md says what 1.0 promises, what it does not (the same bytes everywhere, the same result in an engine) and what had to be true first. docs/releases.md gives the channels from 1.0 on and how a new major version is made: the nightly train never releases changed values or removals.
 - README: its links and pictures also open from PyPI.
+- The README opens on the connectors that latch, turn and let go, no longer on a 3 MB animation.
+- The engine matrix has a column for Isaac Lab and one for PhysX, in place of the one that said that Isaac Sim was not run, and shorter notes. docs/contract.md, section 9: what the PhysX and Newton layers hold now, and that they are run. docs/simready.md: the PhysX variant of an exported asset, to select in Isaac Sim and Isaac Lab.
 
 ## [0.11.0b1] - 2026-12-25 (beta)
 

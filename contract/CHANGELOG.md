@@ -8,16 +8,24 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the projec
 
 ## [1.0.0] - 2027-01-02
 
-First stable version. The contract is version 1, no longer a candidate; its rules are the ones of 0.7.0b1.
+First stable version. The contract is version 1, no longer a candidate; its rules are the ones of 0.7.0b1, but for the thickness of the shared ground.
 
 ### Added
 
 - `testing.golden` compares every asset a generator can make with stored values, before a release: `"every"` in the generator's `tests/golden/cases.json` gives the command line and the names, `tests/golden/every.json` holds the values. A change in any preset is then seen before it goes out, not only in the chosen cases.
+- `simready`: an exported asset carries what the pack's PhysX layer holds (`<file>_physx.usda`: solver iterations, contact offsets, joint armature, the angles a coiled cable starts from), in the variant set `PhysX` that SimReady defines, `Disabled` by default as the profile asks, with the payload `runnables/physics/physx.usda` and its entry in the layer's metadata. Without it a cable flew apart in PhysX within a tenth of a second, 5 of 7 tried; with `PhysX` set to `Enabled` all rest. Passes NVIDIA's validator, the profile's optional PhysX part included. A pack without a PhysX layer gives the asset it gave before.
 
 ### Changed
 
 - Files state `primvaria:contract = "1"` (`contract.CONTRACT`). `contract.check` and `contract.conformance` report an asset that states 0, written by a beta of its generator, and say to generate it again.
 - The package's major version is the contract's version from here on: every 1.x writes and checks contract 1, so what depends on it requires `primvaria-contract>=1.0.0,<2`.
+- The shared ground is 25 cm thick, its top still at z = 0 (2 cm before). Engines without continuous collision move a body by its speed times the step: grains that fell 0.6 to 0.9 m passed a 2 cm box at 1/120 s. `ground.conformance` asks for at least `GROUND_THICKNESS_MIN`, 2 cm.
+
+### Fixed
+
+- `contract.check` and `contract.engine_data` report MuJoCo's own data (`mjc:` attributes, `Mjc*` schemas) in a file, as they did PhysX's, Newton's and OmniPhysics's: it belongs in the Newton layer (contract, section 9).
+- A pack leaves out the copies of its assets that `--simready` writes into `<pack>/simready`: they follow NVIDIA's layout and rules. A second run in the same folder listed them as assets, then failed on the files it had just deleted. `write_pack`, `usdz.package_pack` and the conformance command skip that folder.
+- `simready`: convex hulls come from the PhysX layer, in millimetres under a scale of 0.001. In metres PhysX drops up to 0.7 mm of a hull, more than the depth of an M8 thread.
 
 ## [0.7.0b1] - 2026-12-15 (beta)
 

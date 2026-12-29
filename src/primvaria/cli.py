@@ -2,6 +2,7 @@
 
 ``primvaria list`` shows the generators and their installed versions;
 ``primvaria compose`` writes one stage that references assets from the generators' outputs;
+``primvaria split`` writes one small file per asset, for a batch of environments (Isaac Lab);
 ``primvaria mjcf`` writes the MuJoCo model (MJCF) of generated files;
 ``primvaria <generator> ...`` runs that generator's own command line, so
 ``primvaria granulaire generate --preset beach_sand`` is the same as
@@ -24,6 +25,8 @@ commands:
   list                 the generators of the suite and their installed versions
   compose OUT INPUT... one stage with the assets of generator outputs (folders or files)
                        on the shared ground (primvaria compose --help)
+  split OUT INPUT...   one small file per asset of generator outputs, for tools that load
+                       assets one by one, such as Isaac Lab (primvaria split --help)
   mjcf INPUT...        the MuJoCo model (MJCF) of generated files, beside them
                        (primvaria mjcf --help)
   <generator> [args]   run a generator's command line ({", ".join(m.name for m in MEMBERS)});
@@ -33,6 +36,7 @@ examples:
   primvaria list
   primvaria compose scene.usda output/crushed_gravel output/tea_towel output/usb_c
   primvaria granulaire generate --preset beach_sand
+  primvaria split assets/usb_c output/usb_c
   primvaria mjcf output/usb_c
   primvaria filaire generate --help
 
@@ -123,6 +127,69 @@ def _compose(args: list[str]) -> int:
         print(f"  {p}", file=sys.stderr)
     print("conforms to the contract" if not problems else f"{len(problems)} problem(s)")
     return 1 if problems else 0
+
+
+def _split(args: list[str]) -> int:
+    import argparse
+
+    from primvaria_contract.contract import engine_list
+
+    from .compose import ENGINES, layer_path
+    from .split import batches, make_up, split
+
+    ap = argparse.ArgumentParser(
+        prog="primvaria split",
+        description="Write one small OpenUSD file per asset of generator outputs, with its engine layers: "
+        "a reference to the asset in its pack, at the origin, with no copy of the geometry. For tools that "
+        "load assets one by one, such as Isaac Lab, where each environment of a batch gets its own file.",
+        epilog="examples:\n"
+        "  primvaria split assets/usb_c output/usb_c\n"
+        "      each cable of the pack, assets/usb_c/usb_c_000.usda and so on, and its sockets\n"
+        "  primvaria split assets/m8 output/ISO4032_M8 --engines newton\n"
+        "      only the layers Newton reads, assets/m8/*_newton.usda\n\n"
+        "documentation: https://primvaria.com/isaaclab/",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    ap.add_argument("out", help="the folder to write the files in")
+    ap.add_argument("inputs", nargs="+", help="generated OpenUSD files, or folders to search")
+    ap.add_argument("--limit", type=int, metavar="N", help="at most N assets from each file (default: all)")
+    ap.add_argument(
+        "--engines",
+        default=",".join(ENGINES),
+        metavar="LIST",
+        help="the engine layers written beside each file, from the asset's own, comma-separated, or none "
+        "(default: %(default)s)",
+    )
+    a = ap.parse_args(args)
+    try:
+        engines = engine_list(a.engines)
+    except ValueError as e:
+        ap.error(str(e))
+    if a.limit is not None and a.limit < 1:
+        ap.error("--limit must be at least 1")
+    try:
+        files = split(a.out, a.inputs, engines=engines, limit=a.limit)
+    except (FileNotFoundError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(f"{a.out}: {len(files)} assets, one file each")
+    for engine in engines:
+        n = sum(layer_path(f, engine).exists() for f in files)
+        if n:
+            print(f"  *_{engine}.usda: {n} with their {engine} layer")
+    for group in batches(files):
+        bodies, joints, colliders, _ = make_up(group[0])
+        counts = {
+            "bodies": bodies,
+            "joints": sum(n for _, n in joints),
+            "colliders": sum(n for _, n in colliders),
+        }
+        inside = ", ".join(f"{what} {n}" for what, n in counts.items())
+        if len(group) > 1:
+            print(f"  {group[0].stem} and {len(group) - 1} more can share a batch: {inside}")
+        else:
+            print(f"  {group[0].stem} is alone of its make-up: {inside}")
+    return 0
 
 
 ENGINE_LAYERS = ("_newton", "_physx", "_omniphysics")
@@ -220,6 +287,8 @@ def main(argv: list[str] | None = None) -> int:
         return _list()
     if command == "compose":
         return _compose(rest)
+    if command == "split":
+        return _split(rest)
     if command == "mjcf":
         return _mjcf(rest)
     try:

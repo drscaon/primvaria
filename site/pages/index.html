@@ -8,7 +8,7 @@
     <a class="btn" href="https://github.com/drscaon/primvaria">Source on GitHub</a>
     <a class="btn" href="https://pypi.org/project/primvaria/">PyPI</a>
   </div>
-  <div class="facts"><span>4 generators</span><span>OpenUSD + UsdPhysics</span><span>Blender · MuJoCo · Isaac Sim</span><span>runs on CPU</span></div>
+  <div class="facts"><span>4 generators</span><span>OpenUSD + UsdPhysics</span><span>MuJoCo · Isaac Lab · PhysX · Blender</span><span>runs on CPU</span></div>
 </div></section>
 
 <section id="filaire" class="feature"><div class="wrap feature-grid">
@@ -27,6 +27,25 @@
     </div>
   </div>
   <img src="/filaire_articulated.jpg" alt="Eight articulated Filaire connectors latched in their receptacles in MuJoCo: RJ45, DisplayPort, SATA, LC, SC, FC, ST and BNC, with the pull each holds" width="1600" height="747" loading="lazy">
+</div></section>
+
+<section id="isaaclab"><div class="wrap">
+  <h2>A different one in every environment</h2>
+  <p class="lede" style="margin-top:0">Isaac Lab trains a policy in many environments at once. Fill each with a cable, a nut or a cell of its own, with the values it was drawn with written on it. It runs on a laptop: no GPU, no Isaac Sim.</p>
+  <div class="cols">
+    <pre>primvaria filaire generate --preset usb_c --count 8 \
+    --length 0.5 --layout straight \
+    --max-segments 20 --no-vary ends
+primvaria split cables output/usb_c/filaire_usb_c.usdc
+python batch.py cables/*_newton.usda</pre>
+    <pre>env   mass g  asset
+  0   17.862  usb_c_000_newton
+  1   18.796  usb_c_001_newton
+  2   18.785  usb_c_002_newton
+  3   15.717  usb_c_003_newton
+  …</pre>
+  </div>
+  <div class="install"><a class="btn" href="/isaaclab/">Primvaria in Isaac Lab</a></div>
 </div></section>
 
 <section id="demo" class="demo"><div class="wrap">
@@ -117,7 +136,7 @@
 
 <section id="engines"><div class="wrap">
   <h2>Tested where it says, and nowhere else</h2>
-  <p class="lede" style="margin-top:0">Every preset is checked by OpenUSD's validators, in Blender and in MuJoCo, from the file alone. Isaac Sim has not been run yet. The <a href="/engines/">engine matrix</a> says where each generator stands in each engine, and the <a href="/contract/">OpenUSD contract</a> says what every file holds: identity, semantic labels for segmentation, drawn and measured values, and engine data kept in a layer beside the file.</p>
+  <p class="lede" style="margin-top:0">Every preset is checked by OpenUSD's validators, in MuJoCo, in Isaac Lab, in PhysX and in Blender, from the file, all on a CPU. Isaac Sim itself, which needs an RTX GPU, has not been run. The <a href="/engines/">engine matrix</a> says where each generator stands in each engine, and the <a href="/contract/">OpenUSD contract</a> says what every file holds: identity, semantic labels for segmentation, drawn and measured values, and engine data kept in a layer beside the file.</p>
 </div></section>
 
 <section id="install"><div class="wrap">

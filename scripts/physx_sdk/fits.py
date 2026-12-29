@@ -1,0 +1,193 @@
+"""Parts that fit each other, in the open-source PhysX SDK: the generators' own checks, run there.
+
+What MuJoCo checks in Quincaillerie (`quincaillerie sim-test`) and Filaire (`filaire sim-test`), with
+the same scenes and the same verdicts, from each file's PhysX layer:
+
+- parts: every part of a Quincaillerie set dropped, nuts on screws, dowel pins over their blocks, NIST
+  pegs over their holes, holders, and cells seated in them against the spring;
+- nuts: a sound nut on its fixed screw, turned a few turns one way, then the other: it advances one
+  pitch per turn, to 5 %;
+- plugs: a plug pushed into its receptacle at 2 cm/s by at most 5 N, as it is, turned by 90 and by 180
+  degrees: it goes in where the connector's keying lets it, and nowhere else. The moving parts of a
+  plug (latches, sleeves, coupling nuts) are not run: its own checks work them by hand.
+
+Each function returns a list of {"what", "failed", "read"}. Used by scripts/physx_check.py.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import tempfile
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import scene
+
+PITCH = 0.05  # relative: how far from its pitch a nut may advance per turn
+PLUG_SPEED, PLUG_FORCE, PLUG_FRICTION = 0.02, 5.0, 0.3  # m/s, N
+FINEST = 1e-6  # m: an interference smaller than this is not resolved, the pin may go in or not
+APPROACH = 0.002  # m before the receptacle's mouth
+IN = 0.95  # of the insertion depth
+
+
+def simulate(runner: Path, lines: str | Path, hz: int, seconds: float, poses: bool = False):
+    """A scene run for some seconds: the runner's report, and the table of poses when asked for."""
+    with tempfile.TemporaryDirectory() as folder:
+        text, table = Path(folder) / "scene.txt", Path(folder) / "poses.txt"
+        text.write_text(lines, encoding="utf-8")
+        command = [str(runner), str(text), str(hz), str(seconds), "0"] + ([str(table)] if poses else [])
+        done = subprocess.run(command, capture_output=True, text=True)
+        if done.returncode:
+            raise RuntimeError(f"the runner stopped with {done.returncode}: {done.stderr.strip()[:200]}")
+        return json.loads(done.stdout), (np.loadtxt(table) if poses else None)
+
+
+def _text(path: Path) -> tuple[str, list[str]]:
+    """A file as the runner reads it, and the names of its bodies."""
+    with tempfile.TemporaryDirectory() as folder:
+        target = Path(folder) / "scene.txt"
+        found = scene.write(path, target)
+        return target.read_text(encoding="utf-8"), [Path(b).name for b in found["bodies"]]
+
+
+def _all(work: Callable, items: list) -> list[dict]:
+    def one(item):
+        try:
+            return work(item)
+        except (Exception, SystemExit) as e:  # a scene that cannot be read or run is a result too
+            return {"what": str(item[0]), "read": "", "failed": [f"{type(e).__name__}: {e}"]}
+
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        return list(pool.map(one, items))
+
+
+def parts(folder: Path, runner: Path, hz: int) -> list[dict]:
+    """Quincaillerie's scenes of a set, with PhysX in the place of MuJoCo under its own verdicts."""
+    from quincaillerie import physx
+    from quincaillerie.sim import checks
+
+    def run(path, seconds, dt):  # the step is ours
+        lines, names = _text(physx.write_overlay(path))
+        report, _ = simulate(runner, lines, hz, seconds)
+        if not report["finite"]:
+            return {"final": {}, "vel": {}, "wall": 0.0, "finite": False}
+        states = dict(zip(names, np.array(report["final"]), strict=True))
+        return {
+            "final": {n: (s[:3], s[[6, 3, 4, 5]]) for n, s in states.items()},
+            "vel": {n: s[7:] for n, s in states.items()},
+            "wall": 0.0,
+            "finite": True,
+        }
+
+    checks.run_mujoco = run
+
+    def one(item):
+        name, kind, _, info = item
+        ok, message, _ = checks.check_scene(*item)
+        ok = ok or (kind == "pin_in_block" and -FINEST < info["clearance"] < 0)
+        return {"what": name, "kind": kind, "read": message, "failed": [] if ok else [message]}
+
+    return _all(one, checks.build_test_scenes(str(folder)))
+
+
+def nuts(folder: Path, runner: Path, hz: int, seconds: float = 2.0) -> list[dict]:
+    """A nut per size, turned on its screw both ways."""
+    from quincaillerie import physx
+    from quincaillerie.catalog import METRIC
+    from quincaillerie.sim.checks import inventory, plain_length, under_head
+
+    found = {}
+    for name, part in inventory(str(folder)).items():
+        if part["kind"] in ("screw", "nut") and part["defect"] == "none" and part["threaded"]:
+            found.setdefault(part["key"], {}).setdefault(part["kind"], (name, part["file"]))
+    pairs = [(size, *kinds["screw"], *kinds["nut"]) for size, kinds in found.items() if len(kinds) == 2]
+
+    def one(item):
+        size, screw, screw_file, nut, nut_file = item
+        pitch, diameter = METRIC[size]["P"], METRIC[size]["d"]
+        # four turns above the start of the thread: past a bolt's plain shank, and in phase with it
+        height = under_head(screw_file) + plain_length(screw_file) + 4 * pitch * 1e-3
+        lines = []
+        for k, (file, z) in enumerate(((screw_file, 0.0), (nut_file, height))):
+            for line in _text(physx.overlay_path(file))[0].splitlines():
+                words = line.split()
+                if words[0] == "body":
+                    words[1], words[3:10] = str(k), ["0", "0", repr(z), "0", "0", "0", "1"]
+                    words[10] = words[10] if k else "0"  # no mass: the screw is held
+                elif words[0] == "shape":
+                    words[1] = str(k)
+                lines.append(" ".join(words))
+        torque = 0.02 * (diameter / 8) ** 3  # N m: a finger's on an M8, less on smaller threads
+        advance = []
+        for way in (-1, 1):
+            turned = lines + [f"turn 1 0 0 1 {way * 2 * np.pi} {torque}"]
+            report, table = simulate(runner, "\n".join(turned) + "\n", hz, seconds, poses=True)
+            turns = np.cumsum(table[:, 7]) / hz / (2 * np.pi) if report["finite"] else np.zeros(1)
+            moving = np.abs(turns) > 0.25  # past the play between the threads
+            stuck = abs(turns[-1]) < 0.75 * seconds
+            advance.append(0.0 if stuck else float(np.polyfit(turns[moving], 1e3 * table[moving, 6], 1)[0]))
+        read = f"{advance[0]:.3f} and {advance[1]:.3f} mm per turn, pitch {pitch} mm"
+        wrong = any(abs(a / pitch - 1) > PITCH for a in advance)
+        return {
+            "what": f"{nut} on {screw}",
+            "kind": "nut turned",
+            "read": read,
+            "failed": [read] if wrong else [],
+        }
+
+    return _all(one, pairs)
+
+
+def plugs(folder: Path, runner: Path, hz: int) -> list[dict]:
+    """Every plug of Filaire's packs under a folder, pushed into its receptacle in three positions."""
+    from filaire import physx
+    from filaire.sim.checks import EXPECTED
+    from filaire.sim.usd_reader import cable_paths, end_options, read_cable, read_sockets
+    from pxr import Usd
+
+    offset, iterations = physx.CONTACT_OFFSET, physx.POSITION_ITERATIONS
+
+    def text(*values) -> str:
+        return " ".join(repr(float(v)) for v in values)
+
+    def hull(body: int, points) -> str:  # as filaire.hulls writes it: millimetres under a scale
+        points = np.round(np.asarray(points) * 1e3, 5)
+        where = f"{body} 0 0 0 0 0 0 1 {text(offset, 0, PLUG_FRICTION, PLUG_FRICTION, 0)}"
+        return f"shape {where} hull 0.001 0.001 0.001 64 {len(points)} {text(*points.ravel())}"
+
+    items, seen = [], set()
+    for sockets in sorted(folder.rglob("sockets.usdc")):
+        stage = Usd.Stage.Open(str(next(sockets.parent.glob("filaire_*.usdc"))))
+        path = cable_paths(stage)[0]
+        for key, socket in read_sockets(sockets).items():
+            keying = str(socket["attrs"].get("filaire:keying", ""))
+            side = next((s for s in "ab" if f"{key}_plug" in end_options(stage, path, s)), None)
+            if key in seen or side is None or keying not in EXPECTED:
+                continue
+            seen.add(key)
+            plug = read_cable(stage, path, {side: f"{key}_plug"}).ends[side][0]
+            if not plug.moving:
+                items.append((key, plug, socket, EXPECTED[keying]))
+
+    def one(item):
+        key, plug, socket, fits = item
+        depth, reached = float(socket["attrs"]["filaire:insertionDepth"]), {}
+        for angle in (0, 90, 180):
+            half, start = np.radians(angle) / 2, -(depth + APPROACH)
+            body = text(0, 0, start, 0, 0, np.sin(half), np.cos(half), max(plug.mass, 1e-3), 0, 0, 0,
+                        *np.maximum(plug.inertia, 1e-9), 0, 0, 0, 1, 1)  # fmt: skip
+            lines = [f"body 0 -1 {body} {iterations} 4", *(hull(0, h) for h in plug.mate_hulls)]
+            lines += [hull(-1, h) for h in socket["hulls"]] + [f"push 0 0 0 1 {PLUG_SPEED} {PLUG_FORCE}"]
+            seconds = (depth + APPROACH) / PLUG_SPEED + 0.3
+            report, table = simulate(runner, "\n".join(lines) + "\n", hz, seconds, poses=True)
+            reached[angle] = (table[-1, 3] + depth) / depth if report["finite"] else float("nan")
+        read = ", ".join(f"{a} degrees: {100 * r:.0f} %" for a, r in reached.items())
+        wrong = [a for a, r in reached.items() if (r >= IN) != (a in fits)]
+        read = f"goes in by {read} of its {1e3 * depth:.1f} mm; its keying takes {sorted(fits)}"
+        return {"what": key, "kind": "plug", "read": read, "failed": [read] if wrong else []}
+
+    return _all(one, items)

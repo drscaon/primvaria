@@ -46,7 +46,7 @@ In place in all four generators, written and checked by `primvaria_contract.grou
 | Prim | Content |
 |---|---|
 | `/World/PhysicsScene` | gravity 9.81 m/s² along −Z |
-| `/World/Ground` | a 2 cm collision box whose top face is z = 0, class label `ground` |
+| `/World/Ground` | a collision box whose top face is z = 0, 25 cm thick so that nothing falls through it between two steps (2 cm in files written with primvaria-contract 0.7 or earlier), class label `ground` |
 | `/World/GroundMaterial` | physics material: static friction 0.6, dynamic friction 0.5, restitution 0.1; a grey UsdPreviewSurface for rendering; material label `concrete` |
 
 An asset rests on z = 0. A standalone asset file (Quincaillerie's
@@ -263,9 +263,9 @@ beside it:
 
 | Layer | Holds | Written by |
 |---|---|---|
-| `*_physx` | PhysX solver iterations and contact offsets (`PhysxRigidBodyAPI`, `PhysxCollisionAPI`) | Filaire and Quincaillerie, for every file with physics; a scene's layer references the layers of its parts |
+| `*_physx` | what PhysX cannot guess from the file: convex hulls with their points in millimetres, under a scale of 0.001 (in metres PhysX deforms them), and at most 64; solver iterations and contact offsets (`PhysxRigidBodyAPI`, `PhysxArticulationAPI`, `PhysxCollisionAPI`); an armature on joints with a spring (`PhysxJointAxisAPI`), the angles a cable starts from (`PhysicsJointStateAPI`), an articulation root over a battery holder | Filaire and Quincaillerie, for every file with physics; Granulaire, the hulls; a scene's layer references the layers of its parts |
 | `*_omniphysics` | OmniPhysics deformable bodies: schemas, simulation mesh, deformable material | Maillage (surface deformables, every piece) and Granulaire (volume deformables, packing peanuts and cherry tomatoes: rigid bodies in the file) |
-| `*_newton` | what Newton cannot guess from the file: `newton:contactGap` on colliders, limits on joint axes the file leaves free, an articulation root over joints outside one, cloth in the AOUSD proposal's deformable schemas (`Physics*Deformable*`) | all four generators, for every file with physics; a scene's layer references the layers of its parts |
+| `*_newton` | what Newton cannot guess from the file: `newton:contactGap` on colliders, and how hard contacts are to its MuJoCo solver (`mjc:solref`, `mjc:solimp`); limits on joint axes the file leaves free, armature and damping on joints with a spring, the angles a cable starts from, an articulation root over joints outside one; cloth in the AOUSD proposal's deformable schemas (`Physics*Deformable*`) | all four generators, for every file with physics; a scene's layer references the layers of its parts |
 
 MaterialX is not an engine layer: Quincaillerie's material library offers it
 beside `UsdPreviewSurface`, in the same file.
@@ -273,7 +273,7 @@ beside `UsdPreviewSurface`, in the same file.
 **In place**, rules:
 
 - a file holds no schema or attribute of an engine (`Physx*`, `OmniPhysics*`,
-  `Newton*`, `physx*:`, `omniphysics:`, `newton:`), nor what one engine's layer
+  `Newton*`, `physx*:`, `omniphysics:`, `newton:`, `mjc:`), nor what one engine's layer
   adds for it;
 - a file is valid and passes its generator's checks without its layers;
 - a generator says in its own namespace what an engine must know and cannot
@@ -289,9 +289,10 @@ Each generator checks the structure of its layers (`python -m
 <generator>.physx`, `python -m <generator>.omniphysics`, `python -m
 <generator>.newton`), and `generate --engines` chooses which it writes
 (`physx`, `omniphysics`, `newton`, comma-separated, or `none`; by default all).
-The PhysX and OmniPhysics layers have not been simulated: both engines need
-Isaac Sim and an NVIDIA RTX GPU. The Newton layers are opened in Newton on CPU
-in Primvaria's CI (`scripts/newton_check.py`).
+In Primvaria's CI, on CPU, the Newton layers are opened in Newton
+(`scripts/newton_check.py`) and in Isaac Lab, and the PhysX layers run in the
+open-source PhysX SDK (`scripts/physx_check.py`). The OmniPhysics layers have
+not been simulated: PhysX runs deformable bodies on a GPU only.
 
 **Packages.** On request (`generate --usdz`), a generator also writes each file
 at the top of its pack as one `.usdz` (`primvaria_contract.usdz`): the file as

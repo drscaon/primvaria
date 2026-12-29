@@ -32,6 +32,18 @@ def test_only_blocking_requirements_are_reported():
     assert check.blocking(summary) == {"NP.005": "Exactly one USD file"}
 
 
+def test_an_engine_the_asset_names_is_no_longer_optional():
+    missing = {
+        "blocking_failure": False,
+        "passed": False,
+        "optional requirements": "['RV.002']",
+        "requirement_messages": json.dumps({"RV.002": ["No payload"]}),
+    }
+    summary = {"CAP000_Core.PhysX.0-2-0": missing, "CAP000_Core.Newton.0-2-0": missing}
+    assert check.blocking(summary) == {}
+    assert check.blocking(summary, ["PhysX"]) == {"RV.002": "No payload"}
+
+
 def test_the_report_counts_files_per_requirement():
     results = {"granulaire": [(Path("a.usdc"), {"NP.005": "one file"}), (Path("b.usdc"), {})]}
     text = check.report(results, "Robotics-Prop", "5.0.0")
