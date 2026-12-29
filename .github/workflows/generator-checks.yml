@@ -95,18 +95,18 @@ jobs:
         run: ${{ inputs.smoke }}
 
   usd-floor:
-    name: Oldest supported OpenUSD (usd-core ${{ inputs.usd-floor }})
+    name: Oldest supported packages (usd-core ${{ inputs.usd-floor }})
     if: inputs.full
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - name: Install with the lowest usd-core the package accepts
-        run: pip install -e ".[dev]" "usd-core==${{ inputs.usd-floor }}"
+          python-version: "3.11"  # the oldest too: the lowest NumPy has no package for a later one
+      - name: Install the lowest version the package accepts of each package it requires
+        run: |
+          pip install uv
+          uv pip install --system --resolution lowest-direct -e ".[dev]" "pytest>=8"
       - name: Tests (OpenUSD validators included)
         run: |
           python -c "from pxr import Usd; v = Usd.GetVersion(); assert f'{v[1]}.{v[2]}' == '${{ inputs.usd-floor }}', v"

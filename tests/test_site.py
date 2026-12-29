@@ -252,13 +252,24 @@ def test_every_page_says_which_code_it_describes(built):
 
 
 def test_the_note_names_the_release_and_how_far_main_is_past_it():
-    ahead = site_build.channel("filaire", {"version": "0.5.0b1", "date": "2026-11-20", "ahead": 3})
-    assert "3 commits after its release 0.5.0b1 of 20 November 2026" in ahead
+    ahead = site_build.channel("filaire", {"version": "1.0.0", "date": "2027-01-02", "ahead": 3})
+    assert "3 commits after its release 1.0.0 of 2 January 2027" in ahead
     assert "<code>pip install filaire</code>" in ahead and "git+https://github.com/drscaon/filaire" in ahead
-    same = site_build.channel("filaire", {"version": "0.5.0b1", "date": "2026-11-20", "ahead": 0})
-    assert "describes Filaire 0.5.0b1, its release of 20 November 2026" in same
+    # pip leaves a beta aside unless its number is asked for
+    beta = site_build.channel("filaire", {"version": "1.1.0b1", "date": "2027-01-10", "ahead": 1})
+    assert "1 commit after its release 1.1.0b1" in beta
+    assert "<code>pip install filaire==1.1.0b1</code>" in beta
+    same = site_build.channel("filaire", {"version": "1.0.0", "date": "2027-01-02", "ahead": 0})
+    assert "describes Filaire 1.0.0, its release of 2 January 2027" in same
     unknown = site_build.channel("filaire", None)
     assert "can be ahead of its release on PyPI" in unknown
+
+
+def test_the_readme_has_no_relative_link():
+    """The README is also the page on PyPI, which opens only full addresses."""
+    text = (site_build.ROOT / "README.md").read_text(encoding="utf-8")
+    links = re.findall(r"\]\(([^)\s]+)", text) + re.findall(r'(?:src|href)="([^"]+)"', text)
+    assert links and [x for x in links if not x.startswith(("https://", "mailto:", "#"))] == []
 
 
 def test_a_carousel_block_becomes_a_slider():

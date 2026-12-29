@@ -7,10 +7,20 @@ pre-release versions.
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-02
+
+First stable version of the suite. The same version, preset, seed and options give the same drawn and measured values on every platform, and primvaria 1.x keeps them: it requires the four generators from 1.0.0 on and below 2 ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)).
+
 ### Changed
 
-- Generators released: quincaillerie 0.10.0b5; primvaria requires them.
-- Generators released: filaire 0.12.0b2; primvaria requires them.
+- Files follow version 1 of the OpenUSD contract, no longer a candidate, and state it (`primvaria:contract = "1"`); its rules are the same. `primvaria compose` reports an asset written by a beta and says to generate it again.
+- Requires primvaria-contract and the four generators at 1.0.0 or later, below 2.
+- The Colab notebooks install the last stable release from PyPI, as `pip install primvaria` does, and say so when an asset of their menu only comes with the next one.
+
+### Documentation
+
+- docs/stability.md says what 1.0 promises, what it does not (the same bytes everywhere, the same result in an engine) and what had to be true first. docs/releases.md gives the channels from 1.0 on and how a new major version is made: the nightly train never releases changed values or removals.
+- README: its links and pictures also open from PyPI.
 
 ## [0.11.0b1] - 2026-12-25 (beta)
 

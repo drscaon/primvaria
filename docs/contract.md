@@ -1,17 +1,14 @@
 # Primvaria OpenUSD contract
 
-**Version 1, candidate.** This document says what every file written by a
+**Version 1.** This document says what every file written by a
 Primvaria generator has in common, so that an asset from one generator
 composes with an asset from any other and behaves the same in every engine.
 
-Version 1 is version 0 with every rule in force and frozen: all four
-generators follow every rule below. Their CI checks most of them; section 11
-lists the few that no shared test checks yet. It
-stays a candidate until the suite's 1.0 release, at which point the files
-write `primvaria:contract = "1"` instead of `"0"`; that is the only change
-between the candidate and version 1. What has to hold before then is in
-[docs/stability.md](stability.md); how the contract changes after that is in
-section 12.
+All four generators follow every rule below, and their CI checks them
+(section 11). Files state the version: `primvaria:contract = "1"`. A file
+written before 1.0 states `"0"`, the candidate, and the check asks to generate
+it again. What the suite promises is in [docs/stability.md](stability.md); how
+the contract changes is in section 12.
 
 Each rule is marked:
 
@@ -146,7 +143,7 @@ mesh of an asset carries them.
 
 Every `Material` also says what it is made of, in a third taxonomy:
 `semantics:labels:material`, one single word (`steel`, `cotton`, `pvc`, the
-grains' preset). Optional in version 0 of the contract, so a file without it
+grains' preset). Optional in version 1 of the contract, so a file without it
 still conforms; the four generators write it on every material, and their
 tests require it. What each writes:
 
@@ -382,11 +379,11 @@ way before it goes.
 
 **Values.** The contract fixes what a file holds, not the values a generator
 draws. Those follow the generator's own version (section 6, rule 1): the
-same generator version, preset, seed and options give the same file. Before
-1.0, a release that changes the drawn or measured values of an existing
-preset and seed lists them in its changelog under *Changed values*. From 1.0
-on, such a change is a breaking change of that generator and raises its major
-version; see [docs/stability.md](stability.md).
+same generator version, preset, seed and options give the same values. A
+release that changes the drawn or measured values of an existing preset and
+seed lists them in its changelog under *Changed values*. From 1.0 on, such a
+change is a breaking change of that generator and raises its major version;
+see [docs/stability.md](stability.md).
 
 ## 13. OpenUSD Core Specification
 

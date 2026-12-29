@@ -72,6 +72,39 @@ def test_a_quiet_beta_becomes_stable_after_7_days_unless_blocked():
     assert plan("0.8.0", commits=(), last=30)[0] == "none"  # a stable version stays
 
 
+def test_what_breaks_a_promise_waits_for_a_major_version_made_by_hand():
+    """docs/stability.md: from 1.0 on, changed values and removals only come in a new major."""
+    for heading in ("Changed values", "Removed"):
+        entries = {heading: ["- x"], "Added": ["- y"], "Fixed": ["- z"]}
+        for version in ("1.0.0", "1.1.0b1"):
+            action, _, reason = plan(version, entries=entries, started=30, last=30)
+            assert action == "dev" and "need version 2.0.0" in reason, (heading, version)
+        assert plan("1.0.0", entries=entries, started=30, commits=())[0] == "none"
+        assert "need version 2.0.0" in plan("2.0.0b1", entries=entries, started=30)[2]
+        # before 1.0, as it was: with the entries beside them
+        assert plan("0.9.0b1", entries=entries)[:2] == ("release", "0.10.0b1")
+    # the section as it is written in a changelog
+    text = "## [Unreleased]\n\n### Changed values\n\n- A mass.\n\n### Fixed\n\n- y\n"
+    assert plan("1.0.0", entries=train.unreleased(text), last=5)[0] == "dev"
+
+
+def test_after_1_0_features_and_fixes_go_on_as_before():
+    assert plan("1.0.0", entries={"Added": ["- x"]})[:2] == ("release", "1.1.0b1")
+    assert plan("1.0.0", entries={"Fixed": ["- y"]})[:2] == ("release", "1.0.1")
+    assert plan("1.1.0b1", commits=(), last=7)[:2] == ("release", "1.1.0")
+
+
+def test_a_stable_primvaria_requires_no_beta():
+    """With a beta as the minimum, pip would give the generators' betas to who asks for a stable suite."""
+    pyproject = '"granulaire>=1.1.0b1,<2",\n"maillage>=1.0.0,<2",\n"filaire>=1.0.0",\n'
+    betas = train.required_betas(pyproject)
+    assert betas == "granulaire 1.1.0b1"
+    action, _, reason = plan("1.1.0b1", commits=(), last=9, betas=betas)
+    assert action == "none" and "requires granulaire 1.1.0b1" in reason
+    assert train.required_betas(pyproject.replace("1.1.0b1", "1.1.0")) == ""
+    assert train.required_betas('"primvaria-contract>=1.0.0,<2"') == ""  # a generator's own file
+
+
 def test_nothing_while_a_release_is_unfinished():
     assert plan(entries={"Added": ["- x"]}, released=False)[0] == "none"
     assert plan(entries={"Added": ["- x"]}, release_pr=True)[0] == "none"
@@ -112,6 +145,18 @@ def test_follow_raises_only_older_minimums():
     out, raised = train.follow(pyproject, latest)
     assert raised == {"quincaillerie": "0.9.0b1"}
     assert '"quincaillerie>=0.9.0b1"' in out and '"filaire>=0.8.0b1"' in out
+
+
+def test_follow_keeps_the_bound_and_leaves_a_new_major_to_a_person():
+    pyproject = '"granulaire>=1.0.0,<2",\n"primvaria-contract>=1.0.0,<2",\n'
+    assert train.requirement(pyproject, "granulaire") == ("1.0.0", "<2")
+    assert train.requirement(pyproject, "maillage") is None
+    out, raised = train.follow(pyproject, {"granulaire": Version("1.1.0b1")})
+    assert raised == {"granulaire": "1.1.0b1"} and '"granulaire>=1.1.0b1,<2"' in out
+    versions = ["0.10.0b2", "1.0.0", "1.0.1.dev3", "1.0.1", "2.0.0b1", "2.0.0"]
+    assert train.latest_allowed(versions, "<2") == Version("1.0.1")
+    assert train.latest_allowed(versions, "") == Version("2.0.0")
+    assert train.latest_allowed([*versions, "1.1.0b1"], "<2") == Version("1.1.0b1")
 
 
 def test_pins_name_exact_versions_with_the_extras_the_tests_need():
