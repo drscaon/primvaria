@@ -6,6 +6,18 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the projec
 
 ## [Unreleased]
 
+### Added
+
+- `simready`: an exported asset carries what the pack's PhysX layer holds (`<file>_physx.usda`: solver iterations, contact offsets, joint armature, the angles a coiled cable starts from), in the variant set `PhysX` that SimReady defines, `Disabled` by default as the profile asks, with the payload `runnables/physics/physx.usda` and its entry in the layer's metadata. Without it a cable flew apart in PhysX within a tenth of a second, 5 of 7 tried; with `PhysX` set to `Enabled` all rest. Passes NVIDIA's validator, the profile's optional PhysX part included. A pack without a PhysX layer gives the asset it gave before.
+
+### Changed
+
+- The shared ground is 25 cm thick, its top still at z = 0 (2 cm before). Engines without continuous collision move a body by its speed times the step: grains that fell 0.6 to 0.9 m passed a 2 cm box at 1/120 s. `ground.conformance` asks for at least `GROUND_THICKNESS_MIN`, 2 cm, so files written before still conform.
+
+### Fixed
+
+- `simready`: convex hulls come from the PhysX layer, in millimetres under a scale of 0.001. In metres PhysX drops up to 0.7 mm of a hull, more than the depth of an M8 thread.
+
 ## [0.7.0b1] - 2026-12-15 (beta)
 
 ### Changed
