@@ -32,6 +32,7 @@ Python 3.11 to 3.14. Only one generator? Install it alone: `pip install granulai
 | `primvaria list` | the generators of the suite and their installed versions |
 | `primvaria <generator> ...` | that generator's own command line: `primvaria granulaire generate --preset beach_sand` is `granulaire generate --preset beach_sand` |
 | `primvaria compose OUT INPUT...` | one OpenUSD stage with the assets of generator outputs, on the shared ground (below) |
+| `primvaria split OUT INPUT...` | one small file per asset of generator outputs, for a batch of environments ([Isaac Lab](isaaclab.md)) |
 | `primvaria mjcf INPUT...` | the MuJoCo model (MJCF) of generated files ([MuJoCo export](mjcf.md)) |
 
 ```bash
@@ -41,6 +42,7 @@ primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
 primvaria compose scene.usda output/ quincaillerie_output/
+primvaria split assets/usb_c output/usb_c
 primvaria mjcf scene.usda -o scene.xml
 ```
 
@@ -65,6 +67,19 @@ instead of the scene.
 | `--width M` | 2 | width of a row of assets, m |
 | `--engines LIST` | `physx,omniphysics,newton` | the engine layers written beside the stage, from the assets' own, comma-separated, or `none` |
 | `--no-check` | | skip the check against the contract; by default a stage that does not conform exits with 1 |
+
+## One file per asset
+
+`primvaria split OUT INPUT...` does the opposite: for each asset it writes a small file,
+`OUT/<asset>.usda`, that references the asset in its pack and puts it at the origin, with the
+asset's engine layers beside it (`<asset>_newton.usda`, `<asset>_physx.usda`). It copies no
+geometry, so keep the packs. It also says which assets have as many bodies, joints and
+colliders: those can share a batch of environments in [Isaac Lab](isaaclab.md).
+
+| Option | Default | Effect |
+|---|---|---|
+| `--limit N` | every asset | at most N assets from each file |
+| `--engines LIST` | `physx,omniphysics,newton` | the engine layers written beside each file, from the asset's own, comma-separated, or `none` |
 
 ## From Python
 

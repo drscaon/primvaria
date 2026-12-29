@@ -1,49 +1,54 @@
 <section class="hero page"><div class="wrap">
   <p class="eyebrow"><a href="/">Primvaria</a> · engines</p>
   <h1>Engine matrix</h1>
-  <p class="lede">Where each generator stands in each engine, on 15 December 2026. Tests run in each project's CI on every preset, from the OpenUSD file alone; Newton runs in Primvaria's CI.</p>
+  <p class="lede">Where each generator stands in each engine, on 29 December 2026. Tests run in each project's CI on every preset, from the OpenUSD file alone; Isaac Lab, PhysX and Newton run in Primvaria's CI. All of it on CPU.</p>
   <div class="scroll"><table>
     <!-- engines:start -->
-    <thead><tr><th>Generator</th><th>OpenUSD validators</th><th>Blender</th><th>MuJoCo</th><th>Newton · CPU</th><th>Isaac Sim · PhysX</th><th>OmniPhysics deformables</th><th>SimReady · Robotics-Prop</th></tr></thead>
+    <thead><tr><th>Generator</th><th>OpenUSD validators</th><th>MuJoCo</th><th>Isaac Lab · Newton, CPU</th><th>PhysX SDK · CPU</th><th>Newton XPBD · CPU</th><th>Blender</th><th>OmniPhysics deformables</th><th>SimReady · Robotics-Prop</th></tr></thead>
     <tbody>
       <tr><th scope="row">Granulaire</th>
         <td><span class="st ok">tested</span><small>every preset and moisture state</small></td>
-        <td><span class="st ok">tested</span><small>pile test, every preset, in scaled units: grains run at least 10 cm big, gravity scaled with them (same Froude number), because the engine&#x27;s absolute tolerances are coarser than a sand grain</small></td>
-        <td><span class="st ok">tested</span><small>pile test, every preset, in scaled units: grains run at least 2 cm big, gravity scaled with them (same Froude number), because the engine&#x27;s absolute tolerances are coarser than a sand grain</small></td>
-        <td><span class="st ok">tested</span><small>every preset, from its Newton layer: mass as the pack, at rest on the ground after 2 s (XPBD), with the grains&#x27; own inertia, which Newton would raise below 1e-10 kg m²; the regoliths&#x27; finest dust goes non-finite at a 1 ms step with it, so for them the check leaves Newton&#x27;s floor on (a limit of the solver at that step)</small></td>
-        <td><span class="st warn">not yet</span><small>standard UsdPhysics rigid bodies; not loaded yet: Isaac Sim needs an NVIDIA RTX GPU, a gap in the checks</small></td>
+        <td><span class="st ok">tested</span><small>pile test, every preset, in scaled units: grains run at least 2 cm big (below)</small></td>
+        <td><span class="st ok">tested</span><small>every preset, eight different grains in eight environments, at 1/120 s: at rest on the ground, but for the three finest (lunar and Martian regolith, dune sand), which sink by up to 0.05 mm, more than their size</small></td>
+        <td><span class="st ok">tested</span><small>every preset, from its PhysX layer: at rest on the ground after 2 s, at 1/120 s</small></td>
+        <td><span class="st ok">tested</span><small>every preset, from its Newton layer: mass as the pack, at rest on the ground after 2 s, with the grains&#x27; own inertia. The regoliths&#x27; finest dust needs Newton&#x27;s inertia floor at a 1 ms step, a limit of the solver</small></td>
+        <td><span class="st ok">tested</span><small>pile test, every preset, in scaled units: grains run at least 10 cm big (below)</small></td>
         <td><span class="st warn">exported</span><small>peanuts, tomatoes: a layer over the file, structure checked; not run</small></td>
-        <td><span class="st ok">tested</span><small>every preset exported with generate --simready, three assets of each before a release (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA&#x27;s validator on CPU; the default packs stay scenes (docs/simready.md)</small></td></tr>
+        <td><span class="st ok">tested</span><small>every preset exported with generate --simready passes NVIDIA&#x27;s validator on CPU, its optional PhysX part included; three assets of each before a release. The packs themselves stay scenes (docs/simready.md)</small></td></tr>
       <tr><th scope="row">Maillage</th>
         <td><span class="st ok">tested</span><small>every preset, OmniPhysics layer included</small></td>
-        <td><span class="st ok">tested</span><small>drape test, every preset</small></td>
         <td><span class="st ok">tested</span><small>flex export, drape test, every preset</small></td>
-        <td><span class="st warn">differs</span><small>every preset read from its Newton layer, mass as the pack, at rest after a 5 cm drop. Drape not measured: with Newton&#x27;s VBD cloth solver a napkin&#x27;s Cusick drape coefficient goes from 0.27 to 0.63 with the iteration count and the time step alone, the cloth still moving after 5 s (0.49 in MuJoCo 4.2, 0.44 in 4.1); a limit of the solver, not of the file. Under XPBD the cloth stretches without bound</small></td>
-        <td><span class="st na">n/a</span><small>cloth: see OmniPhysics</small></td>
+        <td><span class="st warn">not yet</span><small>not run yet: Isaac Lab&#x27;s Newton backend has deformable objects, and Maillage&#x27;s cloth has not been tried in them; a gap in the checks</small></td>
+        <td><span class="st na">n/a</span><small>PhysX runs cloth on a GPU only</small></td>
+        <td><span class="st warn">differs</span><small>every preset read from its Newton layer, mass as the pack, at rest after a 5 cm drop. The drape is not converged: with Newton&#x27;s VBD cloth solver it moves with the iteration count and the time step (0.27 to 0.63 for a napkin, 0.49 in MuJoCo 4.2), a limit of the solver, not of the file</small></td>
+        <td><span class="st ok">tested</span><small>drape test, every preset</small></td>
         <td><span class="st warn">exported</span><small>surface deformables, structure checked; not run</small></td>
         <td><span class="st na">n/a</span><small>cloth is not a rigid prop: no SimReady profile covers deformables yet</small></td></tr>
       <tr><th scope="row">Filaire</th>
         <td><span class="st ok">tested</span><small>every preset, with and without physics</small></td>
-        <td><span class="st ok">tested</span><small>drop through the add-on, every preset</small></td>
         <td><span class="st ok">tested</span><small>drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors</small></td>
-        <td><span class="st warn">differs</span><small>every preset read from its Newton layer, mass as the pack; a USB-C sample held flat at one end drops 13.4 / 5.1 / 3.4 mm at 5 / 20 / 50 XPBD iterations, beam theory 13.8 mm: Newton&#x27;s XPBD does not carry its constraint multipliers across iterations, so a drive&#x27;s stiffness grows with them. The latches, nuts and sleeves of the 8 articulated connectors are read but not run in Newton yet: a gap in the checks, not a limit of the files or of Newton</small></td>
-        <td><span class="st warn">not yet</span><small>UsdPhysics joints, PhysX layer over each file; not loaded yet: Isaac Sim needs an NVIDIA RTX GPU, a gap in the checks</small></td>
+        <td><span class="st ok">tested</span><small>every preset, a different cable in each environment, at 1/120 s: at rest after a 5 cm drop. The four fibre cables need Newton&#x27;s own contacts. Plugs go in and cables bend as their statics say in the same solver</small></td>
+        <td><span class="st ok">tested</span><small>every preset dropped from 5 cm, at 1/120 s: at rest. A USB-C sample held flat at one end drops as the statics of its joints say, to 0.2 %. 27 connectors go in where their keying lets them, at 1/1000 s. The latches of RJ45, SATA and DisplayPort hold; LC&#x27;s, and the turning parts of FC, ST, SC and BNC, are not run yet</small></td>
+        <td><span class="st warn">differs</span><small>every preset read from its Newton layer, mass as the pack. A cable&#x27;s bend follows XPBD&#x27;s iteration count (13.4 to 3.4 mm for a USB-C sample, beam theory 13.8 mm), a limit of that solver: for cables use Newton&#x27;s MuJoCo solver, as Isaac Lab does</small></td>
+        <td><span class="st ok">tested</span><small>drop through the add-on, every preset</small></td>
         <td><span class="st na">n/a</span></td>
-        <td><span class="st ok">tested</span><small>every preset exported with generate --simready, three assets of each before a release (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA&#x27;s validator on CPU; the default packs stay scenes (docs/simready.md)</small></td></tr>
+        <td><span class="st ok">tested</span><small>every preset exported with generate --simready passes NVIDIA&#x27;s validator on CPU, its optional PhysX part included; three assets of each before a release. The packs themselves stay scenes (docs/simready.md)</small></td></tr>
       <tr><th scope="row">Quincaillerie</th>
         <td><span class="st ok">tested</span><small>whole catalogue, varied instances</small></td>
-        <td><span class="st ok">tested</span><small>drop and assemblies through the add-on</small></td>
         <td><span class="st ok">tested</span><small>drop, screwing, jammed threads, insertion, dowel pins and NIST pegs in their holes</small></td>
-        <td><span class="st ok">tested</span><small>every part and holder, from its Newton layer: mass as the pack, at rest after a 5 cm drop (XPBD). Screwing, jammed threads, dowel pins and pegs are not run in Newton yet: a gap in the checks, not a limit of the files or of Newton</small></td>
-        <td><span class="st warn">not yet</span><small>UsdPhysics, PhysX layer over each file; not loaded yet: Isaac Sim needs an NVIDIA RTX GPU, a gap in the checks</small></td>
+        <td><span class="st ok">tested</span><small>fasteners, pins, pegs and their holes, cells and holders, eight different ones in eight environments, at 1/120 s: at rest after a 5 cm drop. In the same solver, at 1/1000 s, nuts turn, pins and pegs go in, cells stay seated</small></td>
+        <td><span class="st ok">tested</span><small>whole catalogue, at 1/120 s: every part dropped, nuts held on their screws, dowel pins and NIST pegs in their holes, cells seated against their spring. A nut of each size turns one pitch per turn at 1/240 s. A crushed thread is not run yet</small></td>
+        <td><span class="st ok">tested</span><small>every part and holder, from its Newton layer: mass as the pack, at rest after a 5 cm drop. The parts that fit each other are run in Newton&#x27;s MuJoCo solver, with Isaac Lab</small></td>
+        <td><span class="st ok">tested</span><small>drop and assemblies through the add-on</small></td>
         <td><span class="st na">n/a</span></td>
-        <td><span class="st ok">tested</span><small>every preset exported with generate --simready, three assets of each before a release (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA&#x27;s validator on CPU; the default packs stay scenes (docs/simready.md)</small></td></tr>
+        <td><span class="st ok">tested</span><small>every preset exported with generate --simready passes NVIDIA&#x27;s validator on CPU, its optional PhysX part included; three assets of each before a release. The packs themselves stay scenes (docs/simready.md)</small></td></tr>
     </tbody>
     <!-- engines:end -->
   </table></div>
   <div class="notes">
-    <p><b>Not yet in Isaac Sim.</b> The files follow the standard UsdPhysics schemas, with the PhysX settings and the OmniPhysics deformables in a layer over each file, but no run in Isaac Sim has been done: it needs an NVIDIA RTX GPU. That run is the next milestone.</p>
-    <p><b>Newton on CPU.</b> Every preset of the four generators is opened in Newton 1.8.0 with its XPBD solver, from its Newton layer: the file with what Newton cannot guess from standard UsdPhysics (contact gaps, limits on a cable's free joint axes, battery holders as articulations, cloth in the AOUSD proposal's schemas). Mass against the pack; grains and parts settle, cloth lands at rest, a hung cable bends. Cable and cloth are not compared with MuJoCo yet.</p>
+    <p><b>Isaac Lab on CPU.</b> Isaac Lab 3.1 installs from PyPI without Isaac Sim and simulates with Newton, on a CPU. A batch gives each environment a different cable, nut or grain: <a href="/isaaclab/">how to</a>.</p>
+    <p><b>PhysX, not Isaac Sim itself.</b> Isaac Sim needs an NVIDIA RTX GPU and has not been run. Its physics engine, PhysX, is open source and runs rigid bodies on a CPU: every preset is run there, from its PhysX layer. Isaac Sim's importer, its GPU solver and its rendering are not covered: <a href="https://github.com/drscaon/primvaria/blob/main/docs/trials/physx-sdk-cpu.md">what was run, and what was found</a>.</p>
+    <p><b>Newton on CPU.</b> Every preset of the four generators is opened in Newton 1.8.0 with its XPBD solver, from its Newton layer: the file with what Newton cannot guess from standard UsdPhysics (contact gaps, limits on a cable's free joint axes, battery holders as articulations, cloth in the AOUSD proposal's schemas). Mass against the pack; grains and parts settle, cloth lands at rest, a hung cable bends. XPBD makes a cable softer or stiffer with its iteration count: for cables use the MuJoCo solver, as Isaac Lab does.</p>
     <p><b>Fine grains at any scale.</b> Sand and regolith are simulated with lengths and gravity scaled by the same factor, which leaves the motion unchanged and keeps engines away from their absolute tolerances. Each README says how.</p>
   </div>
 </div></section>

@@ -1,11 +1,12 @@
 {
-  "updated": "15 December 2026",
+  "updated": "29 December 2026",
   "engines": [
     {"key": "validators", "title": "OpenUSD validators"},
-    {"key": "blender", "title": "Blender"},
     {"key": "mujoco", "title": "MuJoCo"},
-    {"key": "newton", "title": "Newton · CPU"},
-    {"key": "isaac", "title": "Isaac Sim · PhysX"},
+    {"key": "isaaclab", "title": "Isaac Lab · Newton, CPU"},
+    {"key": "physx", "title": "PhysX SDK · CPU"},
+    {"key": "newton", "title": "Newton XPBD · CPU"},
+    {"key": "blender", "title": "Blender"},
     {"key": "omniphysics", "title": "OmniPhysics deformables"},
     {"key": "simready", "title": "SimReady · Robotics-Prop"}
   ],
@@ -13,42 +14,46 @@
     "granulaire": {
       "facts": "{presets} presets · 0.07 mm to 5 cm",
       "validators": {"status": "tested", "readme": "tested", "site": "every preset and moisture state"},
-      "blender": {"status": "tested", "readme": "tested: pile, scaled units", "site": "pile test, every preset, in scaled units: grains run at least 10 cm big, gravity scaled with them (same Froude number), because the engine's absolute tolerances are coarser than a sand grain"},
-      "mujoco": {"status": "tested", "readme": "tested: pile, scaled units", "site": "pile test, every preset, in scaled units: grains run at least 2 cm big, gravity scaled with them (same Froude number), because the engine's absolute tolerances are coarser than a sand grain"},
-      "newton": {"status": "tested", "readme": "tested: mass, settling", "site": "every preset, from its Newton layer: mass as the pack, at rest on the ground after 2 s (XPBD), with the grains' own inertia, which Newton would raise below 1e-10 kg m²; the regoliths' finest dust goes non-finite at a 1 ms step with it, so for them the check leaves Newton's floor on (a limit of the solver at that step)"},
-      "isaac": {"status": "not yet", "readme": "not yet", "site": "standard UsdPhysics rigid bodies; not loaded yet: Isaac Sim needs an NVIDIA RTX GPU, a gap in the checks"},
+      "mujoco": {"status": "tested", "readme": "tested: pile, scaled units", "site": "pile test, every preset, in scaled units: grains run at least 2 cm big (below)"},
+      "isaaclab": {"status": "tested", "readme": "tested: a different grain in each environment", "site": "every preset, eight different grains in eight environments, at 1/120 s: at rest on the ground, but for the three finest (lunar and Martian regolith, dune sand), which sink by up to 0.05 mm, more than their size"},
+      "physx": {"status": "tested", "readme": "tested: settling", "site": "every preset, from its PhysX layer: at rest on the ground after 2 s, at 1/120 s"},
+      "newton": {"status": "tested", "readme": "tested: mass, settling", "site": "every preset, from its Newton layer: mass as the pack, at rest on the ground after 2 s, with the grains' own inertia. The regoliths' finest dust needs Newton's inertia floor at a 1 ms step, a limit of the solver"},
+      "blender": {"status": "tested", "readme": "tested: pile, scaled units", "site": "pile test, every preset, in scaled units: grains run at least 10 cm big (below)"},
       "omniphysics": {"status": "exported", "readme": "exported, not run", "site": "peanuts, tomatoes: a layer over the file, structure checked; not run"},
-      "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready, three assets of each before a release (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA's validator on CPU; the default packs stay scenes (docs/simready.md)"}
+      "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready passes NVIDIA's validator on CPU, its optional PhysX part included; three assets of each before a release. The packs themselves stay scenes (docs/simready.md)"}
     },
     "maillage": {
       "facts": "{presets} presets · {fabrics} fabrics",
       "validators": {"status": "tested", "readme": "tested", "site": "every preset, OmniPhysics layer included"},
-      "blender": {"status": "tested", "readme": "tested: drape", "site": "drape test, every preset"},
       "mujoco": {"status": "tested", "readme": "tested: flex drape", "site": "flex export, drape test, every preset"},
-      "newton": {"status": "differs", "readme": "read, mass, drop; drape not converged in Newton", "site": "every preset read from its Newton layer, mass as the pack, at rest after a 5 cm drop. Drape not measured: with Newton's VBD cloth solver a napkin's Cusick drape coefficient goes from 0.27 to 0.63 with the iteration count and the time step alone, the cloth still moving after 5 s (0.49 in MuJoCo 4.2, 0.44 in 4.1); a limit of the solver, not of the file. Under XPBD the cloth stretches without bound"},
-      "isaac": {"status": "n/a", "readme": "n/a (cloth)", "site": "cloth: see OmniPhysics"},
+      "isaaclab": {"status": "not yet", "readme": "not run yet", "site": "not run yet: Isaac Lab's Newton backend has deformable objects, and Maillage's cloth has not been tried in them; a gap in the checks"},
+      "physx": {"status": "n/a", "readme": "n/a (cloth)", "site": "PhysX runs cloth on a GPU only"},
+      "newton": {"status": "differs", "readme": "read, mass, drop; drape not converged in Newton", "site": "every preset read from its Newton layer, mass as the pack, at rest after a 5 cm drop. The drape is not converged: with Newton's VBD cloth solver it moves with the iteration count and the time step (0.27 to 0.63 for a napkin, 0.49 in MuJoCo 4.2), a limit of the solver, not of the file"},
+      "blender": {"status": "tested", "readme": "tested: drape", "site": "drape test, every preset"},
       "omniphysics": {"status": "exported", "readme": "exported, structure checked, not run", "site": "surface deformables, structure checked; not run"},
       "simready": {"status": "n/a", "readme": "n/a (cloth)", "site": "cloth is not a rigid prop: no SimReady profile covers deformables yet"}
     },
     "filaire": {
       "facts": "{presets} presets · {connectors} connector families · growing",
       "validators": {"status": "tested", "readme": "tested", "site": "every preset, with and without physics"},
-      "blender": {"status": "tested", "readme": "tested: drop (add-on)", "site": "drop through the add-on, every preset"},
       "mujoco": {"status": "tested", "readme": "tested: drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors", "site": "drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors"},
-      "newton": {"status": "differs", "readme": "read, mass; holds its shape, bend set by XPBD's iteration count; moving parts not run yet", "site": "every preset read from its Newton layer, mass as the pack; a USB-C sample held flat at one end drops 13.4 / 5.1 / 3.4 mm at 5 / 20 / 50 XPBD iterations, beam theory 13.8 mm: Newton's XPBD does not carry its constraint multipliers across iterations, so a drive's stiffness grows with them. The latches, nuts and sleeves of the 8 articulated connectors are read but not run in Newton yet: a gap in the checks, not a limit of the files or of Newton"},
-      "isaac": {"status": "not yet", "readme": "not yet", "site": "UsdPhysics joints, PhysX layer over each file; not loaded yet: Isaac Sim needs an NVIDIA RTX GPU, a gap in the checks"},
+      "isaaclab": {"status": "tested", "readme": "tested: a different cable in each environment", "site": "every preset, a different cable in each environment, at 1/120 s: at rest after a 5 cm drop. The four fibre cables need Newton's own contacts. Plugs go in and cables bend as their statics say in the same solver"},
+      "physx": {"status": "tested", "readme": "tested: drop, sag, plugging; latches in part", "site": "every preset dropped from 5 cm, at 1/120 s: at rest. A USB-C sample held flat at one end drops as the statics of its joints say, to 0.2 %. 27 connectors go in where their keying lets them, at 1/1000 s. The latches of RJ45, SATA and DisplayPort hold; LC's, and the turning parts of FC, ST, SC and BNC, are not run yet"},
+      "newton": {"status": "differs", "readme": "read, mass; bend set by XPBD's iteration count", "site": "every preset read from its Newton layer, mass as the pack. A cable's bend follows XPBD's iteration count (13.4 to 3.4 mm for a USB-C sample, beam theory 13.8 mm), a limit of that solver: for cables use Newton's MuJoCo solver, as Isaac Lab does"},
+      "blender": {"status": "tested", "readme": "tested: drop (add-on)", "site": "drop through the add-on, every preset"},
       "omniphysics": {"status": "n/a", "readme": "n/a", "site": ""},
-      "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready, three assets of each before a release (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA's validator on CPU; the default packs stay scenes (docs/simready.md)"}
+      "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready passes NVIDIA's validator on CPU, its optional PhysX part included; three assets of each before a release. The packs themselves stay scenes (docs/simready.md)"}
     },
     "quincaillerie": {
       "facts": "M3–M20, dowel pins, NIST pegs · {assets} catalogue assets",
       "validators": {"status": "tested", "readme": "tested", "site": "whole catalogue, varied instances"},
-      "blender": {"status": "tested", "readme": "tested: drop, assemblies (add-on)", "site": "drop and assemblies through the add-on"},
       "mujoco": {"status": "tested", "readme": "tested: drop, screwing, jam, insertion", "site": "drop, screwing, jammed threads, insertion, dowel pins and NIST pegs in their holes"},
-      "newton": {"status": "tested", "readme": "tested: mass, drop; screwing not run yet", "site": "every part and holder, from its Newton layer: mass as the pack, at rest after a 5 cm drop (XPBD). Screwing, jammed threads, dowel pins and pegs are not run in Newton yet: a gap in the checks, not a limit of the files or of Newton"},
-      "isaac": {"status": "not yet", "readme": "not yet", "site": "UsdPhysics, PhysX layer over each file; not loaded yet: Isaac Sim needs an NVIDIA RTX GPU, a gap in the checks"},
+      "isaaclab": {"status": "tested", "readme": "tested: a different part in each environment", "site": "fasteners, pins, pegs and their holes, cells and holders, eight different ones in eight environments, at 1/120 s: at rest after a 5 cm drop. In the same solver, at 1/1000 s, nuts turn, pins and pegs go in, cells stay seated"},
+      "physx": {"status": "tested", "readme": "tested: drop, nuts turned on screws, pins and pegs in their holes, seated cells", "site": "whole catalogue, at 1/120 s: every part dropped, nuts held on their screws, dowel pins and NIST pegs in their holes, cells seated against their spring. A nut of each size turns one pitch per turn at 1/240 s. A crushed thread is not run yet"},
+      "newton": {"status": "tested", "readme": "tested: mass, drop", "site": "every part and holder, from its Newton layer: mass as the pack, at rest after a 5 cm drop. The parts that fit each other are run in Newton's MuJoCo solver, with Isaac Lab"},
+      "blender": {"status": "tested", "readme": "tested: drop, assemblies (add-on)", "site": "drop and assemblies through the add-on"},
       "omniphysics": {"status": "n/a", "readme": "n/a", "site": ""},
-      "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready, three assets of each before a release (one prop per folder, thumbnail, metadata, Wikidata category) passes NVIDIA's validator on CPU; the default packs stay scenes (docs/simready.md)"}
+      "simready": {"status": "tested", "readme": "tested: --simready", "site": "every preset exported with generate --simready passes NVIDIA's validator on CPU, its optional PhysX part included; three assets of each before a release. The packs themselves stay scenes (docs/simready.md)"}
     }
   }
 }

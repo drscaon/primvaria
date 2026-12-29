@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from pxr import Gf, Usd, UsdGeom, UsdPhysics
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 
 from primvaria_contract import simready
 
@@ -64,6 +64,62 @@ def test_exported_asset_stands_alone_at_the_origin(tmp_path):
     assert prim.GetAssetInfo()["identifier"].path == "./b_0.usda"
     mesh = UsdGeom.Mesh(stage.GetPrimAtPath("/b_0/mesh"))
     assert len(mesh.GetNormalsAttr().Get()) == 24
+
+
+def _physx_layer(pack):
+    """What a generator writes beside a pack's file for PhysX: iterations, an offset, a hull in mm."""
+    layer = Sdf.Layer.CreateNew(str(pack / "pack_physx.usda"))
+    layer.subLayerPaths.append("./pack.usda")
+    stage = Usd.Stage.Open(layer)
+    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
+    UsdGeom.SetStageMetersPerUnit(stage, 1.0)
+    UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)
+    for i in range(2):
+        body = stage.GetPrimAtPath(f"/World/b_{i}")
+        body.AddAppliedSchema("PhysxRigidBodyAPI")
+        name = "physxRigidBody:solverPositionIterationCount"
+        body.CreateAttribute(name, Sdf.ValueTypeNames.Int).Set(32)
+        mesh = UsdGeom.Mesh(stage.GetPrimAtPath(f"/World/b_{i}/mesh"))
+        mesh.GetPrim().AddAppliedSchema("PhysxCollisionAPI")
+        mesh.GetPrim().CreateAttribute("physxCollision:contactOffset", Sdf.ValueTypeNames.Float).Set(1e-4)
+        mesh.GetPointsAttr().Set([Gf.Vec3f(p) * 1000 for p in mesh.GetPointsAttr().Get()])
+        mesh.AddScaleOp().Set(Gf.Vec3f(0.001))
+    layer.Save()
+
+
+def test_what_only_physx_reads_is_a_variant_of_the_asset(tmp_path):
+    _physx_layer(_pack(tmp_path))
+    (path,) = simready.export_pack(tmp_path, author="me", license="MIT", describe=DESCRIBE)
+    stage = Usd.Stage.Open(str(path))
+    prim, mesh = stage.GetDefaultPrim(), stage.GetPrimAtPath("/b_0/mesh")
+
+    def engine_data():
+        attributes = [a.GetName() for p in stage.Traverse() for a in p.GetAttributes()]
+        schemas = [s for p in stage.Traverse() for s in p.GetPrimTypeInfo().GetAppliedAPISchemas()]
+        return sorted(x for x in attributes + schemas if x.lower().startswith("physx"))
+
+    variants = prim.GetVariantSets().GetVariantSet("PhysX")
+    assert variants.GetVariantNames() == ["Disabled", "Enabled"]
+    assert variants.GetVariantSelection() == "Disabled" and engine_data() == []
+    # the hull comes with the asset itself: millimetres under a scale, the same box in the world
+    assert mesh.GetAttribute("points").Get()[1][0] == 1000
+    box = UsdGeom.BBoxCache(0, ["default"]).ComputeWorldBound(prim).ComputeAlignedRange()
+    assert list(box.GetSize()) == pytest.approx([1, 1, 1])
+    entry = stage.GetRootLayer().customLayerData["SimReady_Metadata"]["Variants"]["Physics"]["PhysX"]
+    assert entry == {"prim": "/b_0", "variantSetName": "PhysX", "activateOption": "Enabled"}
+    variants.SetVariantSelection("Enabled")
+    assert prim.GetAttribute("physxRigidBody:solverPositionIterationCount").Get() == 32
+    assert mesh.GetAttribute("physxCollision:contactOffset").Get() == pytest.approx(1e-4)
+    assert engine_data()[0] == "PhysxCollisionAPI" and prim.HasAPI(UsdPhysics.RigidBodyAPI)
+    payload = Usd.Stage.Open(str(path.parent / simready.PHYSX_PAYLOAD))
+    assert (UsdGeom.GetStageMetersPerUnit(payload), UsdGeom.GetStageUpAxis(payload)) == (1.0, "Z")
+    assert payload.GetRootLayer().pseudoRoot.HasInfo("kilogramsPerUnit")
+
+
+def test_a_pack_without_a_physx_layer_gives_a_plain_asset(tmp_path):
+    (path,) = simready.export_pack(_pack(tmp_path), author="me", license="MIT", describe=DESCRIBE)
+    assert not Usd.Stage.Open(str(path)).GetDefaultPrim().HasVariantSets()
+    assert not (path.parent / "runnables").exists()
 
 
 def test_export_refuses_what_it_would_have_to_invent(tmp_path):
