@@ -1,0 +1,19 @@
+#usda 1.0
+(
+    defaultPrim = "Ground"
+    doc = "A plane to stand on. Isaac Lab's own GroundPlaneCfg downloads its plane; this one needs no network."
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Ground"
+{
+    def Plane "plane" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double length = 100
+        double width = 100
+    }
+}

@@ -37,6 +37,10 @@ Blender, usdview, Omniverse and the other OpenUSD-aware tools, read back into
 MuJoCo for the checks. Each generator's README says in which engines its
 assets have been tested so far. Everything can run on CPU.
 
+For Isaac Lab, `primvaria split` writes one file per asset: a different cable,
+nut or grain in each environment, on a CPU and without Isaac Sim
+([Isaac Lab](https://github.com/drscaon/primvaria/blob/main/docs/isaaclab.md)).
+
 For MuJoCo users, `primvaria mjcf` writes the MJCF of any generated file or
 composed stage, read from the file only: bodies, joints and their springs,
 cloth, colours ([MuJoCo export](docs/mjcf.md)).
@@ -69,29 +73,26 @@ CI on every preset before each release (on a sample of them on each commit), fro
 OpenUSD file alone.
 
 <!-- engines:start -->
-| | OpenUSD validators | Blender | MuJoCo | Newton · CPU | Isaac Sim · PhysX | OmniPhysics deformables | SimReady · Robotics-Prop |
-|---|---|---|---|---|---|---|---|
-| Granulaire | tested | tested: pile, scaled units | tested: pile, scaled units | tested: mass, settling | not yet | exported, not run | tested: --simready |
-| Maillage | tested | tested: drape | tested: flex drape | read, mass, drop; drape not converged in Newton | n/a (cloth) | exported, structure checked, not run | n/a (cloth) |
-| Filaire | tested | tested: drop (add-on) | tested: drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors | read, mass; holds its shape, bend set by XPBD's iteration count; moving parts not run yet | not yet | n/a | tested: --simready |
-| Quincaillerie | tested | tested: drop, assemblies (add-on) | tested: drop, screwing, jam, insertion | tested: mass, drop; screwing not run yet | not yet | n/a | tested: --simready |
+| | OpenUSD validators | MuJoCo | Isaac Lab · Newton, CPU | PhysX SDK · CPU | Newton XPBD · CPU | Blender | OmniPhysics deformables | SimReady · Robotics-Prop |
+|---|---|---|---|---|---|---|---|---|
+| Granulaire | tested | tested: pile, scaled units | tested: a different grain in each environment | tested: settling | tested: mass, settling | tested: pile, scaled units | exported, not run | tested: --simready |
+| Maillage | tested | tested: flex drape | not run yet | n/a (cloth) | read, mass, drop; drape not converged in Newton | tested: drape | exported, structure checked, not run | n/a (cloth) |
+| Filaire | tested | tested: drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors | tested: a different cable in each environment | tested: drop, sag, plugging; latches in part | read, mass; bend set by XPBD's iteration count | tested: drop (add-on) | n/a | tested: --simready |
+| Quincaillerie | tested | tested: drop, screwing, jam, insertion | tested: a different part in each environment | tested: drop, nuts turned on screws, pins and pegs in their holes, seated cells | tested: mass, drop | tested: drop, assemblies (add-on) | n/a | tested: --simready |
 <!-- engines:end -->
 
-Newton runs on CPU in this repository's CI (`scripts/newton_check.py`), every
-preset of the four generators, with Newton's XPBD solver. Each file is opened
-from its Newton layer (`<file>_newton.usda`), which holds what Newton cannot
-guess from the standard `UsdPhysics` file: contact gaps, limits on the joint
-axes a cable leaves free, battery holders as articulations, cloth in the
-schemas Newton reads. The [trial report](docs/trials/newton-cpu.md) gives the
-details.
+Isaac Lab, PhysX and Newton run in this repository's CI, all on CPU, from the
+layer each file has for its engine (`<file>_newton.usda`, `<file>_physx.usda`):
+what that engine cannot guess from standard `UsdPhysics`. What was run and what
+was found: [Isaac Lab](https://github.com/drscaon/primvaria/blob/main/docs/trials/isaaclab-cpu.md),
+[PhysX](https://github.com/drscaon/primvaria/blob/main/docs/trials/physx-sdk-cpu.md), [Newton](https://github.com/drscaon/primvaria/blob/main/docs/trials/newton-cpu.md).
 
-Isaac Sim runs need an NVIDIA RTX GPU and have not been done yet: the files
-follow the standard `UsdPhysics` schemas, with the PhysX settings and the
-OmniPhysics deformables in a layer over each file.
+**Isaac Sim itself has not been run**: it needs an NVIDIA RTX GPU. PhysX is its
+physics engine, built here from its open source.
 
 All four write the same ground and physics scene, so their assets share one
 scene: `/World/PhysicsScene` with gravity 9.81 m/s² along −Z, and
-`/World/Ground`, a 2 cm box whose top face is z = 0, with the physics material
+`/World/Ground`, a box whose top face is z = 0, with the physics material
 `/World/GroundMaterial` (static friction 0.6, dynamic 0.5, restitution 0.1).
 Each generator checks every file it writes against this convention.
 
@@ -125,13 +126,15 @@ primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
 primvaria compose scene.usda output/ quincaillerie_output/   # one scene from their outputs
+primvaria split assets/usb_c output/usb_c        # one file per asset, for Isaac Lab
 ```
 
 [![Pebbles, screws, cells, cables, sockets and cloth from the four generators on one workbench](docs/images/bench.jpg)](https://primvaria.com/#bench)
 <sub>Assets of the four generators, laid out on a bench by external Blender scripts made for this video, not part of Primvaria: `compose` only sets them side by side. [Watch the video](https://primvaria.com/#bench).</sub>
 
 `primvaria compose` sets the assets of several outputs side by side on one
-ground, `primvaria mjcf` writes their MuJoCo model, and `primvaria.generate`
+ground, `primvaria split` gives each a file of its own, `primvaria mjcf` writes
+their MuJoCo model, and `primvaria.generate`
 reaches the four generators from Python with one signature. Every command and
 option, with examples: [Usage](docs/usage.md). Each generator's own options:
 `primvaria <generator> generate --help` and its Usage page.

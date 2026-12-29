@@ -10,8 +10,9 @@ simready-validate --profile Robotics-Prop --version 5.0.0 path/to/file.usda
 ```
 
 The profile that fits the suite is **Robotics-Prop**, a rigid object a robot handles. The
-same rules are behind Isaac Sim's own asset validation, so passing them is a way to know a
-file is ready for Isaac Sim without a GPU.
+same rules are behind Isaac Sim's own asset validation, so passing them says that Isaac Sim
+will accept a file. They do not say that it simulates well: that is what
+[PhysX on CPU](trials/physx-sdk-cpu.md) checks.
 
 ## The export: `generate --simready`
 
@@ -27,6 +28,7 @@ granulaire generate --preset rice --count 5 --simready --author "Me" --license C
 ```
 <out>/<preset>/simready/<asset>/
     <asset>.usda                         the asset alone, at the origin, UsdPhysics
+    runnables/physics/physx.usda         its PhysX settings, brought in by the variant PhysX=Enabled
     <asset>.json                         author, licence, category, Wikidata code, mass, extents, date
     textures/                            the textures it uses
     .thumbs/256x256/<asset>.usda.png     a thumbnail, drawn on CPU
@@ -45,12 +47,25 @@ or `primvaria_contract.simready.export_pack(pack, ...)` on a pack already writte
   authored mass is refused.
 - **Copies are one asset**: Granulaire's copies of a grain shape share every drawn value and
   are exported once. Filaire's sockets are fixtures of the scene, not props, and are left out.
-- Engine layers are not exported: the profile wants engine settings as variant sets in the
-  file, which it lists as optional.
+- **PhysX settings are a variant.** What the pack's PhysX layer holds (solver iterations,
+  contact offsets, armatures, the angles a cable starts from) comes with the asset, in the
+  variant set `PhysX` that SimReady defines. The profile asks for `Disabled` by default, so
+  **select `Enabled` in Isaac Sim and Isaac Lab** before simulating a cable or a battery holder:
+
+  ```python
+  prim.GetVariantSet("PhysX").SetVariantSelection("Enabled")  # OpenUSD
+  sim_utils.UsdFileCfg(usd_path="usb_c_000.usda", variants={"PhysX": "Enabled"})  # Isaac Lab
+  ```
+
+  Without it a thin cable flies apart in PhysX within a tenth of a second. The colliders need
+  nothing: they are written in millimetres under a scale, the way PhysX keeps them
+  ([why](trials/physx-sdk-cpu.md)).
+- The Newton layer is not exported: SimReady's rules for Newton refuse the settings of its
+  MuJoCo solver. For Isaac Lab with Newton, use [`primvaria split`](isaaclab.md).
 
 Primvaria's CI exports a sample of every preset of the three generators this way and runs
 NVIDIA's validator on each asset (`scripts/simready_check.py --export`); any asset that does
-not pass fails the run.
+not pass, the profile's optional PhysX requirements included, fails the run.
 
 ## Maillage
 
