@@ -4,7 +4,7 @@ Every OpenUSD file with physics carries the same two prims, so that assets from 
 generators can share one scene and every engine gets the same floor:
 
     /World/PhysicsScene     UsdPhysics.Scene, gravity 9.81 m/s² along -Z
-    /World/Ground           UsdGeom.Cube: a static box, its top face at z = 0, 2 cm thick,
+    /World/Ground           UsdGeom.Cube: a static box, its top face at z = 0, 25 cm thick,
                             covering the content with 0.5 m to spare on each side (1 m × 1 m
                             at least), grey, rendered (purpose default), CollisionAPI, no
                             PhysX attributes (engines derive their contact offsets)
@@ -24,6 +24,7 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdSemantics, UsdShade
 __all__ = [  # what <generator>.ground gives, as before
     "GRAVITY",
     "GROUND_THICKNESS",
+    "GROUND_THICKNESS_MIN",
     "GROUND_MARGIN",
     "GROUND_STATIC_FRICTION",
     "GROUND_DYNAMIC_FRICTION",
@@ -43,7 +44,10 @@ __all__ = [  # what <generator>.ground gives, as before
 
 
 GRAVITY = 9.81  # m/s², along -Z
-GROUND_THICKNESS = 0.02  # m
+# m. An engine without continuous collision moves a body by its speed times the step: a lump of
+# coal that fell 0.8 m passes a 2 cm box (the thickness before 0.8.0b1) in one step of 1/120 s.
+GROUND_THICKNESS = 0.25
+GROUND_THICKNESS_MIN = 0.02  # m, what a conforming file has at least
 GROUND_MARGIN = 0.5  # m of floor around the content, on each side
 GROUND_STATIC_FRICTION = 0.6
 GROUND_DYNAMIC_FRICTION = 0.5
@@ -142,8 +146,8 @@ def conformance(stage) -> list[str]:
     if abs(info["top"]) > 1e-9:
         problems.append("the ground's top is not at z = 0")
     r = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_]).ComputeWorldBound(g)
-    if abs(r.ComputeAlignedRange().GetSize()[2] - GROUND_THICKNESS) > 1e-9:
-        problems.append(f"the ground is not {GROUND_THICKNESS} m thick")
+    if r.ComputeAlignedRange().GetSize()[2] < GROUND_THICKNESS_MIN - 1e-9:
+        problems.append(f"the ground is thinner than {GROUND_THICKNESS_MIN} m")
     if min(info["hi"][0] - info["lo"][0], info["hi"][1] - info["lo"][1]) < 2 * GROUND_MARGIN - 1e-9:
         problems.append("the ground is smaller than 1 m × 1 m")
     if UsdGeom.Imageable(g).ComputePurpose() != UsdGeom.Tokens.default_:
