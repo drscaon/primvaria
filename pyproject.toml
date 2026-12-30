@@ -38,10 +38,10 @@ classifiers = [
 # Install a single generator on its own with `pip install granulaire` (etc.).
 dependencies = [
     "primvaria-contract>=0.6.0b1",  # contract/: the contract code the generators share (compose uses it)
-    "granulaire>=0.10.0b2",
+    "granulaire>=0.11.0b1",
     "maillage>=0.8.0b2",
     "filaire>=0.12.0b2",
-    "quincaillerie>=0.10.0b5",
+    "quincaillerie>=0.11.0b1",
 ]
 
 [project.optional-dependencies]
