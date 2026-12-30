@@ -335,7 +335,10 @@ rows), `classes` (the semantic classes of its assets, sorted), `table`,
 statistics.
 
 A generator may write other files beside them (Granulaire's
-`prototype_metrics.csv`, textures, previews, engine exports).
+`prototype_metrics.csv`, textures, previews, engine exports), and four folders
+that are not a part of the pack: `simready/`, its assets in NVIDIA's layout,
+and `sim_test/`, `blender_test/` and `drop_test/`, what its tests wrote. The
+table, the manifest and the check leave them out.
 
 ## 11. Conformance
 

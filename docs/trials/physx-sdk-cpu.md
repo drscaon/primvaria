@@ -168,8 +168,14 @@ held the plug from both sides. A bevel twice as deep as it is wide has no such s
 
 ## Run it
 
+On Linux (x86_64), with git, CMake, Ninja and a C++17 compiler, from a clone of
+the repository:
+
+<!-- not run: the PhysX job of CI runs these -->
 ```bash
-python scripts/newton_check.py generate packs/      # a pack of every preset
+git clone https://github.com/drscaon/primvaria && cd primvaria
+pip install -e contract -e .
+python scripts/newton_check.py generate packs/      # a pack of each preset of a sample
 python scripts/physx_check.py generate packs/       # parts that fit each other
 scripts/physx_sdk/build.sh physx/                   # PhysX, once: about 5 minutes on two cores
 python scripts/physx_check.py run packs/ physx/runner

@@ -37,7 +37,11 @@ through a pull request from a short-lived branch (`feat/<name>`,
 2. Run `ruff check .`, `ruff format .` and `pytest`.
 3. Add a line to `CHANGELOG.md` under *Unreleased*.
 4. If a limit remains, write it in the README's Limits section.
-5. Open the pull request and fill in the mission checklist of its template.
+5. The examples of the README and of `docs/` run in CI as a visitor would run them, line by
+   line in an empty folder: write every step a page needs, say how long a line takes when that
+   is minutes (`# about 4 minutes`), and put `<!-- not run: REASON -->` before a block that
+   cannot run there.
+6. Open the pull request and fill in the mission checklist of its template.
    CI must be green before merging.
 
 Commit messages start with the kind of change (`feat:`, `fix:`, `docs:`,

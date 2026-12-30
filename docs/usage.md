@@ -37,14 +37,17 @@ Python 3.11 to 3.14. Only one generator? Install it alone: `pip install granulai
 
 ```bash
 primvaria list
-primvaria granulaire generate --preset beach_sand
+primvaria granulaire generate --preset river_pebbles
 primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
-primvaria compose scene.usda output/ quincaillerie_output/
+primvaria compose scene.usda output/             # everything under output/, in one scene
 primvaria split assets/usb_c output/usb_c
 primvaria mjcf scene.usda -o scene.xml
 ```
+
+Pebbles, not sand: MuJoCo refuses a grain of sand at real scale
+([MuJoCo export](mjcf.md#scaled-units-for-fine-grains)).
 
 ## Compose a scene
 
