@@ -18,6 +18,8 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the projec
 
 - `contract.check` and `contract.engine_data` report MuJoCo's own data (`mjc:` attributes, `Mjc*` schemas) in a file, as they did PhysX's, Newton's and OmniPhysics's: it belongs in the Newton layer (contract, section 9).
 - A pack leaves out the copies of its assets that `--simready` writes into `<pack>/simready`: they follow NVIDIA's layout and rules. A second run in the same folder listed them as assets, then failed on the files it had just deleted. `write_pack`, `usdz.package_pack` and the conformance command skip that folder.
+- So does it leave out what the generators' tests write in it (`sim_test/`, `blender_test/`, `drop_test/`). After `maillage drop-test`, `python -m maillage.conformance` refused a sound pack for the draped copies Blender had made of it, and a second `generate` listed them among the pack's files.
+- The conformance command names a path that does not exist (`not found`), as `validate` did, instead of an error of OpenUSD.
 - `simready`: convex hulls come from the PhysX layer, in millimetres under a scale of 0.001. In metres PhysX drops up to 0.7 mm of a hull, more than the depth of an M8 thread.
 
 ## [0.7.0b1] - 2026-12-15 (beta)

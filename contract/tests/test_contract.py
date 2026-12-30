@@ -246,6 +246,31 @@ def test_a_pack_leaves_out_the_copies_of_its_assets_in_nvidia_s_layout(tmp_path,
     assert "2 OpenUSD files and 1 packs checked" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("name", contract.TEST_FOLDERS)
+def test_a_pack_leaves_out_what_the_generators_tests_write(tmp_path, capsys, name):
+    """A cloth draped by Blender, a scene made for MuJoCo: neither is an asset. After a drop test the
+    check refused a sound pack, and a second run listed the draped cloth among its files."""
+    folder = _folder_with_a_file(tmp_path)
+    left = folder / name / "scenes" / "after.usda"
+    left.parent.mkdir(parents=True)
+    stage = Usd.Stage.CreateNew(str(left))
+    UsdGeom.Cube.Define(stage, "/root/cube")
+    stage.GetRootLayer().Save()
+    pack.write_pack(folder, pack="test", seed=1, generator="filaire", version="1.0")
+    assert pack.read_manifest(folder)["files"] == ["part.usda"]
+    assert cli.main([str(folder)]) == 0
+    assert "1 OpenUSD files and 1 packs checked" in capsys.readouterr().out
+    assert cli.main([str(left)]) == 1  # given by its name, it is checked
+
+
+def test_the_command_line_names_a_path_that_does_not_exist(tmp_path, capsys):
+    folder = _folder_with_a_file(tmp_path)
+    assert cli.main([str(folder), str(tmp_path / "nothing")]) == 1
+    printed = capsys.readouterr()
+    assert f"{tmp_path / 'nothing'}: not found" in printed.err
+    assert "1 OpenUSD files" in printed.out and "1 with issues" in printed.out
+
+
 def test_the_command_line_checks_files_of_any_generator_or_of_one(tmp_path, capsys):
     folder = _folder_with_a_file(tmp_path, "quincaillerie")
     assert cli.main([str(folder)]) == 0
