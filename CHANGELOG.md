@@ -7,7 +7,7 @@ pre-release versions.
 
 ## [Unreleased]
 
-## [1.0.0] - 2027-01-02
+## [1.0.0] - 2027-01-06
 
 First stable version of the suite. The same version, preset, seed and options give the same drawn and measured values on every platform, and primvaria 1.x keeps them: it requires the four generators from 1.0.0 on and below 2 ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)).
 

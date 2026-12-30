@@ -6,7 +6,7 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the projec
 
 ## [Unreleased]
 
-## [1.0.0] - 2027-01-02
+## [1.0.0] - 2027-01-06
 
 First stable version. The contract is version 1, no longer a candidate; its rules are the ones of 0.7.0b1, but for the thickness of the shared ground.
 
