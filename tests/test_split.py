@@ -88,12 +88,27 @@ def test_it_says_which_assets_can_share_a_batch(outputs, tmp_path):
 
 
 def test_the_command_line(outputs, tmp_path, capsys):
-    assert main(["split", str(tmp_path / "a"), str(outputs["parts"]), "--engines", "newton"]) == 0
+    assert main(["split", str(outputs["parts"]), "--out", str(tmp_path / "a"), "--engines", "newton"]) == 0
     said = capsys.readouterr().out
     assert "4 assets, one file each" in said and "and 3 more can share a batch" in said
     assert len(list((tmp_path / "a").glob("*.usda"))) == 8
-    assert main(["split", str(tmp_path / "b"), str(outputs["gravel"]), "--limit", "2"]) == 0
+    assert main(["split", str(outputs["gravel"]), "--out", str(tmp_path / "b"), "--limit", "2"]) == 0
     assert len(list((tmp_path / "b").glob("*_physx.usda"))) == 2
-    assert main(["split", str(tmp_path / "c"), str(tmp_path / "nothing")]) == 2
+    assert main(["split", str(tmp_path / "nothing"), "--out", str(tmp_path / "c")]) == 2
     with pytest.raises(SystemExit):
-        main(["split", str(tmp_path / "d"), str(outputs["gravel"]), "--engines", "bullet"])
+        main(["split", str(outputs["gravel"]), "--out", str(tmp_path / "d"), "--engines", "bullet"])
+    capsys.readouterr()
+    with pytest.raises(SystemExit):
+        main(["split", str(outputs["gravel"])])
+    assert "--out" in capsys.readouterr().err
+
+
+def test_a_pack_is_not_overwritten(outputs, tmp_path, capsys):
+    """Quincaillerie names each part's file as the part: written there, an engine layer would replace the
+    pack's own and refer to itself."""
+    pack = tmp_path / "pack"
+    shutil.copytree(outputs["parts"], pack)
+    before = {f: f.read_bytes() for f in pack.rglob("*.usd*")}
+    assert main(["split", str(pack), "--out", str(pack / "assets")]) == 2
+    assert "name another folder" in capsys.readouterr().err
+    assert {f: f.read_bytes() for f in pack.rglob("*.usd*")} == before

@@ -88,15 +88,42 @@ def test_the_stage_refers_to_its_files_relatively(outputs, tmp_path):
 
 def test_command_line(outputs, tmp_path, capsys):
     out = tmp_path / "scene.usdc"
-    assert main(["compose", str(out), str(outputs["gravel"]), str(outputs["parts"]), "--limit", "1"]) == 0
+    gravel, parts = str(outputs["gravel"]), str(outputs["parts"])
+    assert main(["compose", gravel, parts, "--out", str(out), "--limit", "1"]) == 0
     printed = capsys.readouterr().out
     assert "5 assets (1 granulaire, 4 quincaillerie)" in printed  # --limit is per file
     assert "conforms to the contract" in printed
     assert out.exists()
-    assert main(["compose", str(tmp_path / "x.usda"), str(tmp_path / "nothing")]) == 2
-    assert main(["compose", str(tmp_path / "x.txt"), str(outputs["gravel"])]) == 2
+    assert main(["compose", str(tmp_path / "nothing"), "--out", str(tmp_path / "x.usda")]) == 2
+    assert main(["compose", gravel, "--out", str(tmp_path / "x.txt")]) == 2
     with pytest.raises(SystemExit):
-        main(["compose", str(out), str(outputs["gravel"]), "--limit", "0"])
+        main(["compose", gravel, "--out", str(out), "--limit", "0"])
+
+
+def test_the_order_before_0_12_keeps_working(outputs, tmp_path, capsys):
+    """`compose OUT INPUT...`, as the first versions had it: the same stage, over an earlier one too."""
+    named, first = tmp_path / "a" / "s.usda", tmp_path / "b" / "s.usda"
+    assert main(["compose", str(outputs["gravel"]), "--out", str(named)]) == 0
+    for _ in range(2):
+        assert main(["compose", str(first), str(outputs["gravel"])]) == 0
+        assert first.read_text(encoding="utf-8") == named.read_text(encoding="utf-8")
+    first.write_text("not OpenUSD", encoding="utf-8")
+    assert main(["compose", str(first), str(outputs["gravel"])]) == 0
+
+
+def test_no_generated_file_is_overwritten(outputs, tmp_path, capsys):
+    """Without --out, the first path would be the stage to write: not if it is a pack, or a file of one."""
+    pack = tmp_path / "pack"
+    shutil.copytree(outputs["parts"], pack)
+    one, other, *_ = sorted((pack / "assets").glob("*[0-9].usd*"))
+    before = {f: f.read_bytes() for f in pack.rglob("*.usd*")}
+    for paths in ([one, other], [pack, outputs["gravel"]], [pack], [one]):
+        assert main(["compose", *map(str, paths)]) == 2
+        assert "--out scene.usda" in capsys.readouterr().err
+    for out in (one, one.with_suffix(".usd")):  # the second beside it: its engine layers have one name
+        assert main(["compose", str(one), str(other), "--out", str(out)]) == 2
+        assert "one of the files to compose" in capsys.readouterr().err
+    assert {f: f.read_bytes() for f in pack.rglob("*.usd*")} == before
 
 
 def test_each_engine_layer_brings_the_assets_own_layers(outputs, tmp_path):
@@ -137,8 +164,8 @@ def test_engines_none_writes_no_layer_and_removes_old_ones(outputs, tmp_path):
     out = tmp_path / "scene.usda"
     compose(out, [outputs["gravel"]])
     assert layer_path(out, "newton").exists()
-    assert main(["compose", str(out), str(outputs["gravel"]), "--engines", "none"]) == 0
+    assert main(["compose", str(outputs["gravel"]), "--out", str(out), "--engines", "none"]) == 0
     assert not any(layer_path(out, e).exists() for e in ("physx", "omniphysics", "newton"))
     with pytest.raises(SystemExit) as refused:
-        main(["compose", str(out), str(outputs["gravel"]), "--engines", "bullet"])
+        main(["compose", str(outputs["gravel"]), "--out", str(out), "--engines", "bullet"])
     assert refused.value.code == 2
