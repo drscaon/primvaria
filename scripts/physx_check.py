@@ -25,7 +25,8 @@ At 1/120 s, a step robots are simulated with:
 - the parts of Quincaillerie that fit each other, in the scenes and under the verdicts of its own MuJoCo
   check: nuts on screws, dowel pins, NIST pegs, holders, seated cells (physx_sdk/fits.py);
 - Filaire's plugs pushed into their receptacles, in three positions: in where their keying lets them;
-- its latches (RJ45, SATA, DisplayPort, LC) pushed in and pulled with the force they are given for.
+- its latches (RJ45, SATA, DisplayPort, LC) pushed in and pulled with the force they are given for;
+- all of these held up to 0.2 mm and 1 degree off their line, six times each: they go in all the same.
 
 At steps of their own:
 
@@ -267,6 +268,7 @@ def main(argv: list[str] | None = None) -> int:
         fitting += fits.nuts(assets.parent, args.runner, NUT_HZ)
     fitting += fits.plugs(args.folder / "filaire", args.runner, args.hz)
     fitting += fits.latches(args.folder / "filaire", args.runner, args.hz)
+    fitting += fits.off_line(args.folder / "filaire", args.runner, args.hz)
     for r in fitting:
         print(f"{'FAIL' if r['failed'] else 'ok':5}{r['what']:44} {r['read'] or r['failed'][0]}", flush=True)
     sample = json.loads((args.folder / "compare.json").read_text(encoding="utf-8"))["sag"]["file"]
