@@ -104,7 +104,10 @@ pip install "primvaria[all]"      # + renders, MuJoCo checks, MaterialX
 pip install "primvaria[blender]"  # + Blender as a Python module (Python 3.13 only)
 ```
 
-Requires Python 3.11 to 3.14 (3.15 waits for `usd-core` wheels).
+Requires Python 3.11 to 3.14 (3.15 waits for `usd-core` wheels). With uv, name
+Maillage too until 1.0.0: `uv pip install primvaria "maillage>=0b0"`. It is the
+only one with a stable release, and uv, unlike pip, would keep to it and take an
+older primvaria.
 
 | Extra | Adds |
 |---|---|
@@ -126,7 +129,7 @@ primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
 primvaria compose scene.usda output/             # one scene from their outputs
-primvaria split assets/usb_c output/usb_c        # one file per asset, for Isaac Lab
+primvaria split assets/usb_c output/usb_c        # one file per asset, for Isaac Lab (from 0.12)
 ```
 
 [![Pebbles, screws, cells, cables, sockets and cloth from the four generators on one workbench](docs/images/bench.jpg)](https://primvaria.com/#bench)
