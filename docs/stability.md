@@ -69,7 +69,7 @@ five are checked in CI; the last two were read by a person.
 | 4 | Every contract rule is checked by a test (contract, section 11) | 17 November |
 | 5 | Every physical value of a preset names its source, or is marked as an estimate (`tests/test_sources.py` in each generator) | 15 December |
 | 6 | The engine matrix and every Limits section say, per engine, what was tested and what was not, and whose limit it is (the asset's or the engine's) | 15 December |
-| 7 | One week with no breaking change to the contract or to the values of any generator, after the MuJoCo export. Met but for Granulaire: the last check before 1.0 found that about 3 % of its grains could come out differently on another processor, and its 1.0.0 corrects them; and for Quincaillerie: running its parts in Isaac Lab and PhysX changed the number of collision pieces of a thread (`measured:colliders`), now the same in every instance, while its drawn values, sizes and masses did not change | 26 December to 2 January |
+| 7 | One week with no breaking change to the contract or to the values of any generator, after the MuJoCo export. Met but for Granulaire: the last check before 1.0 found that about 3 % of its grains could come out differently on another processor, and its 1.0.0 corrects them; for Quincaillerie: running its parts in Isaac Lab and PhysX changed the number of collision pieces of a thread (`measured:colliders`), now the same in every instance, while its drawn values, sizes and masses did not change; and for Filaire: its connectors got the lead-ins real ones have, and weigh up to 1.7 % less, while its drawn values did not change | 26 December to 2 January |
 
 ## Not done at 1.0
 
