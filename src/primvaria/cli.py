@@ -23,9 +23,11 @@ Physics-ready variability for Physical AI, in OpenUSD.
 
 commands:
   list                 the generators of the suite and their installed versions
-  compose OUT INPUT... one stage with the assets of generator outputs (folders or files)
+  compose INPUT... --out FILE
+                       one stage with the assets of generator outputs (folders or files)
                        on the shared ground (primvaria compose --help)
-  split OUT INPUT...   one small file per asset of generator outputs, for tools that load
+  split INPUT... --out DIR
+                       one small file per asset of generator outputs, for tools that load
                        assets one by one, such as Isaac Lab (primvaria split --help)
   mjcf INPUT...        the MuJoCo model (MJCF) of generated files, beside them
                        (primvaria mjcf --help)
@@ -34,9 +36,9 @@ commands:
 
 examples:
   primvaria list
-  primvaria compose scene.usda output/crushed_gravel output/tea_towel output/usb_c
   primvaria granulaire generate --preset beach_sand
-  primvaria split assets/usb_c output/usb_c
+  primvaria compose output/crushed_gravel output/tea_towel output/usb_c --out scene.usda
+  primvaria split output/usb_c --out assets/usb_c
   primvaria mjcf output/usb_c
   primvaria filaire generate --help
 
@@ -60,7 +62,7 @@ def _compose(args: list[str]) -> int:
 
     from primvaria_contract.contract import engine_list
 
-    from .compose import ENGINES, check, compose, layer_path
+    from .compose import ENGINES, check, compose, defines_assets, is_stage_name, layer_path
 
     ap = argparse.ArgumentParser(
         prog="primvaria compose",
@@ -68,17 +70,22 @@ def _compose(args: list[str]) -> int:
         "side on the shared ground, and check it against the contract. Each asset keeps its own file, "
         "materials and pose; the stage only references them.",
         epilog="examples:\n"
-        "  primvaria compose scene.usda output/crushed_gravel output/tea_towel output/usb_c\n"
+        "  primvaria compose output/crushed_gravel output/tea_towel output/usb_c --out scene.usda\n"
         "      every asset of three packs, in rows on one ground\n"
-        "  primvaria compose scene.usda output --limit 2 --width 1\n"
+        "  primvaria compose output --out scene.usda --limit 2 --width 1\n"
         "      two assets of every pack under output/, in rows 1 m wide\n\n"
+        "Without --out, the first path is the stage to write: primvaria compose scene.usda output, the\n"
+        "order of the versions before 0.12, keeps working.\n\n"
         "documentation: https://github.com/drscaon/primvaria#usage",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("out", help="the stage to write (.usda, .usdc or .usd)")
     ap.add_argument(
-        "inputs", nargs="+", help="generator output folders (searched for their packs) or OpenUSD files"
+        "inputs",
+        nargs="+",
+        metavar="INPUT",
+        help="generator output folders (searched for their packs) or OpenUSD files",
     )
+    ap.add_argument("-o", "--out", metavar="FILE", help="the stage to write (.usda, .usdc or .usd)")
     ap.add_argument(
         "--limit", type=int, metavar="N", help="at most N assets from each file (default: every asset)"
     )
@@ -107,6 +114,11 @@ def _compose(args: list[str]) -> int:
         ap.error(str(e))
     if a.limit is not None and a.limit < 1:
         ap.error("--limit must be at least 1")
+    if a.out is None:  # OUT INPUT..., the order before 0.12
+        a.out, *a.inputs = a.inputs
+        if not a.inputs or not is_stage_name(a.out) or defines_assets(a.out):
+            print("error: name the stage to write, as in --out scene.usda", file=sys.stderr)
+            return 2
     try:
         stage, assets = compose(a.out, a.inputs, limit=a.limit, gap=a.gap, width=a.width, engines=engines)
     except (FileNotFoundError, ValueError) as e:
@@ -143,15 +155,17 @@ def _split(args: list[str]) -> int:
         "a reference to the asset in its pack, at the origin, with no copy of the geometry. For tools that "
         "load assets one by one, such as Isaac Lab, where each environment of a batch gets its own file.",
         epilog="examples:\n"
-        "  primvaria split assets/usb_c output/usb_c\n"
+        "  primvaria split output/usb_c --out assets/usb_c\n"
         "      each cable of the pack, assets/usb_c/usb_c_000.usda and so on, and its sockets\n"
-        "  primvaria split assets/m8 output/ISO4032_M8 --engines newton\n"
+        "  primvaria split output/ISO4032_M8 --out assets/m8 --engines newton\n"
         "      only the layers Newton reads, assets/m8/*_newton.usda\n\n"
         "documentation: https://primvaria.com/isaaclab/",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("out", help="the folder to write the files in")
-    ap.add_argument("inputs", nargs="+", help="generated OpenUSD files, or folders to search")
+    ap.add_argument(
+        "inputs", nargs="+", metavar="INPUT", help="generated OpenUSD files, or folders to search"
+    )
+    ap.add_argument("-o", "--out", required=True, metavar="DIR", help="the folder to write the files in")
     ap.add_argument("--limit", type=int, metavar="N", help="at most N assets from each file (default: all)")
     ap.add_argument(
         "--engines",
@@ -230,7 +244,7 @@ def _mjcf(args: list[str]) -> int:
         epilog="examples:\n"
         "  primvaria mjcf output/usb_c\n"
         "      the model of each file of the pack, output/usb_c/*.xml\n"
-        "  primvaria mjcf scene.usda -o scene.xml\n"
+        "  primvaria mjcf scene.usda --out scene.xml\n"
         "      a stage made by primvaria compose\n"
         "  primvaria mjcf output/beach_sand --scale 50\n"
         "      sand, too small for MuJoCo at real scale, in scaled units\n\n"

@@ -32,7 +32,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdSemantics
+from pxr import Gf, Sdf, Tf, Usd, UsdGeom, UsdPhysics, UsdSemantics
 
 from primvaria_contract import contract, ground  # the contract code the four generators share
 
@@ -134,6 +134,18 @@ def layout(assets: list[Asset], gap: float = 0.05, width: float = 2.0) -> list[t
     return offsets
 
 
+def is_stage_name(path) -> bool:
+    return Path(path).suffix in (".usda", ".usdc", ".usd")
+
+
+def defines_assets(path) -> bool:
+    """Whether a file holds assets of its own, as a generator's files do and a composed stage does not."""
+    try:
+        return Path(path).is_file() and bool(find_assets([path]))
+    except Tf.ErrorException:  # not an OpenUSD file
+        return False
+
+
 def compose(out, inputs, limit: int | None = None, gap: float = 0.05, width: float = 2.0, engines=ENGINES):
     """Write ``out`` (.usda or .usdc): the assets of ``inputs`` on the shared ground, and beside it
     the engine layers asked for (``engines``, among ENGINES) that some asset has. Returns the stage
@@ -142,11 +154,13 @@ def compose(out, inputs, limit: int | None = None, gap: float = 0.05, width: flo
     if unknown:
         raise ValueError(f"unknown engine {sorted(unknown)[0]!r}; expected some of {', '.join(ENGINES)}")
     out = Path(out)
-    if out.suffix not in (".usda", ".usdc", ".usd"):
+    if not is_stage_name(out):
         raise ValueError(f"{out}: the composed stage is an OpenUSD file (.usda, .usdc or .usd)")
     assets = find_assets(inputs, limit)
     if not assets:
         raise ValueError("no asset found in " + ", ".join(map(str, inputs)))
+    if out.resolve().with_suffix("") in {a.file.with_suffix("") for a in assets}:  # or over its engine layers
+        raise ValueError(f"{out} would overwrite one of the files to compose: name another one")
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
         out.unlink()

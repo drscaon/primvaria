@@ -34,7 +34,7 @@ pip install "primvaria @ git+https://github.com/drscaon/primvaria"
 ```bash
 # in the first
 primvaria quincaillerie generate nut M8 --count 8 --detail low --out output
-primvaria split assets/m8 output/ISO4032_M8 --engines newton
+primvaria split output/ISO4032_M8 --out assets/m8 --engines newton
 
 # in the second
 curl -O https://raw.githubusercontent.com/drscaon/primvaria/main/examples/isaaclab/batch.py
@@ -57,7 +57,7 @@ And eight USB-C cables, each with its own stiffness, mass and colour:
 ```bash
 primvaria filaire generate --preset usb_c --count 8 --length 0.5 --layout straight \
     --max-segments 20 --no-vary ends --out output
-primvaria split assets/usb_c output/usb_c/filaire_usb_c.usdc --engines newton
+primvaria split output/usb_c/filaire_usb_c.usdc --out assets/usb_c --engines newton
 python batch.py assets/usb_c/*_newton.usda
 ```
 
@@ -67,7 +67,7 @@ is a script to start from, in one file: a scene, one asset per environment, a dr
 ## One file per asset: `primvaria split`
 
 A pack holds its assets side by side in one file. Isaac Lab wants one file per
-asset (`MultiUsdFileCfg`). `primvaria split OUT INPUT...` writes them: small files
+asset (`MultiUsdFileCfg`). `primvaria split INPUT... --out DIR` writes them: small files
 that reference the asset in its pack, at the origin, each with its engine layers
 beside it. Spawn the `*_newton.usda` ones: they hold what Newton cannot guess.
 

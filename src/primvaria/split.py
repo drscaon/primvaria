@@ -84,8 +84,10 @@ def split(out, inputs, engines=ENGINES, limit: int | None = None) -> list[Path]:
     assets = find_assets(inputs, limit)
     if not assets:
         raise ValueError("no asset found in " + ", ".join(map(str, inputs)))
-    out.mkdir(parents=True, exist_ok=True)
     out = out.resolve()
+    if {out / a.name for a in assets} & {a.file.with_suffix("") for a in assets}:  # or their engine layers
+        raise ValueError(f"{out} holds the files to split, which would be overwritten: name another folder")
+    out.mkdir(parents=True, exist_ok=True)
     return [write_asset(out, a, engines) for a in assets]
 
 
