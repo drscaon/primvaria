@@ -15,11 +15,13 @@ No Isaac Sim and no GPU needed: Isaac Lab 3.1 with its Newton backend, on CPU.
     python batch.py assets/usb_c/*_newton.usda
 
 Prints each environment's mass and where its asset came to rest; exits with 1 if one did not.
-See docs/isaaclab.md for what each setting is for.
+What each setting is for: https://primvaria.com/isaaclab/
 """
 
 import argparse
+import glob
 import sys
+import tempfile
 from pathlib import Path
 
 from isaaclab.app import add_launcher_args, launch_simulation
@@ -42,6 +44,12 @@ parser.add_argument(
 add_launcher_args(parser)
 parser.set_defaults(device="cpu")
 args = parser.parse_args()
+FILES = []
+for name in args.files:  # Windows' shells leave the * to the program
+    found = sorted(glob.glob(name))
+    if not found:
+        parser.error(f"{name}: no such file; primvaria split writes them")
+    FILES += [str(Path(f).resolve()) for f in found]
 
 import isaaclab.sim as sim_utils  # noqa: E402
 import torch  # noqa: E402
@@ -51,11 +59,33 @@ from isaaclab.utils import configclass, instantiate  # noqa: E402
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg  # noqa: E402
 from pxr import Usd, UsdPhysics  # noqa: E402
 
-FILES = [str(Path(f).resolve()) for f in args.files]
 NUM_ENVS = args.num_envs or len(FILES)
 STAGE = Usd.Stage.Open(FILES[0])
 COLLIDERS = sum(p.HasAPI(UsdPhysics.CollisionAPI) for p in STAGE.Traverse())
 JOINTED = any(p.HasAPI(UsdPhysics.ArticulationRootAPI) for p in STAGE.Traverse())
+
+# A plane to stand on. Isaac Lab loads its ground from a file, and downloads its own (GroundPlaneCfg)
+# from NVIDIA's servers: this one is written here.
+GROUND = Path(tempfile.mkdtemp()) / "ground.usda"
+GROUND.write_text("""#usda 1.0
+(
+    defaultPrim = "Ground"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Ground"
+{
+    def Plane "plane" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        uniform token axis = "Z"
+        double length = 100
+        double width = 100
+    }
+}
+""")
 
 # every environment gets the next file of the list
 spawn = sim_utils.MultiUsdFileCfg(usd_path=FILES, random_choice=False)
@@ -70,10 +100,7 @@ else:  # a grain, a nut, a cell
 
 @configclass
 class SceneCfg(InteractiveSceneCfg):
-    ground = AssetBaseCfg(
-        prim_path="/World/ground",
-        spawn=sim_utils.UsdFileCfg(usd_path=str(Path(__file__).with_name("ground.usda").resolve())),
-    )
+    ground = AssetBaseCfg(prim_path="/World/ground", spawn=sim_utils.UsdFileCfg(usd_path=str(GROUND)))
     asset = asset
 
 

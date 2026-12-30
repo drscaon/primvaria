@@ -28,7 +28,7 @@ from pathlib import Path
 
 from pxr import Sdf, Usd, UsdUtils, UsdValidation
 
-from .contract import ENGINE_LAYERS, SIMREADY_FOLDER, is_engine_layer
+from .contract import ENGINE_LAYERS, in_pack, is_engine_layer
 from .validate import _materialx_in_sdr
 
 __all__ = ["package", "package_pack", "engine_layers", "check", "main"]
@@ -128,7 +128,7 @@ def package_pack(folder: str | Path) -> list[Path]:
     files = main_files(folder.iterdir()) or [
         f
         for f in main_files(folder.rglob("*"))
-        if not {"materials", SIMREADY_FOLDER} & set(f.relative_to(folder).parts)
+        if "materials" not in f.relative_to(folder).parts and in_pack(f.relative_to(folder))
     ]
     return [package(f) for f in files]
 

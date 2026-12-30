@@ -129,11 +129,11 @@ What is promised and what is not: [Stability](https://github.com/drscaon/primvar
 
 ```bash
 primvaria list                                   # generators and installed versions
-primvaria granulaire generate --preset beach_sand
+primvaria granulaire generate --preset river_pebbles
 primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
-primvaria compose scene.usda output/ quincaillerie_output/   # one scene from their outputs
+primvaria compose scene.usda output/             # one scene from their outputs
 primvaria split assets/usb_c output/usb_c        # one file per asset, for Isaac Lab
 ```
 
@@ -176,6 +176,7 @@ what changed in the four generators. The build fails if a link inside the
 site leads nowhere. Preview it locally with sibling clones of the four
 repositories:
 
+<!-- not run: the Pages workflow builds the site, and a server does not end -->
 ```bash
 pip install -e ".[dev]"
 python site/build.py --local ..

@@ -104,6 +104,31 @@ jobs:
           primvaria granulaire generate --preset crushed_gravel --count 5 --copies 2 --out ci-output
           primvaria filaire generate --preset usb_c --count 1 --out ci-output
 
+  examples:
+    name: Examples of the pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install primvaria-contract from this repository
+        run: pip install -e ./contract
+      - name: Install the generators from GitHub
+        run: >
+          pip install
+          "granulaire @ git+https://github.com/drscaon/granulaire"
+          "maillage[sim] @ git+https://github.com/drscaon/maillage"
+          "filaire[sim] @ git+https://github.com/drscaon/filaire"
+          "quincaillerie @ git+https://github.com/drscaon/quincaillerie"
+          -e .
+      # line by line, in the order of each page, in an empty folder: what a visitor copies must work.
+      # docs/isaaclab.md and docs/simready.md run in the jobs that have their second environment
+      - name: Run them as a visitor would
+        run: >
+          python scripts/run_examples.py --jobs 4 ${{ inputs.full && '--slow' || '' }}
+          README.md CONTRIBUTING.md docs/usage.md docs/mjcf.md contract/README.md site/pages/index.html
+
   newton:
     name: Newton on CPU, the presets
     runs-on: ubuntu-latest
@@ -203,14 +228,6 @@ jobs:
           "filaire[sim] @ git+https://github.com/drscaon/filaire"
           "quincaillerie @ git+https://github.com/drscaon/quincaillerie"
           -e .
-      # the commands of docs/isaaclab.md
-      - name: Write eight nuts and eight cables, one file each
-        run: |
-          primvaria quincaillerie generate nut M8 --count 8 --detail low --out output
-          primvaria split assets/m8 output/ISO4032_M8 --engines newton
-          primvaria filaire generate --preset usb_c --count 8 --length 0.5 --layout straight \
-            --max-segments 20 --no-vary ends --out output
-          primvaria split assets/usb_c output/usb_c/filaire_usb_c.usdc --engines newton
       # Isaac Lab pins its own versions: an environment of its own. PyTorch for CPU first, or pip
       # brings the CUDA libraries
       - name: Install Isaac Lab
@@ -218,10 +235,14 @@ jobs:
           python -m venv .isaaclab
           .isaaclab/bin/pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
           .isaaclab/bin/pip install isaaclab==3.1.0
-      - name: Eight different nuts
-        run: .isaaclab/bin/python examples/isaaclab/batch.py assets/m8/*_newton.usda
-      - name: Eight different cables
-        run: .isaaclab/bin/python examples/isaaclab/batch.py assets/usb_c/*_newton.usda
+      # the commands of the page, in its order: the assets with this Python, the simulations with Isaac
+      # Lab's, and batch.py from this checkout instead of main
+      - name: Eight different nuts, eight different cables, as docs/isaaclab.md runs them
+        run: >
+          python scripts/run_examples.py docs/isaaclab.md
+          --python $PWD/.isaaclab/bin/python
+          --replace "python batch.py=$PWD/.isaaclab/bin/python batch.py"
+          --replace "https://raw.githubusercontent.com/drscaon/primvaria/main=file://$PWD"
 
   simready:
     name: SimReady export on CPU (Robotics-Prop)
@@ -250,6 +271,10 @@ jobs:
         run: |
           python -m venv .simready
           .simready/bin/pip install usd-core simready-validate simready-foundation-tier-core
+      - name: The example of docs/simready.md
+        run: >
+          python scripts/run_examples.py docs/simready.md
+          --replace "simready-validate=$PWD/.simready/bin/simready-validate"
       # what generate --simready writes, a few assets of every pack: each must pass
       - name: Export the packs as --simready does and check them against Robotics-Prop
         run: python scripts/simready_check.py packs --export --validator .simready/bin/simready-validate
