@@ -52,6 +52,7 @@ __all__ = [  # what <generator>.contract gives, as before
     "ENGINES",
     "SUFFIXES",
     "SIMREADY_FOLDER",
+    "TEST_FOLDERS",
     "IDENTITY",
     "ASSET_INFO",
     "LABELS",
@@ -81,6 +82,7 @@ __all__ = [  # what <generator>.contract gives, as before
     "is_engine_layer",
     "engine_data",
     "check",
+    "in_pack",
     "usd_files",
 ]
 
@@ -94,9 +96,11 @@ ENGINE_LAYERS = ("_physx", "_omniphysics", "_newton")
 ENGINE_SCHEMAS = ("Physx", "OmniPhysics", "Newton", "Mjc")
 ENGINES = tuple(s.removeprefix("_") for s in ENGINE_LAYERS)  # the values of generate --engines
 SUFFIXES = (".usd", ".usda", ".usdc")
-# The folder of a pack where --simready copies its assets in NVIDIA's layout: they follow the rules
-# of that layout, which its own validator checks, and are not a part of the pack.
+# Folders beside a pack's files that are not a part of it: where --simready copies its assets in
+# NVIDIA's layout, whose rules they follow, which its own validator checks; and where the generators'
+# tests write what they simulated (scenes, draped copies, reports).
 SIMREADY_FOLDER = "simready"
+TEST_FOLDERS = ("sim_test", "blender_test", "drop_test")
 
 # attribute -> (value type, Python type of the value read back)
 IDENTITY = {
@@ -535,14 +539,19 @@ def check(path: str | Path, generator: str | None = None, version: str | None = 
     return problems
 
 
+def in_pack(path: Path) -> bool:
+    """Whether a file, its path given from a pack's folder, or from a folder of packs, is a part of the
+    pack: not in the folders of its SimReady copies and of its tests."""
+    return not {SIMREADY_FOLDER, *TEST_FOLDERS} & set(path.parts)
+
+
 def usd_files(paths) -> list[Path]:
-    """The OpenUSD files among ``paths``, folders searched recursively, but for the copies of
-    their assets in NVIDIA's layout (``SIMREADY_FOLDER``)."""
+    """The OpenUSD files among ``paths``, folders searched recursively, but for what lies beside a
+    pack without being a part of it (``in_pack``)."""
     files = []
     for p in map(Path, paths):
         if not p.is_dir():
             files.append(p)
             continue
-        found = (f for f in p.rglob("*") if f.suffix in SUFFIXES)
-        files += sorted(f for f in found if SIMREADY_FOLDER not in f.relative_to(p).parts)
+        files += sorted(f for f in p.rglob("*") if f.suffix in SUFFIXES and in_pack(f.relative_to(p)))
     return files

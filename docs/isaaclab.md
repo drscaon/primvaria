@@ -16,12 +16,28 @@ pip install primvaria              # in the first: generates the assets
 pip install isaaclab==3.1.0        # in the second: simulates them
 ```
 
+On Linux the second brings PyTorch with NVIDIA's CUDA libraries, 6.5 GB in all.
+Without a GPU they are of no use: install PyTorch's CPU build first, as
+Primvaria's CI does.
+
+```bash
+pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
+```
+
+`primvaria split` is not in the releases on PyPI yet (30 December 2026). Until the
+next one, take primvaria from GitHub; the generators it needs come from PyPI:
+
+```bash
+pip install "primvaria @ git+https://github.com/drscaon/primvaria"
+```
+
 ```bash
 # in the first
 primvaria quincaillerie generate nut M8 --count 8 --detail low --out output
 primvaria split assets/m8 output/ISO4032_M8 --engines newton
 
-# in the second, with examples/isaaclab/ of this repository
+# in the second
+curl -O https://raw.githubusercontent.com/drscaon/primvaria/main/examples/isaaclab/batch.py
 python batch.py assets/m8/*_newton.usda
 ```
 
@@ -45,8 +61,8 @@ primvaria split assets/usb_c output/usb_c/filaire_usb_c.usdc --engines newton
 python batch.py assets/usb_c/*_newton.usda
 ```
 
-[`examples/isaaclab/batch.py`](https://github.com/drscaon/primvaria/blob/main/examples/isaaclab/batch.py)
-is a hundred lines to start from: a scene, one asset per environment, a drop.
+[`batch.py`](https://github.com/drscaon/primvaria/blob/main/examples/isaaclab/batch.py)
+is a script to start from, in one file: a scene, one asset per environment, a drop.
 
 ## One file per asset: `primvaria split`
 
@@ -56,6 +72,11 @@ that reference the asset in its pack, at the origin, each with its engine layers
 beside it. Spawn the `*_newton.usda` ones: they hold what Newton cannot guess.
 
 ```python
+from glob import glob
+
+import isaaclab.sim as sim_utils
+
+files = sorted(glob("assets/m8/*_newton.usda"))
 spawn = sim_utils.MultiUsdFileCfg(usd_path=files, random_choice=False)
 ```
 
@@ -99,8 +120,12 @@ Isaac Lab's other backend is PhysX, which comes with Isaac Sim. For it, spawn th
 `*_physx.usda` files of `split`, or a [SimReady](simready.md) asset with its PhysX
 settings switched on:
 
+<!-- not run: needs the PhysX backend, so Isaac Sim -->
 ```python
-spawn = sim_utils.UsdFileCfg(usd_path="usb_c_000.usda", variants={"PhysX": "Enabled"})
+import isaaclab.sim as sim_utils
+
+file = "output/usb_c/simready/usb_c_000/usb_c_000.usda"  # from generate --simready
+spawn = sim_utils.UsdFileCfg(usd_path=file, variants={"PhysX": "Enabled"})
 ```
 
 That was not run in Isaac Lab either. The files were run in the same engine,

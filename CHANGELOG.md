@@ -10,7 +10,7 @@ pre-release versions.
 ### Added
 
 - **Primvaria in Isaac Lab**, on a CPU and without Isaac Sim. `primvaria split OUT INPUT...` writes one small file per asset of a pack, with its engine layers, and says which can share a batch; `examples/isaaclab/batch.py` drops a different cable, nut or grain in each environment. docs/isaaclab.md, with the settings small parts need. Checked with Isaac Lab 3.1.0: all 30 cable presets and 22 of 25 grain presets, fasteners, pins, pegs, cells and holders rest; CI runs a batch of nuts and one of cables on each commit (docs/trials/isaaclab-cpu.md).
-- **PhysX is an engine of the matrix.** The physics engine of Isaac Sim is open source and runs rigid bodies on a CPU: `scripts/physx_sdk/build.sh` builds it, and `scripts/physx_check.py` runs every preset in it from its PhysX layer, with the rules of NVIDIA's own importer. All rest at 1/120 s, cables bend as their statics say, nuts turn on their screws, pins, pegs and 27 plugs go in, batteries stay seated. CI does it on a sample on each commit and on everything before a release. What it found, and what was fixed for it in the generators: docs/trials/physx-sdk-cpu.md. Isaac Sim itself is not run.
+- **PhysX is an engine of the matrix.** The physics engine of Isaac Sim is open source and runs rigid bodies on a CPU: `scripts/physx_sdk/build.sh` builds it, and `scripts/physx_check.py` runs every preset in it from its PhysX layer, with the rules of NVIDIA's own importer. All rest at 1/120 s, cables bend as their statics say, nuts turn on their screws, pins, pegs and 27 plugs go in, also 0.2 mm and 1 degree off their line, the latches of RJ45, SATA, DisplayPort and LC hold their rated pull, batteries stay seated. CI does it on a sample on each commit and on everything before a release. What it found, and what was fixed for it in the generators: docs/trials/physx-sdk-cpu.md. Isaac Sim itself is not run.
 
 ### Changed
 
@@ -18,13 +18,19 @@ pre-release versions.
 
 - Generators released: quincaillerie 0.10.0b5; primvaria requires them.
 - Generators released: filaire 0.12.0b2; primvaria requires them.
+- Generators released: granulaire 0.11.0b1, quincaillerie 0.11.0b1; primvaria requires them.
+- Generators released: filaire 0.12.0b3; primvaria requires them.
 
 ### Fixed
 
 - `primvaria compose` does not take the assets of a pack's SimReady export (`simready/`) for assets of the pack.
+- `examples/isaaclab/batch.py` is one file: it needed `ground.usda` beside it, which the link on docs/isaaclab.md did not give. It also reads `*` itself, for Windows' shells, and names a file that does not exist.
 
 ### Documentation
 
+- docs/isaaclab.md: how to take what the page needs from GitHub until it is released.
+- The examples of the pages run as they are, in the order of the page, from an empty folder. `primvaria compose` was shown with a folder that nothing writes (README, docs/usage.md and the home page), the SimReady page did not install `usd-core`, docs/mjcf.md used a scene and a pack it had not made, and the home page ran `batch.py`, which pip does not install. `scripts/run_examples.py` runs them, for the four generators too, in CI.
+- docs/releases.md: the beta and nightly channels install with `"primvaria>=0b0"` instead of `--pre`, which also takes the betas of SciPy and NumPy.
 - The README opens on the connectors that latch, turn and let go, no longer on a 3 MB animation.
 - The engine matrix has a column for Isaac Lab and one for PhysX, in place of the one that said that Isaac Sim was not run, and shorter notes. docs/contract.md, section 9: what the PhysX and Newton layers hold now, and that they are run. docs/simready.md: the PhysX variant of an exported asset, to select in Isaac Sim and Isaac Lab.
 

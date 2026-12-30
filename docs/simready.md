@@ -4,8 +4,9 @@
 specification of what a simulation-ready OpenUSD asset holds, organised in profiles. Its
 validator runs on CPU without Omniverse or Kit:
 
+<!-- not run: path/to/file.usda is the reader's file; the block below checks one -->
 ```bash
-pip install simready-validate simready-foundation-tier-core
+pip install usd-core simready-validate simready-foundation-tier-core
 simready-validate --profile Robotics-Prop --version 5.0.0 path/to/file.usda
 ```
 
@@ -22,7 +23,9 @@ something else, one prop per folder. So Granulaire, Filaire and Quincaillerie ex
 request, each distinct asset of the pack in the profile's layout, and leave the pack as it is:
 
 ```bash
+pip install granulaire
 granulaire generate --preset rice --count 5 --simready --author "Me" --license CC-BY-4.0
+simready-validate --profile Robotics-Prop --version 5.0.0 output/rice/simready/g_0000/g_0000.usda
 ```
 
 ```
@@ -52,6 +55,7 @@ or `primvaria_contract.simready.export_pack(pack, ...)` on a pack already writte
   variant set `PhysX` that SimReady defines. The profile asks for `Disabled` by default, so
   **select `Enabled` in Isaac Sim and Isaac Lab** before simulating a cable or a battery holder:
 
+  <!-- not run: one line or the other, for a script that has the asset -->
   ```python
   prim.GetVariantSet("PhysX").SetVariantSelection("Enabled")  # OpenUSD
   sim_utils.UsdFileCfg(usd_path="usb_c_000.usda", variants={"PhysX": "Enabled"})  # Isaac Lab

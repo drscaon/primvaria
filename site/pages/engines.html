@@ -26,9 +26,9 @@
         <td><span class="st na">n/a</span><small>cloth is not a rigid prop: no SimReady profile covers deformables yet</small></td></tr>
       <tr><th scope="row">Filaire</th>
         <td><span class="st ok">tested</span><small>every preset, with and without physics</small></td>
-        <td><span class="st ok">tested</span><small>drop, sag, coil, insertion, bayonet lock, latching, screwing and coupling of the articulated connectors</small></td>
+        <td><span class="st ok">tested</span><small>drop, sag, coil, insertion, in line and 0.2 mm and 1 degree off, bayonet lock, latching, screwing and coupling of the articulated connectors</small></td>
         <td><span class="st ok">tested</span><small>every preset, a different cable in each environment, at 1/120 s: at rest after a 5 cm drop. The four fibre cables need Newton&#x27;s own contacts. Plugs go in and cables bend as their statics say in the same solver</small></td>
-        <td><span class="st ok">tested</span><small>every preset dropped from 5 cm, at 1/120 s: at rest. A USB-C sample held flat at one end drops as the statics of its joints say, to 0.2 %. 27 connectors go in where their keying lets them, at 1/1000 s. The latches of RJ45, SATA and DisplayPort hold; LC&#x27;s, and the turning parts of FC, ST, SC and BNC, are not run yet</small></td>
+        <td><span class="st ok">tested</span><small>every preset dropped from 5 cm, at 1/120 s: at rest. A USB-C sample held flat at one end drops as the statics of its joints say, to 0.2 %. 27 connectors go in where their keying lets them, also held up to 0.2 mm and 1 degree off their line. The latches of RJ45, SATA, DisplayPort and LC snap in and hold the pull they are given for (89, 20, 49 and 20 N). The parts that turn or slide on FC, ST, SC and BNC are not run yet</small></td>
         <td><span class="st warn">differs</span><small>every preset read from its Newton layer, mass as the pack. A cable&#x27;s bend follows XPBD&#x27;s iteration count (13.4 to 3.4 mm for a USB-C sample, beam theory 13.8 mm), a limit of that solver: for cables use Newton&#x27;s MuJoCo solver, as Isaac Lab does</small></td>
         <td><span class="st ok">tested</span><small>drop through the add-on, every preset</small></td>
         <td><span class="st na">n/a</span></td>
