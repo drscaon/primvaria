@@ -29,6 +29,7 @@ pre-release versions.
 ### Documentation
 
 - docs/isaaclab.md: how to take what the page needs from GitHub until it is released.
+- README, docs/usage.md and the home page say that `primvaria split` comes with 0.12, and what to install with uv until 1.0.0: `uv pip install primvaria` takes primvaria 0.9.0b2 with Maillage 0.7.0.
 - The examples of the pages run as they are, in the order of the page, from an empty folder. `primvaria compose` was shown with a folder that nothing writes (README, docs/usage.md and the home page), the SimReady page did not install `usd-core`, docs/mjcf.md used a scene and a pack it had not made, and the home page ran `batch.py`, which pip does not install. `scripts/run_examples.py` runs them, for the four generators too, in CI.
 - docs/releases.md: the beta and nightly channels install with `"primvaria>=0b0"` instead of `--pre`, which also takes the betas of SciPy and NumPy.
 - The README opens on the connectors that latch, turn and let go, no longer on a 3 MB animation.

@@ -17,6 +17,9 @@ pip install "primvaria[blender]"  # + Blender as a Python module (Python 3.13 on
 
 Python 3.11 to 3.14. Only one generator? Install it alone: `pip install granulaire`.
 
+With uv, name Maillage too until 1.0.0: `uv pip install primvaria "maillage>=0b0"`. It is the
+only one with a stable release, and uv, unlike pip, would keep to it and take an older primvaria.
+
 | Extra | Adds |
 |---|---|
 | `render` | previews and renders (matplotlib, Pillow) |
@@ -32,7 +35,7 @@ Python 3.11 to 3.14. Only one generator? Install it alone: `pip install granulai
 | `primvaria list` | the generators of the suite and their installed versions |
 | `primvaria <generator> ...` | that generator's own command line: `primvaria granulaire generate --preset beach_sand` is `granulaire generate --preset beach_sand` |
 | `primvaria compose OUT INPUT...` | one OpenUSD stage with the assets of generator outputs, on the shared ground (below) |
-| `primvaria split OUT INPUT...` | one small file per asset of generator outputs, for a batch of environments ([Isaac Lab](isaaclab.md)) |
+| `primvaria split OUT INPUT...` | one small file per asset of generator outputs, for a batch of environments ([Isaac Lab](isaaclab.md)); from 0.12 |
 | `primvaria mjcf INPUT...` | the MuJoCo model (MJCF) of generated files ([MuJoCo export](mjcf.md)) |
 
 ```bash
@@ -42,7 +45,7 @@ primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
 primvaria compose scene.usda output/             # everything under output/, in one scene
-primvaria split assets/usb_c output/usb_c
+primvaria split assets/usb_c output/usb_c        # from 0.12
 primvaria mjcf scene.usda -o scene.xml
 ```
 
