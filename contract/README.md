@@ -26,12 +26,15 @@ under its own name (`granulaire.contract`, `granulaire.pack`, `granulaire.ground
 Check files of any generator of the suite:
 
 ```bash
-pip install primvaria-contract
+pip install granulaire                              # brings primvaria-contract
+granulaire generate --preset rice                   # or what another generator wrote
 python -m primvaria_contract.conformance output/
 ```
 
-Writing takes the generator's name and version explicitly:
+Writing takes the generator's name and version explicitly; here `stage` is the
+OpenUSD stage being written, and `prim` the root of one asset in it:
 
+<!-- not run: a fragment, for code that writes a stage -->
 ```python
 from primvaria_contract import contract
 

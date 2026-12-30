@@ -23,7 +23,11 @@ def main(argv: list[str] | None = None, generator: str | None = None, version: s
     if not paths:
         print(f"usage: python -m {generator or __package__}.conformance FILE_OR_FOLDER...", file=sys.stderr)
         return 2
-    files, failed = usd_files(paths), 0
+    missing = [p for p in paths if not Path(p).exists()]
+    for p in missing:
+        print(f"{p}: not found", file=sys.stderr)
+    paths = [p for p in paths if p not in missing]
+    files, failed = usd_files(paths), len(missing)
     for f in files:
         issues = check(f, generator, version)
         failed += bool(issues)

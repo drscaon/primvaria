@@ -26,9 +26,9 @@ from .contract import (
     CONTRACT,
     IDENTITY,
     NAMESPACE,
-    SIMREADY_FOLDER,
     SUFFIXES,
     asset_roots,
+    in_pack,
     labels,
     measured,
     variation,
@@ -65,10 +65,10 @@ def cell(value) -> str:
 
 
 def usd_files(folder: Path) -> list[str]:
-    """The pack's OpenUSD files, as paths relative to the folder, in name order. The copies of its
-    assets in NVIDIA's layout, left by an earlier run in the same folder, are not among them."""
+    """The pack's OpenUSD files, as paths relative to the folder, in name order. What an earlier run or
+    a test left beside them is not among them (``contract.in_pack``)."""
     found = (f.relative_to(folder) for f in folder.rglob("*") if f.suffix in SUFFIXES)
-    return sorted(f.as_posix() for f in found if SIMREADY_FOLDER not in f.parts)
+    return sorted(f.as_posix() for f in found if in_pack(f))
 
 
 def asset_rows(folder: Path, files) -> list[dict]:
