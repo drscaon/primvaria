@@ -31,8 +31,8 @@ Python 3.11 to 3.14. Only one generator? Install it alone: `pip install granulai
 |---|---|
 | `primvaria list` | the generators of the suite and their installed versions |
 | `primvaria <generator> ...` | that generator's own command line: `primvaria granulaire generate --preset beach_sand` is `granulaire generate --preset beach_sand` |
-| `primvaria compose OUT INPUT...` | one OpenUSD stage with the assets of generator outputs, on the shared ground (below) |
-| `primvaria split OUT INPUT...` | one small file per asset of generator outputs, for a batch of environments ([Isaac Lab](isaaclab.md)) |
+| `primvaria compose INPUT... --out FILE` | one OpenUSD stage with the assets of generator outputs, on the shared ground (below) |
+| `primvaria split INPUT... --out DIR` | one small file per asset of generator outputs, for a batch of environments ([Isaac Lab](isaaclab.md)) |
 | `primvaria mjcf INPUT...` | the MuJoCo model (MJCF) of generated files ([MuJoCo export](mjcf.md)) |
 
 ```bash
@@ -41,9 +41,9 @@ primvaria granulaire generate --preset river_pebbles
 primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
-primvaria compose scene.usda output/             # everything under output/, in one scene
-primvaria split assets/usb_c output/usb_c
-primvaria mjcf scene.usda -o scene.xml
+primvaria compose output/ --out scene.usda       # everything under output/, in one scene
+primvaria split output/usb_c --out assets
+primvaria mjcf scene.usda --out scene.xml
 ```
 
 Pebbles, not sand: MuJoCo refuses a grain of sand at real scale
@@ -51,7 +51,7 @@ Pebbles, not sand: MuJoCo refuses a grain of sand at real scale
 
 ## Compose a scene
 
-`primvaria compose OUT INPUT...` builds one scene from what the generators wrote: each input is
+`primvaria compose INPUT... --out FILE` builds one scene from what the generators wrote: each input is
 an asset file or a folder searched for them. Every asset is referenced from its own file (paths
 relative to the scene, so the scene moves with the outputs), set on its own spot of the shared
 ground (in rows, in the order of the inputs, only shifted along x and y), under one physics
@@ -65,6 +65,7 @@ instead of the scene.
 
 | Option | Default | Effect |
 |---|---|---|
+| `--out FILE` | the first path given | the scene to write (`.usda`, `.usdc` or `.usd`). Without it, the first path is that file: `primvaria compose OUT INPUT...`, the order of the versions before 0.12, keeps working |
 | `--limit N` | every asset | at most N assets from each file |
 | `--gap M` | 0.05 | space between assets, m |
 | `--width M` | 2 | width of a row of assets, m |
@@ -73,14 +74,15 @@ instead of the scene.
 
 ## One file per asset
 
-`primvaria split OUT INPUT...` does the opposite: for each asset it writes a small file,
-`OUT/<asset>.usda`, that references the asset in its pack and puts it at the origin, with the
+`primvaria split INPUT... --out DIR` does the opposite: for each asset it writes a small file,
+`DIR/<asset>.usda`, that references the asset in its pack and puts it at the origin, with the
 asset's engine layers beside it (`<asset>_newton.usda`, `<asset>_physx.usda`). It copies no
 geometry, so keep the packs. It also says which assets have as many bodies, joints and
 colliders: those can share a batch of environments in [Isaac Lab](isaaclab.md).
 
 | Option | Default | Effect |
 |---|---|---|
+| `--out DIR` | needed | the folder to write the files in |
 | `--limit N` | every asset | at most N assets from each file |
 | `--engines LIST` | `physx,omniphysics,newton` | the engine layers written beside each file, from the asset's own, comma-separated, or `none` |
 

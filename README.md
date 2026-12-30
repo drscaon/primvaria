@@ -133,8 +133,8 @@ primvaria granulaire generate --preset river_pebbles
 primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
-primvaria compose scene.usda output/             # one scene from their outputs
-primvaria split assets/usb_c output/usb_c        # one file per asset, for Isaac Lab
+primvaria compose output/ --out scene.usda       # one scene from their outputs
+primvaria split output/usb_c --out assets        # one file per asset, for Isaac Lab
 ```
 
 [![Pebbles, screws, cells, cables, sockets and cloth from the four generators on one workbench](https://raw.githubusercontent.com/drscaon/primvaria/main/docs/images/bench.jpg)](https://primvaria.com/#bench)

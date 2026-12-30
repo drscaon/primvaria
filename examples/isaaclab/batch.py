@@ -6,12 +6,12 @@ No Isaac Sim and no GPU needed: Isaac Lab 3.1 with its Newton backend, on CPU.
     pip install isaaclab==3.1.0        # simulates them: Python 3.12, an environment of its own
 
     primvaria quincaillerie generate nut M8 --count 8 --detail low --out output
-    primvaria split assets/m8 output/ISO4032_M8 --engines newton
+    primvaria split output/ISO4032_M8 --out assets/m8 --engines newton
     python batch.py assets/m8/*_newton.usda
 
     primvaria filaire generate --preset usb_c --count 8 --length 0.5 --layout straight \\
         --max-segments 20 --no-vary ends --out output
-    primvaria split assets/usb_c output/usb_c/filaire_usb_c.usdc --engines newton
+    primvaria split output/usb_c/filaire_usb_c.usdc --out assets/usb_c --engines newton
     python batch.py assets/usb_c/*_newton.usda
 
 Prints each environment's mass and where its asset came to rest; exits with 1 if one did not.

@@ -36,7 +36,8 @@
     <pre>primvaria filaire generate --preset usb_c --count 8 \
     --length 0.5 --layout straight \
     --max-segments 20 --no-vary ends
-primvaria split cables output/usb_c/filaire_usb_c.usdc</pre>
+primvaria split output/usb_c/filaire_usb_c.usdc \
+    --out cables</pre>
     <!-- not run: a line for Isaac Lab; the whole example is docs/isaaclab.md, which CI runs -->
     <pre># then in Isaac Lab, one file per environment
 files = sorted(glob("cables/*_newton.usda"))
@@ -152,6 +153,6 @@ primvaria granulaire generate --preset river_pebbles
 primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c
 primvaria quincaillerie generate screw M10 --with nut,washer
-primvaria compose scene.usda output/  # all in one scene</pre>
+primvaria compose output/ --out scene.usda  # one scene</pre>
   </div>
 </div></section>
