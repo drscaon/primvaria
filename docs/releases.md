@@ -13,8 +13,11 @@ and published by `release-contract.yml`.
 | Channel | Versions | Install | What it holds |
 |---|---|---|---|
 | Stable | `0.9.0`, `0.9.1` | `pip install primvaria` | a beta that stood 7 days without a new release or an open blocker |
-| Beta | `0.9.0b1`, `0.9.0b2` | `pip install --pre primvaria` once a stable version exists (before that, plain `pip install` takes the beta) | main as it stood on the night it was released, then fixes only |
-| Nightly | `0.9.0b1.post0.dev20261205` | `pip install --pre --find-links https://github.com/drscaon/<repo>/releases/expanded_assets/nightly <repo>` | main of the night before, built only; not checked beyond the commit checks |
+| Beta | `0.9.0b1`, `0.9.0b2` | `pip install "primvaria>=0b0"` once a stable version exists (before that, plain `pip install` takes the beta) | main as it stood on the night it was released, then fixes only |
+| Nightly | `0.9.0b1.post0.dev20261205` | `pip install --find-links https://github.com/drscaon/<repo>/releases/expanded_assets/nightly "<repo>>=0b0"` | main of the night before, built only; not checked beyond the commit checks |
+
+`>=0b0` lets pip take a beta of that package alone. `--pre` would allow it for every
+dependency, and bring the betas of SciPy or NumPy too.
 
 The versions follow PEP 440 and sort as the channels mean: a nightly comes after the release
 it builds on and before the next one. Major version 0 means the interfaces may still

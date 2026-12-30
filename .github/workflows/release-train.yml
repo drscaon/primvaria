@@ -173,7 +173,7 @@ jobs:
           cat > notes.md <<EOF
           Development build $DEV of main at ${SHA::7}, built by the nightly release train. Not a release: it may change or break. To install it:
 
-              pip install --pre --find-links https://github.com/$GITHUB_REPOSITORY/releases/expanded_assets/nightly $NAME
+              pip install --find-links https://github.com/$GITHUB_REPOSITORY/releases/expanded_assets/nightly "$NAME>=0b0"
           EOF
           gh release create nightly dist/* --prerelease --latest=false --title "Nightly $DEV" --notes-file notes.md
 
@@ -225,7 +225,7 @@ jobs:
           pip install -e ./contract
           # PyPI's index can take a few minutes to serve a release it has just accepted
           for i in 1 2 3 4 5 6 7 8 9 10; do
-            pip install --pre $INSTALL && break
+            pip install $INSTALL && break  # no --pre: it would test with the betas of SciPy and NumPy too
             [ "$i" = 10 ] && exit 1
             sleep 60
           done

@@ -1,9 +1,9 @@
 name: Generator checks
 
 # The checks every Primvaria generator runs the same way: lint and format, the tests on
-# every supported Python and platform with a command-line smoke test, the tests on the
-# oldest OpenUSD the package accepts, and the package build. Called from each generator's
-# CI workflow, so that the tool versions and the matrix are written once.
+# every supported Python and platform with a command-line smoke test, the examples of its
+# pages, the tests on the oldest OpenUSD the package accepts, and the package build. Called
+# from each generator's CI workflow, so that the tool versions and the matrix are written once.
 #
 # Two levels, set by the input `full`. false (a commit): the fast tests (pytest -m "not
 # slow") on Ubuntu and Python 3.12 only. true (before a release, and the "Run workflow"
@@ -93,6 +93,37 @@ jobs:
       - name: Command-line smoke test
         # the platform's default shell (PowerShell on Windows), as a user would run them
         run: ${{ inputs.smoke }}
+
+  examples:
+    name: Examples of the pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: drscaon/primvaria
+          path: .primvaria
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"  # the bpy module is built for one Python version
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: System libraries for bpy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+      - name: Install
+        run: pip install -e ".[dev]" bpy
+      # line by line, in the order of each page, in an empty folder: what a visitor copies must work.
+      # The lines that say they take minutes run before a release only
+      - name: Run them as a visitor would
+        run: >
+          python .primvaria/scripts/run_examples.py --jobs 4 ${{ inputs.full && '--slow' || '' }}
+          --replace "blender -b -P=python $GITHUB_WORKSPACE/.primvaria/scripts/as_blender.py -b -P"
+          --replace "blender -P=python $GITHUB_WORKSPACE/.primvaria/scripts/as_blender.py -P"
+          README.md CONTRIBUTING.md docs/*.md
 
   usd-floor:
     name: Oldest supported OpenUSD (usd-core ${{ inputs.usd-floor }})

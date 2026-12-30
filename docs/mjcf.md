@@ -9,7 +9,12 @@ engine would, so it works the same on the assets of the four generators and on a
 pip install "primvaria[sim]"
 primvaria granulaire generate --preset river_pebbles
 primvaria mjcf output/river_pebbles            # writes output/river_pebbles/granulaire_river_pebbles.xml
-primvaria mjcf scene.usda -o scene.xml         # a composed stage
+
+primvaria quincaillerie generate screw M10 --with nut,washer
+primvaria compose scene.usda output/           # a stage composed of both
+primvaria mjcf scene.usda -o scene.xml
+
+primvaria granulaire generate --preset beach_sand
 primvaria mjcf output/beach_sand --scale 50    # sand: scaled units, see below
 ```
 

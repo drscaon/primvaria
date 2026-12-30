@@ -36,16 +36,15 @@
     <pre>primvaria filaire generate --preset usb_c --count 8 \
     --length 0.5 --layout straight \
     --max-segments 20 --no-vary ends
-primvaria split cables output/usb_c/filaire_usb_c.usdc
-python batch.py cables/*_newton.usda</pre>
-    <pre>env   mass g  asset
-  0   17.862  usb_c_000_newton
-  1   18.796  usb_c_001_newton
-  2   18.785  usb_c_002_newton
-  3   15.717  usb_c_003_newton
-  …</pre>
+primvaria split cables output/usb_c/filaire_usb_c.usdc</pre>
+    <!-- not run: a line for Isaac Lab; the whole example is docs/isaaclab.md, which CI runs -->
+    <pre># then in Isaac Lab, one file per environment
+files = sorted(glob("cables/*_newton.usda"))
+spawn = sim_utils.MultiUsdFileCfg(
+    usd_path=files, random_choice=False)</pre>
   </div>
-  <div class="install"><a class="btn" href="/isaaclab/">Primvaria in Isaac Lab</a></div>
+  <p class="note">Eight cables, eight masses, from 13.9 to 18.8 g, read in Isaac Lab.</p>
+  <div class="install"><a class="btn" href="/isaaclab/">Run it: the steps and a script</a></div>
 </div></section>
 
 <section id="demo" class="demo"><div class="wrap">
@@ -143,15 +142,15 @@ python batch.py cables/*_newton.usda</pre>
   <h2>Install and generate</h2>
   <div class="cols">
     <div>
-      <pre>pip install primvaria           # the four generators
-pip install "primvaria[all]"    # + renders, MuJoCo checks, MaterialX</pre>
+      <pre>pip install primvaria         # the four generators
+pip install "primvaria[all]"  # + renders, MuJoCo, MaterialX</pre>
       <p class="lede" style="font-size:15px;margin-top:14px">Python 3.11+, no GPU needed. One generator only? <code style="font:13px var(--f-mono)">pip install granulaire</code>, or any of the others.</p>
     </div>
     <pre>primvaria list
-primvaria granulaire generate --preset beach_sand
+primvaria granulaire generate --preset river_pebbles
 primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c
 primvaria quincaillerie generate screw M10 --with nut,washer
-primvaria compose scene.usda output/ quincaillerie_output/</pre>
+primvaria compose scene.usda output/  # all in one scene</pre>
   </div>
 </div></section>
