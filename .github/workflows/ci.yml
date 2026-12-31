@@ -121,7 +121,7 @@ jobs:
           "maillage[sim] @ git+https://github.com/drscaon/maillage"
           "filaire[sim] @ git+https://github.com/drscaon/filaire"
           "quincaillerie @ git+https://github.com/drscaon/quincaillerie"
-          -e .
+          -e ".[notebook]"
       # line by line, in the order of each page, in an empty folder: what a visitor copies must work.
       # docs/isaaclab.md and docs/simready.md run in the jobs that have their second environment
       - name: Run them as a visitor would

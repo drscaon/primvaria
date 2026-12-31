@@ -39,6 +39,22 @@ def test_an_unknown_option_is_refused_with_the_known_ones(tmp_path):
     assert "usdz" in primvaria.options("filaire")
 
 
+def test_every_option_of_the_commands_is_taken(tmp_path):
+    """Those whose flag starts with --no- too, a cable's length, and --with, a word of Python."""
+    if not all(map(_installed, ("filaire", "quincaillerie"))):
+        pytest.skip("filaire or quincaillerie not installed")
+    cable = {"count": 2, "length": 0.4, "no_vary": ["color", "ends"], "no_physics": True}
+    result = primvaria.generate("filaire", "usb_c", out=tmp_path, **cable)
+    cables = [row for row in result.instances if row["classes"].startswith("cable")]
+    assert {float(row["variation:length_m"]) for row in cables} == {0.4}
+    assert "color" not in cables[0]["aspects"].split() and "density" in cables[0]["aspects"].split()
+    screw = primvaria.generate("quincaillerie", "ISO4017_M3x12", out=tmp_path, with_="nut", no_scene=True)
+    assert {row["kind"] for row in screw.instances} == {"screw", "nut"}
+    assert not list(screw.folder.glob("scene*"))
+    with pytest.raises(TypeError, match="unknown option 'length'"):  # it is in the asset's name
+        primvaria.generate("quincaillerie", "ISO4017_M3x12", out=tmp_path, length=20)
+
+
 def test_a_refused_preset_says_why(tmp_path):
     if not _installed("granulaire"):
         pytest.skip("granulaire not installed")
@@ -67,7 +83,10 @@ def test_describe_says_what_generate_takes(generator):
     d = primvaria.describe(generator)
     assert d["presets"] and d["version"]
     assert 1 <= d["count"]["max"] and d["count"]["option"] in ("count", "shapes")
-    assert set(d["options"]) == set(primvaria.options(generator))
+    assert set(d["options"]) == set(primvaria.options(generator)) and "no_vary" in d["options"]
+    by_family = [name for assets in d["families"].values() for name in assets]
+    assert sorted(by_family) == sorted(d["presets"]) and all(d["families"].values())
+    assert d["aspects"] and all(d["aspects"].values())
     for name, option in d["options"].items():
         assert option["type"] in {"bool", "int", "float", "str", "choice"}, name
         if option["type"] == "choice":
