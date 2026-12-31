@@ -61,8 +61,29 @@ from pxr import Usd, UsdPhysics  # noqa: E402
 
 NUM_ENVS = args.num_envs or len(FILES)
 STAGE = Usd.Stage.Open(FILES[0])
-COLLIDERS = sum(p.HasAPI(UsdPhysics.CollisionAPI) for p in STAGE.Traverse())
 JOINTED = any(p.HasAPI(UsdPhysics.ArticulationRootAPI) for p in STAGE.Traverse())
+
+
+def make_up(stage: Usd.Stage) -> tuple[int, int, int]:
+    """Bodies, joints and colliders: different assets share a batch only if they have as many."""
+    prims = list(stage.Traverse())
+    return (
+        sum(p.HasAPI(UsdPhysics.RigidBodyAPI) for p in prims),
+        sum(p.IsA(UsdPhysics.Joint) for p in prims),
+        sum(p.HasAPI(UsdPhysics.CollisionAPI) for p in prims),
+    )
+
+
+BODIES, JOINTS, COLLIDERS = make_up(STAGE)
+for file in FILES[1:]:
+    other = make_up(Usd.Stage.Open(file))
+    if other != (BODIES, JOINTS, COLLIDERS):
+        what = "{} has {} bodies, {} joints and {} colliders"
+        parser.error(
+            f"{what.format(Path(FILES[0]).name, BODIES, JOINTS, COLLIDERS)}, "
+            f"{what.format(Path(file).name, *other)}: a batch takes assets that have as many. "
+            "primvaria split says which do; a cable pack's folder also holds the sockets"
+        )
 
 # A plane to stand on. Isaac Lab loads its ground from a file, and downloads its own (GroundPlaneCfg)
 # from NVIDIA's servers: this one is written here.

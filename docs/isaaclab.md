@@ -86,7 +86,7 @@ joints and colliders. `split` says which can go together. To keep them alike:
 | Assets | Generate them with |
 |---|---|
 | nuts, screws, bolts, washers of one size | nothing special: every instance has as many colliders |
-| cables of one preset | `--no-vary ends`, one `--length` and one `--max-segments`; a coiled cord also `--no-vary length`, which draws how much of it is coiled |
+| cables of one preset | `--no-vary ends`, one `--length` and one `--max-segments`; a coiled cord also `--no-vary length`, which draws how much of it is coiled. Give `split` the cables' file (`usb_c/filaire_usb_c.usdc`): the pack's folder also holds their sockets |
 | cells | `--no-vary defect`: a dented can has more colliders than a sound one |
 | grains | nothing special: one hull each, and presets mix |
 
@@ -135,4 +135,5 @@ built from its open source, on a CPU: see [PhysX on CPU](trials/physx-sdk-cpu.md
 
 Every cable preset and every grain preset in a batch, nuts, screws and cells,
 and how exact the contacts are: [Isaac Lab on CPU](trials/isaaclab-cpu.md). CI
-runs the two examples above on each commit.
+runs the two examples above on each commit, and all these batches before a new
+major version.

@@ -91,3 +91,16 @@ A cable bends as the statics of its joints say, to 0.01 mm.
   were not tried in them.
 - The latches, nuts and sleeves of RJ45, SATA, DisplayPort, LC, SC, FC, ST and
   BNC plugs. The plug checks above leave these eight out.
+
+## Run it
+
+The drops of the first two tables, as CI runs them before a new major version.
+From a clone of the repository, with Python 3.12 and, in `.isaaclab`, an
+environment with Isaac Lab ([how](../isaaclab.md)):
+
+<!-- not run: the Isaac Lab job of CI runs these before a new major version -->
+```bash
+pip install -e contract -e .
+python scripts/isaaclab_check.py generate packs/
+.isaaclab/bin/python scripts/isaaclab_check.py run packs/   # writes packs/isaaclab.md
+```

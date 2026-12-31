@@ -83,8 +83,8 @@ OpenUSD file alone.
 <!-- engines:end -->
 
 PhysX and Newton run in this repository's CI the same way. Isaac Lab runs there
-on the two examples of its page; what the table says of it was run by hand. All
-on CPU, from the layer each file has for its engine (`<file>_newton.usda`,
+on the two examples of its page, and on every cable and grain before a new major
+version. All on CPU, from the layer each file has for its engine (`<file>_newton.usda`,
 `<file>_physx.usda`): what that engine cannot guess from standard `UsdPhysics`.
 What was run and what was found:
 [Isaac Lab](https://github.com/drscaon/primvaria/blob/main/docs/trials/isaaclab-cpu.md),
@@ -133,7 +133,7 @@ primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
 primvaria compose scene.usda output/             # one scene from their outputs
-primvaria split output/usb_c --out assets        # one file per asset, for Isaac Lab (from 0.12)
+primvaria split output/usb_c/filaire_usb_c.usdc --out assets  # a file per cable, for Isaac Lab (from 0.12)
 ```
 
 [![Pebbles, screws, cells, cables, sockets and cloth from the four generators on one workbench](docs/images/bench.jpg)](https://primvaria.com/#bench)
