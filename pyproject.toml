@@ -55,6 +55,8 @@ sim = ["granulaire[sim]", "maillage[sim]", "filaire[sim]", "quincaillerie[sim]"]
 materialx = ["quincaillerie[materialx]"]
 # everything above
 all = ["primvaria[render,sim,materialx]"]
+# the panel of primvaria.notebook, in Jupyter (Colab has it)
+notebook = ["ipywidgets>=7.7"]
 # Blender as a Python module, for the Blender checks (Python 3.13 only; Quincaillerie's need bpy too)
 blender = ["granulaire[blender]", "maillage[blender]", "filaire[blender]"]
 dev = [
@@ -63,6 +65,7 @@ dev = [
     "markdown>=3.5",  # site
     "pillow>=9",  # site
     "mujoco>=4.0",  # composition test
+    "ipywidgets>=7.7",  # the notebooks' panel
     "tzdata; sys_platform == 'win32'",  # the release train's Europe/Paris: Windows has no time zone database
 ]
 
@@ -89,7 +92,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 110
 target-version = "py311"
-# written by scripts/build_notebooks.py as Colab shows them (forms), checked by its --check
+# written by scripts/build_notebooks.py, checked by its --check
 extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]

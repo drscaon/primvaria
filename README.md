@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/drscaon/primvaria/main/docs/images/logo-dark.svg">
-    <img alt="Primvaria" src="https://raw.githubusercontent.com/drscaon/primvaria/main/docs/images/logo.svg" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/drscaon/primvaria/main/docs/images/logo-3d-dark.png">
+    <img alt="Primvaria" src="https://raw.githubusercontent.com/drscaon/primvaria/main/docs/images/logo-3d.png" width="542">
   </picture>
 </h1>
 
@@ -149,15 +149,14 @@ option, with examples: [Usage](https://github.com/drscaon/primvaria/blob/main/do
 
 ## Logo
 
-`docs/images/`: the logo (`logo.svg`, `logo-dark.svg`), the mark alone
-(`mark.svg`, `mark-dark.svg`, `mark.png`) and the social preview
+`docs/images/`: the logo in 3D, for the README (`logo-3d.png`, `logo-3d-dark.png`),
+the flat logo, for small sizes and a single colour (`logo.svg`, `logo-dark.svg`),
+its sign alone (`mark.svg`, `mark-dark.svg`, `mark.png`) and the social preview
 (`social_preview.png`, 1280 × 640, to upload in Settings > General > Social
 preview, also the website's link preview; `social_preview@2x.png`).
-The mark is nine primitives, no two alike, the centre one in teal: the suite's
-promise in one image. The wordmark is Familjen Grotesk Bold (SIL Open Font
-License), drawn as outlines. Regenerate the logo and the website's favicon
-with `python scripts/make_logo.py`, and the social preview, built from the four
-generators' renders, with `python scripts/make_social_preview.py`.
+Each project's sign is what it makes, cut to one diameter and held in a graduated
+ring: grains, a weave, a cable, a nut on its washer. Primvaria's holds one of each.
+The wordmark is Archivo (SIL Open Font License), drawn as outlines.
 
 ## Website
 

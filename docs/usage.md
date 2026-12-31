@@ -99,16 +99,18 @@ result.files  # the OpenUSD files written, in out/usb_c/
 result.instances  # one row per asset: what was drawn and what was measured
 
 primvaria.generate("quincaillerie", "ISO4762_M8x30", count=10, usdz=True)
+primvaria.generate("filaire", "ethernet", count=2, length=0.5, no_vary="color")
 primvaria.generate("granulaire", "rice", count=5, simready=True, author="Me", license="CC-BY-4.0")
 primvaria.options("granulaire")  # the options a generator takes
-primvaria.describe("quincaillerie")  # presets, count, each option's type, default and choices
+primvaria.describe("quincaillerie")  # presets by family, count, aspects, options with their choices
 ```
 
 `preset` is the generator's preset (`rice`, `napkin`, `usb_c`), or for Quincaillerie the asset's
 name as its catalogue gives it (`ISO4762_M8x30`, `ISO4032_M8`, `Cell_AA`). `count` is the number
 of distinct assets drawn (Granulaire's grain shapes). The other options are the generator's own,
 by their command-line name (`engines="newton"`, `usdz=True`, `simready=True`,
-`no_physics=True`); one it does not take is refused with the ones it does. The function calls
+`no_physics=True`, `no_vary="color,ends"`; `with_="nut,washer"` for `--with`, a word Python keeps
+for itself); one it does not take is refused with the ones it does. The function calls
 the generator's own command line, so it behaves exactly as the command does. Each generator can
 also be imported directly (`from granulaire import generate_scene, write_outputs`).
 
@@ -117,5 +119,13 @@ The MuJoCo export from Python: `primvaria.mjcf.to_mjcf(stage)` returns the MJCF 
 
 ## Try without installing
 
-The [Colab notebooks](https://github.com/drscaon/primvaria/tree/main/notebooks) generate, show
-in 3D and download any asset of the four generators, MJCF included.
+The [Colab notebook](https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_primvaria.ipynb)
+opens a panel on a free machine: choose a group, a family and an asset, and it generates the
+variations, shows them in 3D with their values, and gives the pack to download, MuJoCo model included.
+The same panel in your own Jupyter, with `pip install "primvaria[notebook]"`:
+
+```python
+from primvaria.notebook import panel
+
+app = panel()  # or panel("granulaire"); app.result is the last pack
+```

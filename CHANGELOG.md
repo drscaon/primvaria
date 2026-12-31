@@ -7,7 +7,7 @@ pre-release versions.
 
 ## [Unreleased]
 
-## [1.0.0] - 2027-01-06
+## [1.0.0] - 2027-01-08
 
 First stable version of the suite. The same version, preset, seed and options give the same drawn and measured values on every platform, and primvaria 1.x keeps them: it requires the four generators from 1.0.0 on and below 2 ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)).
 
@@ -24,19 +24,23 @@ First stable version of the suite. The same version, preset, seed and options gi
 - **Primvaria in Isaac Lab**, on a CPU and without Isaac Sim. `primvaria split INPUT... --out DIR` writes one small file per asset of a pack, with its engine layers, and says which can share a batch; `examples/isaaclab/batch.py` drops a different cable, nut or grain in each environment. docs/isaaclab.md, with the settings small parts need. Checked with Isaac Lab 3.1.0: all 30 cable presets and 22 of 25 grain presets, fasteners, pins, pegs, cells and holders rest; CI runs a batch of nuts and one of cables on each commit (docs/trials/isaaclab-cpu.md).
 - **PhysX is an engine of the matrix.** The physics engine of Isaac Sim is open source and runs rigid bodies on a CPU: `scripts/physx_sdk/build.sh` builds it, and `scripts/physx_check.py` runs every preset in it from its PhysX layer, with the rules of NVIDIA's own importer. All rest at 1/120 s, cables bend as their statics say, nuts turn on their screws, pins, pegs and 27 plugs go in, also 0.2 mm and 1 degree off their line, the latches of RJ45, SATA, DisplayPort and LC hold their rated pull, batteries stay seated. CI does it on a sample on each commit and on everything before a release. What it found, and what was fixed for it in the generators: docs/trials/physx-sdk-cpu.md. Isaac Sim itself is not run.
 - `primvaria compose INPUT... --out FILE` names the stage to write, as the other commands do. The order `primvaria compose OUT INPUT...` keeps working, but no longer over a generated file, which it replaced: the command stops and asks for `--out`.
+- **A panel instead of a form in the Colab notebooks.** Choose a group, then a family, then an asset: each menu lists only what goes with the one above it, and the options are those of the asset (a finish for a screw, a fabric for a towel, no coil for a wide flat cable). One button generates, another draws again with the next seed, a third downloads. The 3D view looks at a plug or a part from close; the table has one column per asset, what differs first; under it, the same request in Python and as a command. One notebook, opened on its group from each generator's page. In Jupyter: `from primvaria.notebook import panel`, with `pip install "primvaria[notebook]"`.
+- `primvaria.describe` gives the presets by family with a name to read (`families`) and what varies (`aspects`).
 
 ### Changed
 
 - Files follow version 1 of the OpenUSD contract, no longer a candidate, and state it (`primvaria:contract = "1"`); its rules are the same. `primvaria compose` reports an asset written by a beta and says to generate it again.
 - Requires primvaria-contract and the four generators at 1.0.0 or later, below 2.
 - The ground of a composed scene is 25 cm thick instead of 2 cm, its top still at z = 0 (primvaria-contract 1.0.0): a falling part no longer passes through it in engines without continuous collision.
-- The Colab notebooks install the last stable release from PyPI, as `pip install primvaria` does, and say so when an asset of their menu only comes with the next one.
+- The Colab notebooks install the last stable release from PyPI, as `pip install primvaria` does, and their menus list what it holds.
 - The SimReady check in CI also requires what the profile asks for PhysX, optional in it, of every exported asset that has a `PhysX` variant.
+- New logo, shared by the five projects: a graduated ring that holds what each project makes, in 3D in the READMEs and on the website, flat for small sizes. `docs/images/logo.svg` and `logo-dark.svg` keep their names, so the pages already on PyPI show it too.
 
 ### Fixed
 
 - `primvaria compose` does not take the assets of a pack's SimReady export (`simready/`) for assets of the pack.
 - `examples/isaaclab/batch.py` is one file: it needed `ground.usda` beside it, which the link on docs/isaaclab.md did not give. It also reads `*` itself, for Windows' shells, and names a file that does not exist.
+- `primvaria.generate` takes every option of the generators' commands. `no_physics=True`, which its documentation gave as an example, was refused, as were `no_vary`, `no_scene` and the `length` of a cable; `with` needed a dictionary, and is now `with_`.
 
 ### Documentation
 
