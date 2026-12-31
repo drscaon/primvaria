@@ -23,6 +23,20 @@ judged after 2 s: at rest, its centre of mass above the ground.
 A batch takes 9 to 40 seconds, start included, once Newton's kernels are
 compiled (a minute or two, the first time).
 
+## Again on 31 December, with the latest cables
+
+Plugs and sockets got bevelled front edges on 30 December, and a coiled cable is
+at rest in its coil since 31 December. So the cables were run again with that
+code (Filaire after 0.12.0b4), the same script and the same settings.
+
+| Checked | Result |
+|---|---|
+| Each of the 30 presets, straight, 40 cm, 20 segments: two different cables each, four for the coiled cord | 30 of 30 at rest |
+| Each of the 27 presets that can be coiled, 1 m, 60 segments, `--layout coil` | 27 of 27 at rest, and still coiled: every segment within 4.5 mm of its place in the coil |
+| 27 plugs pushed into their sockets on the solver directly, at 1/1000 s: the right way round, turned by 90 and by 180 degrees | 81 of 81 as their keying says: in to the end, or refused |
+
+As before, the four fibre cables need `--contacts newton`.
+
 ## In the same solver: how exact
 
 Isaac Lab hands the scene to Newton. The checks below ask more than a drop, so
@@ -75,5 +89,5 @@ A cable bends as the statics of its joints say, to 0.01 mm.
 - A policy, a robot, or a reward: these are drops and fits.
 - Cloth: Isaac Lab's Newton backend has deformable objects, and Maillage's files
   were not tried in them.
-- The latches and turning parts of the connectors, which are rigid in the plug
-  check above.
+- The latches, nuts and sleeves of RJ45, SATA, DisplayPort, LC, SC, FC, ST and
+  BNC plugs. The plug checks above leave these eight out.

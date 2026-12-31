@@ -96,6 +96,11 @@ by the poses of its links. Without them a coiled USB-C cable started straight,
 0.54 m from where its file puts it. The layer gives each joint its starting
 angles (`PhysicsJointStateAPI`): every link now starts within 0.004 mm.
 
+It then opened, since its joints were at rest with the cable straight: 1 m cables
+of six kinds by 21 to 60 cm. Since 31 December (Filaire after 0.12.0b4) a coiled
+cable is at rest in its coil. Of 78 coils, of 27 presets and 0.4 to 10 m long, 77
+move by 5 mm at most, and a 10 m microphone cable by 7 cm.
+
 ### 5. A light link on a stiff spring needs an armature
 
 A cable's segment weighs a tenth of a gram and its joints are stiff. At robot
@@ -154,9 +159,6 @@ held the plug from both sides. A bevel twice as deep as it is wide has no such s
 - At 1/1000 s two of the 8 mm square pegs, dropped straight with 75 µm of play,
   hang on the rim of their hole, and a coin is still spinning down. At 1/120 and
   1/240 s the pegs go in.
-- Stiff cables laid in a coil open slowly, since they are straight at rest and
-  only friction holds them: 4 s after the drop a coax cable still moves by 1 to
-  2 cm in half a second, and stops after about 10 s.
 - The parts that turn or slide on the FC, ST, SC and BNC plugs were not run.
 - Held up to 0.3 mm and 2 degrees off its line, one plug in four stops on the way,
   wedged by its tilt. A hand that gives more in its wrist, or a wiggle, helps.
