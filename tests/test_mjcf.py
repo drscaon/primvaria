@@ -1,8 +1,8 @@
 """The MuJoCo export (`primvaria mjcf`, src/primvaria/mjcf.py): one MJCF from a generated file.
 
 A file of each generator, and the four composed in one stage, become MuJoCo models that load, keep
-the masses of the file and run; a cable's springs rest at the straight cable, where its joint frames
-coincide; grains too small for MuJoCo are refused at real scale and load in scaled units.
+the masses of the file and run; a cable's springs rest where its joint frames coincide; grains too
+small for MuJoCo are refused at real scale and load in scaled units.
 """
 
 from pathlib import Path
@@ -28,7 +28,8 @@ def files(tmp_path_factory):
     g = granulaire.write_outputs(granulaire.generate_scene("crushed_gravel", shapes=2, copies=2), out / "g")
     s = granulaire.write_outputs(granulaire.generate_scene("beach_sand", shapes=2, copies=1), out / "s")
     m = maillage.write_outputs(maillage.generate_scene("tea_towel", count=1, vertices=300), out / "m")
-    f = filaire.write_outputs(filaire.generate_scene("usb_c", count=1, seed=1), out / "f")
+    f = filaire.write_outputs(filaire.generate_scene("usb_c", count=1, seed=1, layout="slack"), out / "f")
+    c = filaire.write_outputs(filaire.generate_scene("usb_c", count=1, seed=1, layout="coil"), out / "c")
     q = quincaillerie.generate(
         quincaillerie.resolve("screw", "M6", 12, ["nut"]), str(out / "q"), "q", count=1, seed=1, detail="low"
     )
@@ -38,6 +39,7 @@ def files(tmp_path_factory):
         "sand": next(s.glob("granulaire_*.usdc")),
         "cloth": next(m.glob("maillage_*.usdc")),
         "cable": next(f.glob("filaire_*.usdc")),
+        "coiled": next(c.glob("filaire_*.usdc")),
         "screw": next(assets.glob("ISO4017_*_000.usdc")),
         "nut": next(assets.glob("ISO4032_*_000.usdc")),
         "out": out,
@@ -74,9 +76,13 @@ def test_each_generator_exports_a_model_that_loads_runs_and_keeps_the_masses(fil
         assert np.isclose(m.body_mass[1:].sum(), moving_mass(Usd.Stage.Open(str(path))), rtol=1e-6)
 
 
-def test_a_cable_springs_rest_at_the_straight_cable_not_at_the_authored_pose(files):
-    """UsdPhysics: a drive rests where the joint frames coincide; Filaire's frames make a straight cable."""
-    m = model(files["cable"])
+@pytest.mark.parametrize("kind", ["cable", "coiled"])
+def test_a_cable_springs_rest_where_its_joint_frames_coincide(files, kind):
+    """UsdPhysics: not at the authored pose. Filaire's frames make the shape the file names: straight for
+    a slack cable, and the coil itself for a coiled one, since that one is at rest in it."""
+    stage = Usd.Stage.Open(str(files[kind]))
+    (shape,) = {p.GetAttribute("filaire:restShape").Get() for p in stage.Traverse()} - {None}
+    m = model(files[kind])
     d = mujoco.MjData(m)
     segs = [i for i in range(m.nbody) if m.body(i).name.startswith("seg_")]
 
@@ -85,11 +91,12 @@ def test_a_cable_springs_rest_at_the_straight_cable_not_at_the_authored_pose(fil
         x = np.array([d.xmat[i].reshape(3, 3)[:, 0] for i in segs])
         return np.degrees(np.arccos(np.clip((x[:-1] * x[1:]).sum(1), -1, 1))).max()
 
-    assert largest_bend() > 1  # authored slack
+    authored = largest_bend()
+    assert authored > 1  # degrees
     for j in range(m.njnt):
         if m.jnt_type[j] in (int(mujoco.mjtJoint.mjJNT_HINGE), int(mujoco.mjtJoint.mjJNT_SLIDE)):
             d.qpos[m.jnt_qposadr[j]] = m.qpos_spring[m.jnt_qposadr[j]]
-    assert largest_bend() < 1e-3
+    assert largest_bend() == pytest.approx(0 if shape == "straight" else authored, abs=1e-3)
 
 
 def test_the_four_generators_composed_in_one_stage_run_together(files, tmp_path):

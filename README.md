@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/drscaon/primvaria/main/docs/images/logo-dark.svg">
-    <img alt="Primvaria" src="https://raw.githubusercontent.com/drscaon/primvaria/main/docs/images/logo.svg" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/drscaon/primvaria/main/docs/images/logo-3d-dark.png">
+    <img alt="Primvaria" src="https://raw.githubusercontent.com/drscaon/primvaria/main/docs/images/logo-3d.png" width="542">
   </picture>
 </h1>
 
@@ -104,7 +104,10 @@ pip install "primvaria[all]"      # + renders, MuJoCo checks, MaterialX
 pip install "primvaria[blender]"  # + Blender as a Python module (Python 3.13 only)
 ```
 
-Requires Python 3.11 to 3.14 (3.15 waits for `usd-core` wheels).
+Requires Python 3.11 to 3.14 (3.15 waits for `usd-core` wheels). With uv, name
+Maillage too until 1.0.0: `uv pip install primvaria "maillage>=0b0"`. It is the
+only one with a stable release, and uv, unlike pip, would keep to it and take an
+older primvaria.
 
 | Extra | Adds |
 |---|---|
@@ -126,7 +129,7 @@ primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
 primvaria compose scene.usda output/             # one scene from their outputs
-primvaria split assets/usb_c output/usb_c        # one file per asset, for Isaac Lab
+primvaria split output/usb_c --out assets        # one file per asset, for Isaac Lab (from 0.12)
 ```
 
 [![Pebbles, screws, cells, cables, sockets and cloth from the four generators on one workbench](docs/images/bench.jpg)](https://primvaria.com/#bench)
@@ -141,15 +144,14 @@ option, with examples: [Usage](docs/usage.md). Each generator's own options:
 
 ## Logo
 
-`docs/images/`: the logo (`logo.svg`, `logo-dark.svg`), the mark alone
-(`mark.svg`, `mark-dark.svg`, `mark.png`) and the social preview
+`docs/images/`: the logo in 3D, for the README (`logo-3d.png`, `logo-3d-dark.png`),
+the flat logo, for small sizes and a single colour (`logo.svg`, `logo-dark.svg`),
+its sign alone (`mark.svg`, `mark-dark.svg`, `mark.png`) and the social preview
 (`social_preview.png`, 1280 × 640, to upload in Settings > General > Social
 preview, also the website's link preview; `social_preview@2x.png`).
-The mark is nine primitives, no two alike, the centre one in teal: the suite's
-promise in one image. The wordmark is Familjen Grotesk Bold (SIL Open Font
-License), drawn as outlines. Regenerate the logo and the website's favicon
-with `python scripts/make_logo.py`, and the social preview, built from the four
-generators' renders, with `python scripts/make_social_preview.py`.
+Each project's sign is what it makes, cut to one diameter and held in a graduated
+ring: grains, a weave, a cable, a nut on its washer. Primvaria's holds one of each.
+The wordmark is Archivo (SIL Open Font License), drawn as outlines.
 
 ## Website
 

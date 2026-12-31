@@ -12,7 +12,7 @@ primvaria mjcf output/river_pebbles            # writes output/river_pebbles/gra
 
 primvaria quincaillerie generate screw M10 --with nut,washer
 primvaria compose scene.usda output/           # a stage composed of both
-primvaria mjcf scene.usda -o scene.xml
+primvaria mjcf scene.usda --out scene.xml
 
 primvaria granulaire generate --preset beach_sand
 primvaria mjcf output/beach_sand --scale 50    # sand: scaled units, see below
@@ -51,10 +51,10 @@ writes it.
 Identical meshes (the copies of a grain, the parts of a scene) are written once.
 
 **Spring rest.** UsdPhysics defines a drive's rest as the pose where the two joint frames
-coincide, not the pose authored in the file. A coiled or slack cable is not at rest, its links
-are bent. The export keeps both: the model loads in the authored pose, and each joint's spring
-reference is the joint value where the frames coincide (plus the drive's target). For Filaire's
-cables that rest is the straight cable; the tests check it to a millionth of a degree. A joint's
+coincide, not the pose authored in the file. A slack cable is not at rest, its links are bent. The
+export keeps both: the model loads in the authored pose, and each joint's spring reference is the
+joint value where the frames coincide (plus the drive's target). For Filaire's cables that rest is
+the shape `filaire:restShape` names; the tests check it to a thousandth of a degree. A joint's
 limits count from that same value, without the target: the spring of a coin holder's clip would rest
 6.9° below the clip's stop, which is what presses it on a cell, and the empty holder's clip stays on
 the stop.

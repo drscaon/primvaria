@@ -79,15 +79,17 @@ true
     assert "1 examples work, 0 fail, 2 not run" in out
 
 
-def test_a_line_that_takes_minutes_says_so(tmp_path, capsys):
+def test_a_line_that_takes_minutes_says_so(tmp_path, capsys, monkeypatch):
     slow = page(tmp_path, "~~~bash\nsleep 0.3        # settles, about 2 minutes\n~~~\n")
     assert run_examples.main([str(slow)]) == 0
     assert "not run: about 2 minutes" in capsys.readouterr().out
     assert run_examples.main(["--slow", "--patience", "0.1", str(slow)]) == 0
     assert "1 examples work" in capsys.readouterr().out
     silent = page(tmp_path, "~~~bash\nsleep 0.3        # settles\n~~~\n")
-    assert run_examples.main(["--patience", "0.1", str(silent)]) == 1
-    assert "say so on its line" in capsys.readouterr().out
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert run_examples.main(["--patience", "0.1", str(silent)]) == 0  # a slow machine stops no release
+    printed = capsys.readouterr().out
+    assert "say so on its line" in printed and f"::warning file={silent},line=2::" in printed
 
 
 def test_the_extras_of_an_install_line_exist(tmp_path, capsys):

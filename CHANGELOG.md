@@ -9,8 +9,11 @@ pre-release versions.
 
 ### Added
 
-- **Primvaria in Isaac Lab**, on a CPU and without Isaac Sim. `primvaria split OUT INPUT...` writes one small file per asset of a pack, with its engine layers, and says which can share a batch; `examples/isaaclab/batch.py` drops a different cable, nut or grain in each environment. docs/isaaclab.md, with the settings small parts need. Checked with Isaac Lab 3.1.0: all 30 cable presets and 22 of 25 grain presets, fasteners, pins, pegs, cells and holders rest; CI runs a batch of nuts and one of cables on each commit (docs/trials/isaaclab-cpu.md).
+- **Primvaria in Isaac Lab**, on a CPU and without Isaac Sim. `primvaria split INPUT... --out DIR` writes one small file per asset of a pack, with its engine layers, and says which can share a batch; `examples/isaaclab/batch.py` drops a different cable, nut or grain in each environment. docs/isaaclab.md, with the settings small parts need. Checked with Isaac Lab 3.1.0: all 30 cable presets and 22 of 25 grain presets, fasteners, pins, pegs, cells and holders rest; CI runs a batch of nuts and one of cables on each commit (docs/trials/isaaclab-cpu.md).
 - **PhysX is an engine of the matrix.** The physics engine of Isaac Sim is open source and runs rigid bodies on a CPU: `scripts/physx_sdk/build.sh` builds it, and `scripts/physx_check.py` runs every preset in it from its PhysX layer, with the rules of NVIDIA's own importer. All rest at 1/120 s, cables bend as their statics say, nuts turn on their screws, pins, pegs and 27 plugs go in, also 0.2 mm and 1 degree off their line, the latches of RJ45, SATA, DisplayPort and LC hold their rated pull, batteries stay seated. CI does it on a sample on each commit and on everything before a release. What it found, and what was fixed for it in the generators: docs/trials/physx-sdk-cpu.md. Isaac Sim itself is not run.
+- `primvaria compose INPUT... --out FILE` names the stage to write, as the other commands do. The order `primvaria compose OUT INPUT...` keeps working, but no longer over a generated file, which it replaced: the command stops and asks for `--out`.
+- **A panel instead of a form in the Colab notebooks.** Choose a group, then a family, then an asset: each menu lists only what goes with the one above it, and the options are those of the asset (a finish for a screw, a fabric for a towel, no coil for a wide flat cable). One button generates, another draws again with the next seed, a third downloads. The 3D view looks at a plug or a part from close; the table has one column per asset, what differs first; under it, the same request in Python and as a command. One notebook, opened on its group from each generator's page. In Jupyter: `from primvaria.notebook import panel`, with `pip install "primvaria[notebook]"`.
+- `primvaria.describe` gives the presets by family with a name to read (`families`) and what varies (`aspects`).
 
 ### Changed
 
@@ -20,15 +23,21 @@ pre-release versions.
 - Generators released: filaire 0.12.0b2; primvaria requires them.
 - Generators released: granulaire 0.11.0b1, quincaillerie 0.11.0b1; primvaria requires them.
 - Generators released: filaire 0.12.0b3; primvaria requires them.
+- Generators released: granulaire 0.11.0b2; primvaria requires them.
+- Generators released: maillage 0.8.0b3; primvaria requires them.
+- Generators released: filaire 0.12.0b4; primvaria requires them.
+- New logo, shared by the five projects: a graduated ring that holds what each project makes, in 3D in the READMEs and on the website, flat for small sizes. `docs/images/logo.svg` and `logo-dark.svg` keep their names, so the pages already on PyPI show it too.
 
 ### Fixed
 
+- `primvaria.generate` takes every option of the generators' commands. `no_physics=True`, which its documentation gave as an example, was refused, as were `no_vary`, `no_scene` and the `length` of a cable; `with` needed a dictionary, and is now `with_`.
 - `primvaria compose` does not take the assets of a pack's SimReady export (`simready/`) for assets of the pack.
 - `examples/isaaclab/batch.py` is one file: it needed `ground.usda` beside it, which the link on docs/isaaclab.md did not give. It also reads `*` itself, for Windows' shells, and names a file that does not exist.
 
 ### Documentation
 
 - docs/isaaclab.md: how to take what the page needs from GitHub until it is released.
+- README, docs/usage.md and the home page say that `primvaria split` comes with 0.12, and what to install with uv until 1.0.0: `uv pip install primvaria` takes primvaria 0.9.0b2 with Maillage 0.7.0.
 - The examples of the pages run as they are, in the order of the page, from an empty folder. `primvaria compose` was shown with a folder that nothing writes (README, docs/usage.md and the home page), the SimReady page did not install `usd-core`, docs/mjcf.md used a scene and a pack it had not made, and the home page ran `batch.py`, which pip does not install. `scripts/run_examples.py` runs them, for the four generators too, in CI.
 - docs/releases.md: the beta and nightly channels install with `"primvaria>=0b0"` instead of `--pre`, which also takes the betas of SciPy and NumPy.
 - The README opens on the connectors that latch, turn and let go, no longer on a 3 MB animation.

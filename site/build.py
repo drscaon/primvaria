@@ -45,6 +45,13 @@ RAW = "https://raw.githubusercontent.com/drscaon"
 WIDTH, HEIGHT = 1200, 675
 STATIC = (
     "favicon.svg",
+    "logo.svg",
+    "logo-dark.svg",
+    "emblem.webp",
+    "sign-filaire.svg",
+    "sign-quincaillerie.svg",
+    "sign-granulaire.svg",
+    "sign-maillage.svg",
     "social_preview.png",
     "logo.png",
     "robots.txt",

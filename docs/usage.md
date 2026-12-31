@@ -17,6 +17,9 @@ pip install "primvaria[blender]"  # + Blender as a Python module (Python 3.13 on
 
 Python 3.11 to 3.14. Only one generator? Install it alone: `pip install granulaire`.
 
+With uv, name Maillage too until 1.0.0: `uv pip install primvaria "maillage>=0b0"`. It is the
+only one with a stable release, and uv, unlike pip, would keep to it and take an older primvaria.
+
 | Extra | Adds |
 |---|---|
 | `render` | previews and renders (matplotlib, Pillow) |
@@ -31,8 +34,8 @@ Python 3.11 to 3.14. Only one generator? Install it alone: `pip install granulai
 |---|---|
 | `primvaria list` | the generators of the suite and their installed versions |
 | `primvaria <generator> ...` | that generator's own command line: `primvaria granulaire generate --preset beach_sand` is `granulaire generate --preset beach_sand` |
-| `primvaria compose OUT INPUT...` | one OpenUSD stage with the assets of generator outputs, on the shared ground (below) |
-| `primvaria split OUT INPUT...` | one small file per asset of generator outputs, for a batch of environments ([Isaac Lab](isaaclab.md)) |
+| `primvaria compose OUT INPUT...` | one OpenUSD stage with the assets of generator outputs, on the shared ground (below); from 0.12 also `primvaria compose INPUT... --out OUT` |
+| `primvaria split INPUT... --out DIR` | one small file per asset of generator outputs, for a batch of environments ([Isaac Lab](isaaclab.md)); from 0.12 |
 | `primvaria mjcf INPUT...` | the MuJoCo model (MJCF) of generated files ([MuJoCo export](mjcf.md)) |
 
 ```bash
@@ -42,8 +45,8 @@ primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
 primvaria compose scene.usda output/             # everything under output/, in one scene
-primvaria split assets/usb_c output/usb_c
-primvaria mjcf scene.usda -o scene.xml
+primvaria split output/usb_c --out assets        # from 0.12
+primvaria mjcf scene.usda --out scene.xml
 ```
 
 Pebbles, not sand: MuJoCo refuses a grain of sand at real scale
@@ -65,6 +68,7 @@ instead of the scene.
 
 | Option | Default | Effect |
 |---|---|---|
+| `--out OUT` | the first path given | from 0.12: the scene to write, named as in the other commands. The order `OUT INPUT...` keeps working |
 | `--limit N` | every asset | at most N assets from each file |
 | `--gap M` | 0.05 | space between assets, m |
 | `--width M` | 2 | width of a row of assets, m |
@@ -73,14 +77,15 @@ instead of the scene.
 
 ## One file per asset
 
-`primvaria split OUT INPUT...` does the opposite: for each asset it writes a small file,
-`OUT/<asset>.usda`, that references the asset in its pack and puts it at the origin, with the
+`primvaria split INPUT... --out DIR` does the opposite: for each asset it writes a small file,
+`DIR/<asset>.usda`, that references the asset in its pack and puts it at the origin, with the
 asset's engine layers beside it (`<asset>_newton.usda`, `<asset>_physx.usda`). It copies no
 geometry, so keep the packs. It also says which assets have as many bodies, joints and
 colliders: those can share a batch of environments in [Isaac Lab](isaaclab.md).
 
 | Option | Default | Effect |
 |---|---|---|
+| `--out DIR` | needed | the folder to write the files in |
 | `--limit N` | every asset | at most N assets from each file |
 | `--engines LIST` | `physx,omniphysics,newton` | the engine layers written beside each file, from the asset's own, comma-separated, or `none` |
 
@@ -97,16 +102,18 @@ result.files  # the OpenUSD files written, in out/usb_c/
 result.instances  # one row per asset: what was drawn and what was measured
 
 primvaria.generate("quincaillerie", "ISO4762_M8x30", count=10, usdz=True)
+primvaria.generate("filaire", "ethernet", count=2, length=0.5, no_vary="color")
 primvaria.generate("granulaire", "rice", count=5, simready=True, author="Me", license="CC-BY-4.0")
 primvaria.options("granulaire")  # the options a generator takes
-primvaria.describe("quincaillerie")  # presets, count, each option's type, default and choices
+primvaria.describe("quincaillerie")  # presets by family, count, aspects, options with their choices
 ```
 
 `preset` is the generator's preset (`rice`, `napkin`, `usb_c`), or for Quincaillerie the asset's
 name as its catalogue gives it (`ISO4762_M8x30`, `ISO4032_M8`, `Cell_AA`). `count` is the number
 of distinct assets drawn (Granulaire's grain shapes). The other options are the generator's own,
 by their command-line name (`engines="newton"`, `usdz=True`, `simready=True`,
-`no_physics=True`); one it does not take is refused with the ones it does. The function calls
+`no_physics=True`, `no_vary="color,ends"`; `with_="nut,washer"` for `--with`, a word Python keeps
+for itself); one it does not take is refused with the ones it does. The function calls
 the generator's own command line, so it behaves exactly as the command does. Each generator can
 also be imported directly (`from granulaire import generate_scene, write_outputs`).
 
@@ -115,5 +122,13 @@ The MuJoCo export from Python: `primvaria.mjcf.to_mjcf(stage)` returns the MJCF 
 
 ## Try without installing
 
-The [Colab notebooks](https://github.com/drscaon/primvaria/tree/main/notebooks) generate, show
-in 3D and download any asset of the four generators, MJCF included.
+The [Colab notebook](https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_primvaria.ipynb)
+opens a panel on a free machine: choose a group, a family and an asset, and it generates the
+variations, shows them in 3D with their values, and gives the pack to download, MuJoCo model included.
+The same panel in your own Jupyter, with `pip install "primvaria[notebook]"`:
+
+```python
+from primvaria.notebook import panel
+
+app = panel()  # or panel("granulaire"); app.result is the last pack
+```

@@ -15,7 +15,8 @@ What does not run:
   installed already. Their extras must exist (``pip install "maillage[render]"``);
 * a block after the comment ``<!-- not run: REASON -->``, which readers do not see;
 * without ``--slow``, a line whose own comment says how long it takes: ``# about 4 minutes``. A line that
-  takes more than two minutes without saying so is an error: whoever copies it should know.
+  takes more than two minutes without saying so gets a warning: whoever copies it should know. It is no
+  failure, as one of GitHub's machines can take three times as long as another.
 
 ``--replace OLD=NEW`` runs a line with other words than the page's: a program of another environment, a
 file of this checkout instead of the one on GitHub. ``--python`` runs the python blocks elsewhere.
@@ -44,7 +45,7 @@ SETUP = re.compile(
 )
 NOT_RUN = re.compile(r"<!--\s*not run:\s*((?:(?!-->).)+?)\s*-->\s*$", re.S)
 MINUTES = re.compile(r"\s#.*\b(about (?:an hour|half an hour|an? minute|[\d.]+ minutes))")
-PATIENCE = 120  # s: a line that takes longer must say so
+PATIENCE = 120  # s: a line that takes longer should say so
 TIMEOUT = 3600  # s
 
 
@@ -147,9 +148,12 @@ def check(example: Example, folder: Path, args) -> tuple[str, str]:
     if code != 0:
         end = printed.strip().split("\n")[-15:]
         return f"FAIL {seconds:6.1f} s", "\n".join([*end, f"exit code {code}"])
+    note = ""
     if seconds > args.patience and not example.slow:
-        return f"FAIL {seconds:6.1f} s", "takes minutes: say so on its line, '# about N minutes'"
-    return f"ok   {seconds:6.1f} s", ""
+        note = "takes minutes: say so on its line, '# about N minutes'"
+        if "GITHUB_ACTIONS" in os.environ:  # shown on the run's page, and beside the line in a pull request
+            print(f"::warning file={example.page},line={example.line}::{note}", flush=True)
+    return f"ok   {seconds:6.1f} s", note
 
 
 def main(argv: list[str] | None = None) -> int:
