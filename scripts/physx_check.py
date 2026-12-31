@@ -18,7 +18,7 @@ At 1/120 s, a step robots are simulated with:
   round one may roll on (UsdPhysics has no rolling resistance), at most 10 cm, but not up or down;
 - cables: every segment starts within 0.1 mm of where the file puts it (PhysX moves a cable by its
   joint angles, which the PhysX layer gives), and 4 s after a drop from 5 cm every pose is finite,
-  above the ground and at rest, or creeping: a stiff cable laid in a coil is straight at rest and
+  above the ground and at rest, or creeping: a stiff cable laid in a curve is straight at rest and
   opens for some seconds more, at most 3 cm in half a second;
 - a composed scene (`primvaria compose`): its rigid bodies and cables, the same way. Its cloth is left
   out: PhysX simulates cloth on a GPU only;
@@ -59,7 +59,7 @@ HZ, NUT_HZ = 120, 240
 SECONDS = {"rigid": 2.0, "cable": 4.0, "scene": 4.0}
 DROP = 0.05  # m
 AT_REST = 10.0  # mm in the last half second: a flat stone may tremble in place on a box
-CREEPING = 30.0  # the same for cables, which open slowly when they were laid in a coil
+CREEPING = 30.0  # the same for cables, which open slowly when they were laid in a curve
 ROLLING = 100.0  # and for parts: pins, pegs and cells are round
 UP_OR_DOWN = 5.0  # mm in the last half second, for all
 BELOW = -0.01  # mm: how far below the ground a centre of mass may be
