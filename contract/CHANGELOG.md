@@ -6,14 +6,14 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the projec
 
 ## [Unreleased]
 
-## [1.0.0] - 2027-01-06
+## [1.0.0] - 2027-01-08
 
 First stable version. The contract is version 1, no longer a candidate; its rules are the ones of 0.7.0b1, but for the thickness of the shared ground.
 
 ### Added
 
 - `testing.golden` compares every asset a generator can make with stored values, before a release: `"every"` in the generator's `tests/golden/cases.json` gives the command line and the names, `tests/golden/every.json` holds the values. A change in any preset is then seen before it goes out, not only in the chosen cases.
-- `simready`: an exported asset carries what the pack's PhysX layer holds (`<file>_physx.usda`: solver iterations, contact offsets, joint armature, the angles a coiled cable starts from), in the variant set `PhysX` that SimReady defines, `Disabled` by default as the profile asks, with the payload `runnables/physics/physx.usda` and its entry in the layer's metadata. Without it a cable flew apart in PhysX within a tenth of a second, 5 of 7 tried; with `PhysX` set to `Enabled` all rest. Passes NVIDIA's validator, the profile's optional PhysX part included. A pack without a PhysX layer gives the asset it gave before.
+- `simready`: an exported asset carries what the pack's PhysX layer holds (`<file>_physx.usda`: solver iterations, contact offsets, joint armature, the angles a slack cable starts from), in the variant set `PhysX` that SimReady defines, `Disabled` by default as the profile asks, with the payload `runnables/physics/physx.usda` and its entry in the layer's metadata. Without it a cable flew apart in PhysX within a tenth of a second, 5 of 7 tried; with `PhysX` set to `Enabled` all rest. Passes NVIDIA's validator, the profile's optional PhysX part included. A pack without a PhysX layer gives the asset it gave before.
 
 ### Changed
 
