@@ -11,6 +11,14 @@ pre-release versions.
 
 First stable version of the suite. The same version, preset, seed and options give the same drawn and measured values on every platform, and primvaria 1.x keeps them: it requires the four generators from 1.0.0 on and below 2 ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)).
 
+### Highlights of the betas
+
+- Isaac Lab on a CPU: a different cable, nut or grain in each environment.
+- PhysX joins MuJoCo, Newton and Blender in the engine matrix.
+- `primvaria mjcf`: the MuJoCo model of generated files and scenes.
+- Connectors that latch, turn and let go, and accept a plug a little off its line.
+- The same seed gives the same grain on every processor.
+
 ### Added
 
 - **Primvaria in Isaac Lab**, on a CPU and without Isaac Sim. `primvaria split INPUT... --out DIR` writes one small file per asset of a pack, with its engine layers, and says which can share a batch; `examples/isaaclab/batch.py` drops a different cable, nut or grain in each environment. docs/isaaclab.md, with the settings small parts need. Checked with Isaac Lab 3.1.0: all 30 cable presets and 22 of 25 grain presets, fasteners, pins, pegs, cells and holders rest; CI runs a batch of nuts and one of cables on each commit (docs/trials/isaaclab-cpu.md).
@@ -21,6 +29,7 @@ First stable version of the suite. The same version, preset, seed and options gi
 
 - Files follow version 1 of the OpenUSD contract, no longer a candidate, and state it (`primvaria:contract = "1"`); its rules are the same. `primvaria compose` reports an asset written by a beta and says to generate it again.
 - Requires primvaria-contract and the four generators at 1.0.0 or later, below 2.
+- The ground of a composed scene is 25 cm thick instead of 2 cm, its top still at z = 0 (primvaria-contract 1.0.0): a falling part no longer passes through it in engines without continuous collision.
 - The Colab notebooks install the last stable release from PyPI, as `pip install primvaria` does, and say so when an asset of their menu only comes with the next one.
 - The SimReady check in CI also requires what the profile asks for PhysX, optional in it, of every exported asset that has a `PhysX` variant.
 
