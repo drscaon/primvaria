@@ -22,7 +22,7 @@
       <li><b>Connectors that move as the real ones do.</b> Latches, nuts and sleeves are bodies of their own, on joints with springs, in the OpenUSD file itself, not in a simulation script. An RJ45 plug latches and holds the 89 N its latch is rated for, a DisplayPort plug the 49 N of its datasheet, and both let go when pressed. And no two cables are alike: spring forces, fits, openings and extraction forces are drawn per cable within their published ranges, and written into the file.</li>
       <li><b>Male and female, with what they plug into.</b> 30 presets and 35 connector families so far, and growing: USB-C, HDMI, DisplayPort, SATA, M12, BNC with its bayonet lock, FC, LC, SC and ST fibre, the battery and servo leads of robots and drones, coiled cords.</li>
       <li><b>Clearances you can trust.</b> The gap between plug and receptacle comes from published dimensions where they exist (USB-C, USB-A, HDMI, 3.5 mm jack) and is an estimate, said as such, elsewhere. It varies per cable and is recorded with it.</li>
-      <li><b>Checked in engines.</b> Drop, sag, coil, insertion and bayonet lock in MuJoCo, and the eight articulated connectors latched, pulled and released: latches (RJ45, DisplayPort, SATA, LC, SC), nuts and sleeves (FC, ST, BNC). Drop in Blender. The <a href="/engines/">engine matrix</a> says what is not tested yet.</li>
+      <li><b>Checked in MuJoCo, Isaac Lab, PhysX and Blender.</b> Every preset is dropped in all four, in <a href="/isaaclab/">Isaac Lab</a> with a different cable in each environment. Plugs go into their sockets and cables bend as their stiffness says, in MuJoCo, in PhysX and in the Newton solver Isaac Lab uses. The eight articulated connectors are latched, pulled and released in MuJoCo: latches (RJ45, DisplayPort, SATA, LC, SC), nuts and sleeves (FC, ST, BNC); four of the latches in PhysX as well. The <a href="/engines/">engine matrix</a> says what is not tested yet.</li>
     </ul>
     <div class="install">
       <a class="btn" href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_filaire.ipynb">Try Filaire in Colab</a>
@@ -139,7 +139,7 @@ spawn = sim_utils.MultiUsdFileCfg(
 
 <section id="engines"><div class="wrap">
   <h2>Tested where it says, and nowhere else</h2>
-  <p class="lede" style="margin-top:0">Every preset is checked by OpenUSD's validators, in MuJoCo, in Isaac Lab, in PhysX and in Blender, from the file, all on a CPU. Isaac Sim itself, which needs an RTX GPU, has not been run. The <a href="/engines/">engine matrix</a> says where each generator stands in each engine, and the <a href="/contract/">OpenUSD contract</a> says what every file holds: identity, semantic labels for segmentation, drawn and measured values, and engine data kept in a layer beside the file.</p>
+  <p class="lede" style="margin-top:0">Every preset is checked by OpenUSD's validators, in MuJoCo and in Blender, and all but the cloth in PhysX. Isaac Lab has run every cable, every grain and a selection of the hardware, a different one in each environment. All of it from the file, on a CPU. Isaac Sim itself, which needs an RTX GPU, has not been run. The <a href="/engines/">engine matrix</a> says where each generator stands in each engine, and the <a href="/contract/">OpenUSD contract</a> says what every file holds: identity, semantic labels for segmentation, drawn and measured values, and engine data kept in a layer beside the file.</p>
 </div></section>
 
 <section id="install"><div class="wrap">

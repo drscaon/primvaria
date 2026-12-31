@@ -34,8 +34,9 @@ Every output is **OpenUSD** with standard `UsdPhysics` schemas and nothing
 specific to an engine; what only **NVIDIA Omniverse and Isaac Sim** read
 (PhysX settings, OmniPhysics deformables) is a layer over each file: one file format for
 Blender, usdview, Omniverse and the other OpenUSD-aware tools, read back into
-MuJoCo for the checks. Each generator's README says in which engines its
-assets have been tested so far. Everything can run on CPU.
+MuJoCo, Isaac Lab, PhysX and Blender for the checks. Each generator's README
+says in which engines its assets have been tested so far. Everything can run on
+CPU.
 
 For Isaac Lab, `primvaria split` writes one file per asset: a different cable,
 nut or grain in each environment, on a CPU and without Isaac Sim
@@ -57,9 +58,9 @@ Latin for "diverse things".
 
 | | Generator | Assets | Physics |
 |---|---|---|---|
-| ![Filaire](https://raw.githubusercontent.com/drscaon/filaire/main/docs/images/hero.jpg) | [**Filaire**](https://github.com/drscaon/filaire) | standard cables, BNC coaxial leads, robot and drone leads (servo, battery, balance, jumper) with male and female connectors and the receptacles they plug into | rigid-segment chains with joints; connectors with latches, nuts and sleeves on their own joints; drop, sag, insertion, bayonet-lock, latching, screwing and coupling tests in MuJoCo, drop in Blender |
-| ![Quincaillerie](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/fasteners.jpg) | [**Quincaillerie**](https://github.com/drscaon/quincaillerie) | metric screws, nuts and washers with modelled threads; dowel pins and their blocks; battery cells and their holders | rigid bodies, springs and clips; drop, screwing and insertion tests in MuJoCo and Blender |
-| ![Granulaire](https://raw.githubusercontent.com/drscaon/granulaire/main/docs/images/moisture_gallery.png) | [**Granulaire**](https://github.com/drscaon/granulaire) | sand, gravel, pebbles, seeds, fruit, pellets, packing peanuts; measured shapes, masses and moisture | rigid bodies, pile test in Blender and MuJoCo; deformables for OmniPhysics |
+| ![Filaire](https://raw.githubusercontent.com/drscaon/filaire/main/docs/images/hero.jpg) | [**Filaire**](https://github.com/drscaon/filaire) | standard cables, BNC coaxial leads, robot and drone leads (servo, battery, balance, jumper) with male and female connectors and the receptacles they plug into | rigid-segment chains with joints; connectors with latches, nuts and sleeves on their own joints; drop, sag, insertion, bayonet-lock, latching, screwing and coupling tests in MuJoCo; drop, sag, insertion and latching in PhysX; drops in Isaac Lab and Blender |
+| ![Quincaillerie](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/fasteners.jpg) | [**Quincaillerie**](https://github.com/drscaon/quincaillerie) | metric screws, nuts and washers with modelled threads; dowel pins and their blocks; battery cells and their holders | rigid bodies, springs and clips; drop, screwing and insertion tests in MuJoCo and PhysX, drops in Isaac Lab, drops and assemblies in Blender |
+| ![Granulaire](https://raw.githubusercontent.com/drscaon/granulaire/main/docs/images/moisture_gallery.png) | [**Granulaire**](https://github.com/drscaon/granulaire) | sand, gravel, pebbles, seeds, fruit, pellets, packing peanuts; measured shapes, masses and moisture | rigid bodies; pile test in MuJoCo and Blender, settling in Isaac Lab and PhysX; deformables for OmniPhysics |
 | ![Maillage](https://raw.githubusercontent.com/drscaon/maillage/main/docs/images/blender_drape.jpg) | [**Maillage**](https://github.com/drscaon/maillage) | towels, napkins, tablecloths, sheets, scarves, flags; real sizes, fabrics and masses | cloth meshes with engine-neutral stiffness; drape test in Blender and MuJoCo; OmniPhysics surface deformables |
 
 Each generator is its own package, released on its own schedule. Primvaria
@@ -81,11 +82,14 @@ OpenUSD file alone.
 | Quincaillerie | tested | tested: drop, screwing, jam, insertion | tested: a different part in each environment | tested: drop, nuts turned on screws, pins and pegs in their holes, seated cells | tested: mass, drop | tested: drop, assemblies (add-on) | n/a | tested: --simready |
 <!-- engines:end -->
 
-Isaac Lab, PhysX and Newton run in this repository's CI, all on CPU, from the
-layer each file has for its engine (`<file>_newton.usda`, `<file>_physx.usda`):
-what that engine cannot guess from standard `UsdPhysics`. What was run and what
-was found: [Isaac Lab](https://github.com/drscaon/primvaria/blob/main/docs/trials/isaaclab-cpu.md),
-[PhysX](https://github.com/drscaon/primvaria/blob/main/docs/trials/physx-sdk-cpu.md), [Newton](https://github.com/drscaon/primvaria/blob/main/docs/trials/newton-cpu.md).
+PhysX and Newton run in this repository's CI the same way. Isaac Lab runs there
+on the two examples of its page; what the table says of it was run by hand. All
+on CPU, from the layer each file has for its engine (`<file>_newton.usda`,
+`<file>_physx.usda`): what that engine cannot guess from standard `UsdPhysics`.
+What was run and what was found:
+[Isaac Lab](https://github.com/drscaon/primvaria/blob/main/docs/trials/isaaclab-cpu.md),
+[PhysX](https://github.com/drscaon/primvaria/blob/main/docs/trials/physx-sdk-cpu.md),
+[Newton](https://github.com/drscaon/primvaria/blob/main/docs/trials/newton-cpu.md).
 
 **Isaac Sim itself has not been run**: it needs an NVIDIA RTX GPU. PhysX is its
 physics engine, built here from its open source.

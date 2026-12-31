@@ -518,8 +518,8 @@ def build(out: Path, source: Source) -> dict[str, str]:
         jsonld,
         "/",
         "Primvaria · OpenUSD asset generators for robot simulation",
-        "Open-source OpenUSD asset generators for robot simulation: grains, cloth, cables and hardware, "
-        "every instance different, tested in Blender and MuJoCo.",
+        "Open-source OpenUSD assets for robot simulation: cables, hardware, grains and cloth, every "
+        "one different, tested in MuJoCo, Isaac Lab, PhysX and Blender.",
         home,
         notes["primvaria"],
     )
@@ -551,8 +551,8 @@ def build(out: Path, source: Source) -> dict[str, str]:
         jsonld,
         "/engines/",
         "Engine matrix · Primvaria",
-        "Where each Primvaria generator stands in each engine: OpenUSD validators, Blender, MuJoCo, "
-        "Newton, Isaac Sim.",
+        "Where each Primvaria generator stands in MuJoCo, Isaac Lab, PhysX, Newton and Blender, and "
+        "with OpenUSD's validators.",
         (HERE / "pages" / "engines.html").read_text(encoding="utf-8"),
         notes["primvaria"],
     )
