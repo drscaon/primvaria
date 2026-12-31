@@ -74,7 +74,7 @@ def test_a_wide_flat_cable_is_not_offered_coiled(panel):
     assert "coil" in layouts(panel) and not panel.note.value
     panel.shown["layout"].value = "coil"
     panel.asset.value = "sata_data"
-    assert "coil" not in layouts(panel) and panel.shown["layout"].value is None
+    assert "coil" not in layouts(panel) and panel.shown["layout"].value == ""
     assert not panel.note.value  # no length would do
 
 
@@ -85,10 +85,32 @@ def test_a_cable_too_short_is_not_offered_coiled(panel):
     panel.shown["layout"].value = "coil"
     for length in (0.3, "preset"):
         panel.shown["length"].value = length
-        assert "coil" not in layouts(panel) and panel.shown["layout"].value is None
+        assert "coil" not in layouts(panel) and panel.shown["layout"].value == ""
         assert "coiled from" in panel.note.value
     panel.shown["length"].value = 1.0
     assert "coil" in layouts(panel) and not panel.note.value
+
+
+@pytest.mark.parametrize(
+    ("group", "family", "asset"),
+    [
+        ("filaire", "Data", "usb_c"),
+        ("quincaillerie", "Socket head cap screws (ISO 4762)", "ISO4762_M8x30"),
+        ("maillage", "Table", "napkin"),
+    ],
+)
+def test_a_menu_put_back_to_its_first_choice_shows_it(panel, group, family, asset):
+    """None would leave the menu empty on the page: ipywidgets reads it as nothing chosen."""
+    choose(panel, group, family, asset)
+    asked = panel.request()
+    menus = [field for field in panel.shown.values() if hasattr(field, "options")]
+    assert menus
+    for menu in menus:
+        chosen = menu.index
+        menu.index = len(menu.options) - 1  # as the page does
+        menu.index = chosen
+        assert menu.index == chosen
+    assert panel.request() == asked
 
 
 def test_a_length_that_the_next_cable_does_not_offer_is_left(panel):

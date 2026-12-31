@@ -57,6 +57,8 @@ FITS = {
     "cell": ("holder", "With its holder"),
     "holder": ("cell", "With its cell"),
 }
+# "" stands for None, the generator's own choice, in a menu: ipywidgets shows an empty menu for None
+OWN = ""
 # aspects that a menu of the panel already holds or draws
 IN_A_MENU = {"filaire": {"length", "layout"}, "quincaillerie": {"defect"}, "maillage": {"fabric"}}
 SHOWN = 8  # assets in the table
@@ -224,7 +226,7 @@ class Panel:
     def _filaire_fields(self) -> dict:
         length = self._menu("Length", [("1 m", 1.0)], 1.0)
         length.observe(self._chosen_length, "value")
-        return {"length": length, "layout": self._menu("Layout", [("drawn", None)], None)}
+        return {"length": length, "layout": self._menu("Layout", [("drawn", OWN)], OWN)}
 
     def _filaire_takes(self, preset: str, fields: dict) -> list[str]:
         sold = importlib.import_module("filaire").PRESETS[preset]["lengths"]
@@ -240,7 +242,7 @@ class Panel:
 
     def _offer_layouts(self, preset: str, fields: dict) -> None:
         """A cable is offered coiled when it is long enough for it, and never when it is wide and flat."""
-        layouts = [("drawn", None), ("straight", "straight"), ("slack", "slack")]
+        layouts = [("drawn", OWN), ("straight", "straight"), ("slack", "slack")]
         self.note.value = ""
         length, shortest = fields["length"].value, _shortest_coil(preset)
         if length == "preset":
@@ -258,10 +260,10 @@ class Panel:
         finishes = [(f.replace("_", ", ", 1), f) for f in options["finish"]["choices"]]
         classes = [(c, c) for c in options["property_class"]["choices"] if c != "12.9"]
         return {
-            "part_length": self._menu("Length", [("", None)], None),
+            "part_length": self._menu("Length", [("", OWN)], OWN),
             "hole": self._menu("Hole", [(c, c) for c in options["hole_class"]["choices"]], "F8"),
-            "property_class": self._menu("Class", [("12.9", None), *classes], None),
-            "finish": self._menu("Finish", [("the usual one", None), *finishes], None),
+            "property_class": self._menu("Class", [("12.9", OWN), *classes], OWN),
+            "finish": self._menu("Finish", [("the usual one", OWN), *finishes], OWN),
             "defect_rate": self.w.FloatSlider(
                 description="Defects",
                 min=0,
@@ -302,7 +304,7 @@ class Panel:
     def _maillage_fields(self) -> dict:
         fabrics = importlib.import_module("maillage").FABRICS
         choices = [(f["label"], name) for name, f in fabrics.items()]
-        return {"fabric": self._menu("Fabric", [("drawn, the usual ones", None), *choices], None)}
+        return {"fabric": self._menu("Fabric", [("drawn, the usual ones", OWN), *choices], OWN)}
 
     def _maillage_takes(self, preset: str, fields: dict) -> list[str]:
         return ["fabric"]
@@ -322,7 +324,7 @@ class Panel:
         generator, preset = self.group.value, self.asset.value
         options, described = {}, self.described[generator]["options"]
         for name, field in self.shown.items():
-            value = field.value
+            value = None if field.value == OWN else field.value
             if name == "part_length":
                 preset = f"{preset.partition('x')[0]}x{value:g}"
             elif name == "hole":
@@ -439,7 +441,7 @@ class Panel:
         some = f"{SHOWN} of the {len(rows)} assets; instances.csv, in the pack, has them all. "
         return "\n".join(
             [
-                _viewer(glb),
+                _viewer(glb, [row["name"] for row in rows if row.get("variation:layout") == "coil"]),
                 f"<small>{some if len(rows) > SHOWN else ''}What differs from one asset to the next comes "
                 "first.</small>",
                 _table(rows[:SHOWN], images),
@@ -455,9 +457,10 @@ def _data(path: Path, kind: str) -> str:
     return f"data:{kind};base64,{base64.b64encode(path.read_bytes()).decode()}"
 
 
-def _places(glb: Path) -> list[tuple[str, list[float], float]]:
+def _places(glb: Path, coiled: list[str]) -> list[tuple[str, list[float], float]]:
     """Where the 3D view can look from close: (name, centre, distance of the camera), in m. Each asset,
-    and of a cable its ends: a metre of cable is a line, its plugs are what there is to see."""
+    and of a cable its ends: a metre of cable is a line, its plugs are what there is to see, unless it
+    is coiled."""
     import numpy as np
     import trimesh
 
@@ -469,6 +472,8 @@ def _places(glb: Path) -> list[tuple[str, list[float], float]]:
         _, scope, *path = node.strip("/").split("/")
         name = scope if scope not in ("Cables", "Sockets", "Grains", "Cloths") else path.pop(0)
         if scope == "Cables":
+            if name in coiled:
+                boxes.setdefault(name, []).append(corners)
             if not path[0].startswith("End_"):
                 continue
             name = f"{name}, end {path[0][-1]}"
@@ -478,21 +483,23 @@ def _places(glb: Path) -> list[tuple[str, list[float], float]]:
             name = "together"
         boxes.setdefault(name, []).append(corners)
     found = []
-    for name in sorted(boxes, key=lambda name: (name.endswith("socket"), name))[:SHOWN]:
+    for name in sorted(boxes, key=lambda name: (name.endswith("socket"), name))[: 2 * SHOWN]:
         corners = np.concatenate(boxes[name])
         lo, hi = corners.min(0), corners.max(0)
         found.append((name, ((lo + hi) / 2).tolist(), 2.1 * float(np.linalg.norm(hi - lo))))
     return found
 
 
-def _viewer(glb: Path | None) -> str:
-    """The pack in 3D, in a page of its own: a script in a widget's text would not run."""
+def _viewer(glb: Path | None, coiled: list[str] = ()) -> str:
+    """The pack in 3D, in a page of its own: a script in a widget's text would not run. ``coiled``: the
+    names of the cables that lie coiled."""
     if glb is None or glb.stat().st_size > LARGEST_VIEW:
         return "<small>This pack is too large for the 3D view; the images below show its assets.</small>"
     looks = [("the pack", "auto auto auto", "30deg 65deg 105%")]
-    for name, centre, away in _places(glb):
+    for name, centre, away in _places(glb, coiled):
         looks.append((name, " ".join(f"{x:.5f}m" for x in centre), f"30deg 65deg {away:.5f}m"))
-    first = 1 if len(looks) > 1 and "end" in looks[1][0] else 0  # a plug, rather than long thin cables
+    opens = [i for i, look in enumerate(looks) if look[0] in coiled or ", end " in look[0]]
+    first = opens[0] if opens else 0  # a coil or a plug, rather than long thin cables
     buttons = "".join(
         f'<button data-target="{target}" data-orbit="{orbit}">{html.escape(name)}</button>'
         for name, target, orbit in looks
@@ -500,7 +507,7 @@ def _viewer(glb: Path | None) -> str:
     page = f"""<!doctype html><style>
 html,body{{margin:0;height:100%;font:12px sans-serif}}
 model-viewer{{width:100%;height:100%;background:linear-gradient(#e6eaed,#b4bcc4)}}
-div{{position:absolute;left:6px;right:6px;bottom:6px}}
+div{{position:absolute;left:0;right:0;bottom:0;padding:4px;overflow-x:auto;white-space:nowrap}}
 button{{margin:2px;padding:3px 9px;border:1px solid #bbb;border-radius:12px;background:#fff;color:#333}}
 button.on{{background:#333;color:#fff}}
 </style><script type="module" src="{VIEWER}"></script>
