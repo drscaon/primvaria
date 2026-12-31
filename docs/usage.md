@@ -45,7 +45,7 @@ primvaria maillage generate --preset tea_towel
 primvaria filaire generate --preset usb_c --length 2
 primvaria quincaillerie generate screw M10 --with nut,washer --count 10
 primvaria compose scene.usda output/             # everything under output/, in one scene
-primvaria split output/usb_c --out assets        # from 0.12
+primvaria split output/usb_c/filaire_usb_c.usdc --out assets  # from 0.12
 primvaria mjcf scene.usda --out scene.xml
 ```
 

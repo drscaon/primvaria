@@ -81,6 +81,11 @@ A cable bends as the statics of its joints say, to 0.01 mm.
    1e-15 kg m², those of grains smaller than about 0.2 mm; Isaac Lab leaves
    Newton's floor on, which raises them. Such grains need scaled units, as
    Granulaire's own MuJoCo check uses.
+7. **Large angular grains can tremble at 1/120 s.** Of 112 lumps of coal and iron
+   ore, 9 keep going at 1 to 4 cm/s without getting anywhere: 2 mm in a second at
+   most. At 1/240 s those tried again moved by 0.04 mm at most. `batch.py` judges
+   by how far an asset goes in the last half second, not by its speed at an
+   instant.
 
 ## What was not run
 
@@ -91,3 +96,16 @@ A cable bends as the statics of its joints say, to 0.01 mm.
   were not tried in them.
 - The latches, nuts and sleeves of RJ45, SATA, DisplayPort, LC, SC, FC, ST and
   BNC plugs. The plug checks above leave these eight out.
+
+## Run it
+
+The drops of the first two tables, as CI runs them before a new major version.
+From a clone of the repository, with Python 3.12 and, in `.isaaclab`, an
+environment with Isaac Lab ([how](../isaaclab.md)):
+
+<!-- not run: the Isaac Lab job of CI runs these before a new major version -->
+```bash
+pip install -e contract -e .
+python scripts/isaaclab_check.py generate packs/
+.isaaclab/bin/python scripts/isaaclab_check.py run packs/   # writes packs/isaaclab.md
+```

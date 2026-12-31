@@ -3,8 +3,8 @@ name: CI
 # Two levels. On a commit (push to main, pull request): the fast checks, the tests on
 # Ubuntu and Python 3.12, and Newton and PhysX on a sample of the presets. Before a release
 # (release.yml calls this workflow with full: true) and with the "Run workflow" button:
-# the tests on Linux and Windows (and macOS for a new major version, the tag vX.0.0) and on
-# every Python, and Newton and PhysX on every preset.
+# the tests on Linux and Windows and on every Python, and Newton and PhysX on every preset.
+# For a new major version (the tag vX.0.0) also macOS, and Isaac Lab on every cable and grain.
 on:
   push:
     branches: [main]
@@ -213,6 +213,7 @@ jobs:
   isaaclab:
     name: Isaac Lab on CPU, a different asset in each environment
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -243,6 +244,20 @@ jobs:
           --python $PWD/.isaaclab/bin/python
           --replace "python batch.py=$PWD/.isaaclab/bin/python batch.py"
           --replace "https://raw.githubusercontent.com/drscaon/primvaria/main=file://$PWD"
+      # for a new major version only, as macOS
+      - name: Every cable, every grain and a selection of the parts
+        if: inputs.full && endsWith(github.ref, '.0.0')
+        run: |
+          python scripts/isaaclab_check.py generate packs
+          .isaaclab/bin/python scripts/isaaclab_check.py run packs
+      - name: Report
+        if: always() && inputs.full && endsWith(github.ref, '.0.0')
+        run: cat packs/isaaclab.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.full && endsWith(github.ref, '.0.0')
+        with:
+          name: isaaclab-report
+          path: packs/isaaclab.*
 
   simready:
     name: SimReady export on CPU (Robotics-Prop)
