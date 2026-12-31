@@ -100,7 +100,7 @@ These parts are small and light, and Isaac Lab's defaults are made for robots.
 | `NewtonCfg(MJWarpSolverCfg(solver="cg", cone="elliptic", impratio=10))` | holds light parts with many contacts, in single precision |
 | `enable_multiccd=True` | several contacts per pair of colliders. Without it a part made of convex pieces stands on one point and sinks |
 | `nconmax`, `njmax` | room for contacts: eight per collider. Where it lacks, contacts are dropped and parts fall through the ground |
-| `SimulationCfg(dt=1/120)` | enough for scenes. Threads and battery springs need steps of 1/1000 s: raise `num_substeps` |
+| `SimulationCfg(dt=1/120)` | enough for scenes, though a lump of coal or ore can tremble in place, by a millimetre or two; at 1/240 s it is still. Threads and battery springs need steps of 1/1000 s: raise `num_substeps` |
 | `actuators={}` on a cable | its joints are springs, written in the file, and no motor drives them |
 | `--layout straight` for cables | Isaac Lab starts an articulation from its joint positions, zero by default: a slack cable would start straight. After Filaire 0.12.0b4, `coil` works too: a coiled cable's joints are at zero in its coil |
 | a plane in a file of its own | `GroundPlaneCfg` downloads one from NVIDIA's servers |

@@ -11,9 +11,9 @@ laid straight and, for those that can be, in a coil; eight grains of each; eight
 packs/isaaclab.json lists them.
 
 `run` drops each batch with examples/isaaclab/batch.py, the script of the page, as it is: Newton's MuJoCo
-Warp solver, steps of 1/120 s, from 5 cm. After 2 s every asset must be at rest, its centre of mass above
-the ground. The three finest grains may lie up to 0.06 mm under it: a contact gives way by about 0.05 mm,
-more than they measure.
+Warp solver, steps of 1/120 s, from 5 cm. After 2 s every asset must be at rest, slower than 5 cm/s over
+the last half second, and its centre of mass above the ground. The three finest grains may lie up to
+0.06 mm under it: a contact gives way by about 0.05 mm, more than they measure.
 
 CI runs all of it before a new major version only, the tag vX.0.0, or by hand on a branch whose name ends
 so (docs/releases.md). On a commit it runs the two examples of docs/isaaclab.md. Exits 1 if a batch fails.
@@ -153,7 +153,8 @@ def report(folder: Path, found: list[dict], seconds: float) -> None:
     ]
     for r in found:
         result = "FAIL: " + "; ".join(r["failed"]) if r["failed"] else "at rest"
-        mass = "{:.4g} to {:.4g}".format(*r["mass_g"]) if "mass_g" in r else ""
+        low, high = r.get("mass_g", (0, 0))
+        mass = f"{low:.4g} to {high:.4g}" if high else "under 0.001"
         lines.append(f"| {r['generator']} | {r['preset']} | {r['environments']} | {mass} | {result} |")
     (folder / "isaaclab.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

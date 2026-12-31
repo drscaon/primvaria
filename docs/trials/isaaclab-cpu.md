@@ -81,6 +81,11 @@ A cable bends as the statics of its joints say, to 0.01 mm.
    1e-15 kg m², those of grains smaller than about 0.2 mm; Isaac Lab leaves
    Newton's floor on, which raises them. Such grains need scaled units, as
    Granulaire's own MuJoCo check uses.
+7. **Large angular grains can tremble at 1/120 s.** Of 112 lumps of coal and iron
+   ore, 9 keep going at 1 to 4 cm/s without getting anywhere: 2 mm in a second at
+   most. At 1/240 s those tried again moved by 0.04 mm at most. `batch.py` judges
+   by how far an asset goes in the last half second, not by its speed at an
+   instant.
 
 ## What was not run
 
