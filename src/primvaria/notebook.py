@@ -17,6 +17,7 @@ import base64
 import html
 import importlib
 import json
+import math
 import shlex
 import shutil
 import time
@@ -64,6 +65,15 @@ LARGEST_VIEW = 12_000_000  # bytes of GLB sent to the browser
 VIEWER = "https://unpkg.com/@google/model-viewer@4.4.0/dist/model-viewer.min.js"
 
 
+def _shortest_coil(preset: str) -> float:
+    """The length in m from which a cable can lie coiled: infinite for a wide flat one."""
+    filaire = importlib.import_module("filaire")
+    if hasattr(filaire.generator, "shortest_coil"):
+        return filaire.generator.shortest_coil(preset)
+    coils = getattr(filaire.generator, "coils", lambda profile: True)  # Filaire before 0.12.0b5
+    return 1.0 if coils(filaire.PRESETS[preset]["profile"]) else math.inf
+
+
 def panel(start: str = "filaire") -> Panel:
     """Show the panel, opened on a group ("filaire", "quincaillerie", "granulaire" or "maillage"),
     and generate a first pack of it."""
@@ -104,6 +114,7 @@ class Panel:
         self.author = w.Text(description="Author", placeholder="written in each asset", **self._look())
         self.license = w.Text(description="Licence", value="CC-BY-4.0", **self._look())
 
+        self.note = w.HTML()  # under the options: what the menus leave out, and why
         self.options, self.varies, self.formats = w.VBox(), w.VBox(), w.VBox()
         more = w.Accordion([self.options, self.varies, self.formats], selected_index=None)
         for i, title in enumerate(("Options", "What varies", "Formats")):
@@ -186,9 +197,10 @@ class Panel:
         if generator not in self._fields:
             self._fields[generator] = getattr(self, f"_{generator}_fields")()
         fields = self._fields[generator]
+        self.note.value = ""
         takes = getattr(self, f"_{generator}_takes")(preset, fields)
         self.shown = {name: fields[name] for name in takes}
-        self.options.children = [*self.shown.values()] or [self.w.HTML("<i>none for this asset</i>")]
+        self.options.children = [*self.shown.values(), self.note]
 
         aspects = {
             name: text
@@ -210,20 +222,36 @@ class Panel:
         self.formats.children = formats
 
     def _filaire_fields(self) -> dict:
-        lengths = [(f"{x:g} m", x) for x in CABLE_LENGTHS]
-        return {
-            "length": self._menu("Length", [*lengths, ("drawn, as sold in shops", "preset")], 1.0),
-            "layout": self._menu("Layout", [("drawn", None)], None),
-        }
+        length = self._menu("Length", [("1 m", 1.0)], 1.0)
+        length.observe(self._chosen_length, "value")
+        return {"length": length, "layout": self._menu("Layout", [("drawn", None)], None)}
 
     def _filaire_takes(self, preset: str, fields: dict) -> list[str]:
-        layouts = [("drawn", None), ("straight", "straight"), ("slack", "slack")]
-        package = importlib.import_module("filaire")
-        coils = getattr(package.generator, "coils", lambda profile: True)
-        if coils(package.PRESETS[preset]["profile"]):  # not a wide flat cable, bent edgewise
-            layouts.append(("coiled", "coil"))
-        self._offer(fields["layout"], layouts)
+        sold = importlib.import_module("filaire").PRESETS[preset]["lengths"]
+        lengths = [(f"{x:g} m", x) for x in sorted({*CABLE_LENGTHS, *sold})]
+        kept = fields["length"].value if fields["length"].value in {*sold, *CABLE_LENGTHS, "preset"} else 1.0
+        self._offer(fields["length"], [*lengths, ("drawn, as sold in shops", "preset")], kept)
+        self._offer_layouts(preset, fields)
         return ["length", "layout"]
+
+    def _chosen_length(self, _change) -> None:
+        if not self._filling:
+            self._offer_layouts(self.asset.value, self._fields["filaire"])
+
+    def _offer_layouts(self, preset: str, fields: dict) -> None:
+        """A cable is offered coiled when it is long enough for it, and never when it is wide and flat."""
+        layouts = [("drawn", None), ("straight", "straight"), ("slack", "slack")]
+        self.note.value = ""
+        length, shortest = fields["length"].value, _shortest_coil(preset)
+        if length == "preset":
+            length = max(importlib.import_module("filaire").PRESETS[preset]["lengths"])
+        if length >= shortest:
+            layouts.append(("coiled", "coil"))
+        elif math.isfinite(shortest):
+            self.note.value = (
+                f"<small>This cable can lie coiled from {math.ceil(shortest * 10) / 10:g} m.</small>"
+            )
+        self._offer(fields["layout"], layouts)
 
     def _quincaillerie_fields(self) -> dict:
         options = self.described["quincaillerie"]["options"]

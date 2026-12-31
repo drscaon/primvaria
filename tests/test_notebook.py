@@ -62,16 +62,40 @@ def test_every_asset_is_in_its_group_and_family_only(panel):
 def test_the_options_are_those_of_the_asset(panel, group, family, asset, options):
     choose(panel, group, family, asset)
     assert set(panel.shown) == options
-    assert list(panel.options.children) == list(panel.shown.values())
+    assert list(panel.options.children) == [*panel.shown.values(), panel.note]
+
+
+def layouts(panel):
+    return [value for _, value in panel.shown["layout"].options]
 
 
 def test_a_wide_flat_cable_is_not_offered_coiled(panel):
-    layouts = lambda: [value for _, value in panel.shown["layout"].options]  # noqa: E731
     choose(panel, "filaire", "Data", "usb_c")
-    assert "coil" in layouts()
+    assert "coil" in layouts(panel) and not panel.note.value
     panel.shown["layout"].value = "coil"
     panel.asset.value = "sata_data"
-    assert "coil" not in layouts() and panel.shown["layout"].value is None
+    assert "coil" not in layouts(panel) and panel.shown["layout"].value is None
+    assert not panel.note.value  # no length would do
+
+
+def test_a_cable_too_short_is_not_offered_coiled(panel):
+    """A battery lead is sold up to 30 cm: it is offered these lengths, and coiled from a longer one."""
+    choose(panel, "filaire", "Robotics", "battery_lead")
+    assert {0.1, 0.15, 0.3, 1.0, "preset"} <= {value for _, value in panel.shown["length"].options}
+    panel.shown["layout"].value = "coil"
+    for length in (0.3, "preset"):
+        panel.shown["length"].value = length
+        assert "coil" not in layouts(panel) and panel.shown["layout"].value is None
+        assert "coiled from" in panel.note.value
+    panel.shown["length"].value = 1.0
+    assert "coil" in layouts(panel) and not panel.note.value
+
+
+def test_a_length_that_the_next_cable_does_not_offer_is_left(panel):
+    choose(panel, "filaire", "Robotics", "battery_lead")
+    panel.shown["length"].value = 0.15
+    choose(panel, "filaire", "Data", "usb_c")
+    assert panel.shown["length"].value == 1.0
 
 
 def test_a_setting_stays_when_the_asset_changes(panel):
@@ -109,7 +133,7 @@ def test_defaults_are_left_out_and_the_command_says_the_same(panel):
 
 
 ASKED = {
-    "filaire": ("Data", "usb_c", {"length": 0.3, "layout": "coil"}),
+    "filaire": ("Data", "usb_c", {"length": 2.0, "layout": "coil"}),
     "quincaillerie": (
         "Socket head cap screws (ISO 4762)",
         "ISO4762_M4x16",
