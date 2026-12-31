@@ -246,15 +246,15 @@ jobs:
           --replace "https://raw.githubusercontent.com/drscaon/primvaria/main=file://$PWD"
       # for a new major version only, as macOS
       - name: Every cable, every grain and a selection of the parts
-        if: true  # TEMPORARY: to see it once on GitHub
+        if: inputs.full && endsWith(github.ref, '.0.0')
         run: |
           python scripts/isaaclab_check.py generate packs
           .isaaclab/bin/python scripts/isaaclab_check.py run packs
       - name: Report
-        if: always()  # TEMPORARY
+        if: always() && inputs.full && endsWith(github.ref, '.0.0')
         run: cat packs/isaaclab.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v7
-        if: always()  # TEMPORARY
+        if: always() && inputs.full && endsWith(github.ref, '.0.0')
         with:
           name: isaaclab-report
           path: packs/isaaclab.*
