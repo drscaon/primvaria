@@ -23,6 +23,7 @@ pre-release versions.
 - Generators released: filaire 0.12.0b3; primvaria requires them.
 - Generators released: granulaire 0.11.0b2; primvaria requires them.
 - Generators released: maillage 0.8.0b3; primvaria requires them.
+- Generators released: filaire 0.12.0b4; primvaria requires them.
 
 ### Fixed
 
