@@ -24,12 +24,7 @@ Primvaria's CI does.
 pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
 ```
 
-`primvaria split` is not in the releases on PyPI yet (30 December 2026). Until the
-next one, take primvaria from GitHub; the generators it needs come from PyPI:
-
-```bash
-pip install "primvaria @ git+https://github.com/drscaon/primvaria"
-```
+Then, each command in its environment:
 
 ```bash
 # in the first
