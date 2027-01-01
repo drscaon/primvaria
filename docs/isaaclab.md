@@ -81,7 +81,7 @@ joints and colliders. `split` says which can go together. To keep them alike:
 | Assets | Generate them with |
 |---|---|
 | nuts, screws, bolts, washers of one size | nothing special: every instance has as many colliders |
-| cables of one preset | `--no-vary ends`, one `--length` and one `--max-segments`; a coiled cord also `--no-vary length`, which draws how much of it is coiled |
+| cables of one preset | `--no-vary ends`, one `--length` and one `--max-segments`; a coiled cord also `--no-vary length`, which draws how much of it is coiled. Give `split` the cables' file (`usb_c/filaire_usb_c.usdc`): the pack's folder also holds their sockets |
 | cells | `--no-vary defect`: a dented can has more colliders than a sound one |
 | grains | nothing special: one hull each, and presets mix |
 
@@ -95,9 +95,9 @@ These parts are small and light, and Isaac Lab's defaults are made for robots.
 | `NewtonCfg(MJWarpSolverCfg(solver="cg", cone="elliptic", impratio=10))` | holds light parts with many contacts, in single precision |
 | `enable_multiccd=True` | several contacts per pair of colliders. Without it a part made of convex pieces stands on one point and sinks |
 | `nconmax`, `njmax` | room for contacts: eight per collider. Where it lacks, contacts are dropped and parts fall through the ground |
-| `SimulationCfg(dt=1/120)` | enough for scenes. Threads and battery springs need steps of 1/1000 s: raise `num_substeps` |
+| `SimulationCfg(dt=1/120)` | enough for scenes, though a lump of coal or ore can tremble in place, by a millimetre or two; at 1/240 s it is still. Threads and battery springs need steps of 1/1000 s: raise `num_substeps` |
 | `actuators={}` on a cable | its joints are springs, written in the file, and no motor drives them |
-| `--layout straight` for cables | Isaac Lab starts an articulation from its joint positions, zero by default: a slack cable would start straight |
+| `--layout straight` for cables | Isaac Lab starts an articulation from its joint positions, zero by default: a slack cable would start straight. `coil` works too: a coiled cable's joints are at zero in its coil |
 | a plane in a file of its own | `GroundPlaneCfg` downloads one from NVIDIA's servers |
 
 If Isaac Lab says that *the heterogeneous geom collision graph exceeds the MuJoCo
@@ -130,4 +130,5 @@ built from its open source, on a CPU: see [PhysX on CPU](trials/physx-sdk-cpu.md
 
 Every cable preset and every grain preset in a batch, nuts, screws and cells,
 and how exact the contacts are: [Isaac Lab on CPU](trials/isaaclab-cpu.md). CI
-runs the two examples above on each commit.
+runs the two examples above on each commit, and all these batches before a new
+major version.

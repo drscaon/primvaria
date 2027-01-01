@@ -19,6 +19,20 @@ First stable version of the suite. The same version, preset, seed and options gi
 - Connectors that latch, turn and let go, and accept a plug a little off its line.
 - The same seed gives the same grain on every processor.
 
+### Changed
+
+- Files follow version 1 of the OpenUSD contract, no longer a candidate, and state it (`primvaria:contract = "1"`); its rules are the same. `primvaria compose` reports an asset written by a beta and says to generate it again.
+- Requires primvaria-contract and the four generators at 1.0.0 or later, below 2.
+- The ground of a composed scene is 25 cm thick instead of 2 cm, its top still at z = 0 (primvaria-contract 1.0.0): a falling part no longer passes through it in engines without continuous collision.
+- The Colab notebooks install the last stable release from PyPI, as `pip install primvaria` does, and their menus list what it holds.
+
+### Documentation
+
+- docs/stability.md says what 1.0 promises, what it does not (the same bytes everywhere, the same result in an engine) and what had to be true first. docs/releases.md gives the channels from 1.0 on and how a new major version is made: the nightly train never releases changed values or removals.
+- README: its links and pictures also open from PyPI.
+
+## [0.12.0b1] - 2027-01-01 (beta)
+
 ### Added
 
 - **Primvaria in Isaac Lab**, on a CPU and without Isaac Sim. `primvaria split INPUT... --out DIR` writes one small file per asset of a pack, with its engine layers, and says which can share a batch; `examples/isaaclab/batch.py` drops a different cable, nut or grain in each environment. docs/isaaclab.md, with the settings small parts need. Checked with Isaac Lab 3.1.0: all 30 cable presets and 22 of 25 grain presets, fasteners, pins, pegs, cells and holders rest; CI runs a batch of nuts and one of cables on each commit (docs/trials/isaaclab-cpu.md).
@@ -29,23 +43,36 @@ First stable version of the suite. The same version, preset, seed and options gi
 
 ### Changed
 
-- Files follow version 1 of the OpenUSD contract, no longer a candidate, and state it (`primvaria:contract = "1"`); its rules are the same. `primvaria compose` reports an asset written by a beta and says to generate it again.
-- Requires primvaria-contract and the four generators at 1.0.0 or later, below 2.
-- The ground of a composed scene is 25 cm thick instead of 2 cm, its top still at z = 0 (primvaria-contract 1.0.0): a falling part no longer passes through it in engines without continuous collision.
-- The Colab notebooks install the last stable release from PyPI, as `pip install primvaria` does, and their menus list what it holds.
 - The SimReady check in CI also requires what the profile asks for PhysX, optional in it, of every exported asset that has a `PhysX` variant.
+
+- Generators released: quincaillerie 0.10.0b5; primvaria requires them.
+- Generators released: filaire 0.12.0b2; primvaria requires them.
+- Generators released: granulaire 0.11.0b1, quincaillerie 0.11.0b1; primvaria requires them.
+- Generators released: filaire 0.12.0b3; primvaria requires them.
+- Generators released: granulaire 0.11.0b2; primvaria requires them.
+- Generators released: maillage 0.8.0b3; primvaria requires them.
+- Generators released: filaire 0.12.0b4; primvaria requires them.
 - New logo, shared by the five projects: a graduated ring that holds what each project makes, in 3D in the READMEs and on the website, flat for small sizes. `docs/images/logo.svg` and `logo-dark.svg` keep their names, so the pages already on PyPI show it too.
+- Generators released: granulaire 0.11.0b3; primvaria requires them.
+- Generators released: maillage 0.8.0b4; primvaria requires them.
+- Generators released: quincaillerie 0.11.0b2; primvaria requires them.
+- Generators released: filaire 0.12.0b5; primvaria requires them.
 
 ### Fixed
 
+- `primvaria.generate` takes every option of the generators' commands. `no_physics=True`, which its documentation gave as an example, was refused, as were `no_vary`, `no_scene` and the `length` of a cable; `with` needed a dictionary, and is now `with_`.
+- `primvaria mjcf` writes long cables on Python 3.11. It wrote each segment from inside the one before, and stopped with "maximum recursion depth exceeded" near 300 segments: a USB-C cable of 2 m. The files are the same as before.
 - `primvaria compose` does not take the assets of a pack's SimReady export (`simready/`) for assets of the pack.
 - `examples/isaaclab/batch.py` is one file: it needed `ground.usda` beside it, which the link on docs/isaaclab.md did not give. It also reads `*` itself, for Windows' shells, and names a file that does not exist.
-- `primvaria.generate` takes every option of the generators' commands. `no_physics=True`, which its documentation gave as an example, was refused, as were `no_vary`, `no_scene` and the `length` of a cable; `with` needed a dictionary, and is now `with_`.
 
 ### Documentation
 
-- docs/stability.md says what 1.0 promises, what it does not (the same bytes everywhere, the same result in an engine) and what had to be true first. docs/releases.md gives the channels from 1.0 on and how a new major version is made: the nightly train never releases changed values or removals.
-- README: its links and pictures also open from PyPI.
+- The home page, the description search engines show, and the README's introduction and table name every engine the assets are tested in. Isaac Lab and PhysX joined the matrix on 29 December and were missing there: the cables' line said MuJoCo. The home page also said that every preset runs in Isaac Lab and in PhysX: the cloth runs in neither, and Isaac Lab has run a selection of the hardware. A test compares these texts with the matrix.
+- docs/trials/isaaclab-cpu.md: the cables run again in Isaac Lab with the latest connectors and coils. All 30 presets rest when laid straight, all 27 that coil rest in their coil, and 27 plugs go in where their keying lets them, and nowhere else. docs/isaaclab.md: `--layout coil` works there too, after Filaire 0.12.0b4. docs/trials/physx-sdk-cpu.md: a coiled cable no longer opens.
+- README and docs/usage.md show `primvaria split` with the cables' file. Given the pack's folder, as they showed it, it also writes the sockets, which cannot share a batch with the cables: Isaac Lab stopped with an error that did not say so. `examples/isaaclab/batch.py` now says it.
+- CI runs every cable, every grain and a selection of the parts in Isaac Lab before a new major version (`scripts/isaaclab_check.py`); on each commit, still the two examples of docs/isaaclab.md.
+- docs/isaaclab.md: how to take what the page needs from GitHub until it is released.
+- README, docs/usage.md and the home page say that `primvaria split` comes with 0.12, and what to install with uv until 1.0.0: `uv pip install primvaria` takes primvaria 0.9.0b2 with Maillage 0.7.0.
 - The examples of the pages run as they are, in the order of the page, from an empty folder. `primvaria compose` was shown with a folder that nothing writes (README, docs/usage.md and the home page), the SimReady page did not install `usd-core`, docs/mjcf.md used a scene and a pack it had not made, and the home page ran `batch.py`, which pip does not install. `scripts/run_examples.py` runs them, for the four generators too, in CI.
 - docs/releases.md: the beta and nightly channels install with `"primvaria>=0b0"` instead of `--pre`, which also takes the betas of SciPy and NumPy.
 - The README opens on the connectors that latch, turn and let go, no longer on a 3 MB animation.

@@ -61,8 +61,10 @@ release and the PyPI package, as before.
 
 macOS is tested only for a new major version (X.0.0), once it is tagged and before it reaches
 PyPI. GitHub often has no macOS machine free, and until 29 December 2026 every release waited for
-one: Granulaire 0.10.0b2, tagged on 22 December, reached PyPI on the 24th. To test macOS at another
-time, run CI by hand on a branch whose name ends in `.0.0`.
+one: Granulaire 0.10.0b2, tagged on 22 December, reached PyPI on the 24th. Isaac Lab follows the
+same rule in primvaria's CI: every cable, every grain and a selection of the parts for a new major
+version (`scripts/isaaclab_check.py`), the two examples of [its page](isaaclab.md) at any other
+time. To run both at another time, run CI by hand on a branch whose name ends in `.0.0`.
 
 GitHub cancels a job that no machine has taken after about 15 minutes, and the night or the release
 then stops with nothing wrong in it. Each repository's `relaunch.yml` starts the stopped jobs again

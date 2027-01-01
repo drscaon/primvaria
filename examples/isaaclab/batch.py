@@ -14,7 +14,8 @@ No Isaac Sim and no GPU needed: Isaac Lab 3.1 with its Newton backend, on CPU.
     primvaria split output/usb_c/filaire_usb_c.usdc --out assets/usb_c --engines newton
     python batch.py assets/usb_c/*_newton.usda
 
-Prints each environment's mass and where its asset came to rest; exits with 1 if one did not.
+Prints each environment's mass, where its asset came to rest and how fast it went over the last half
+second; exits with 1 if one did not rest.
 What each setting is for: https://primvaria.com/isaaclab/
 """
 
@@ -22,6 +23,7 @@ import argparse
 import glob
 import sys
 import tempfile
+from collections import deque
 from pathlib import Path
 
 from isaaclab.app import add_launcher_args, launch_simulation
@@ -61,8 +63,29 @@ from pxr import Usd, UsdPhysics  # noqa: E402
 
 NUM_ENVS = args.num_envs or len(FILES)
 STAGE = Usd.Stage.Open(FILES[0])
-COLLIDERS = sum(p.HasAPI(UsdPhysics.CollisionAPI) for p in STAGE.Traverse())
 JOINTED = any(p.HasAPI(UsdPhysics.ArticulationRootAPI) for p in STAGE.Traverse())
+
+
+def make_up(stage: Usd.Stage) -> tuple[int, int, int]:
+    """Bodies, joints and colliders: different assets share a batch only if they have as many."""
+    prims = list(stage.Traverse())
+    return (
+        sum(p.HasAPI(UsdPhysics.RigidBodyAPI) for p in prims),
+        sum(p.IsA(UsdPhysics.Joint) for p in prims),
+        sum(p.HasAPI(UsdPhysics.CollisionAPI) for p in prims),
+    )
+
+
+BODIES, JOINTS, COLLIDERS = make_up(STAGE)
+for file in FILES[1:]:
+    other = make_up(Usd.Stage.Open(file))
+    if other != (BODIES, JOINTS, COLLIDERS):
+        what = "{} has {} bodies, {} joints and {} colliders"
+        parser.error(
+            f"{what.format(Path(FILES[0]).name, BODIES, JOINTS, COLLIDERS)}, "
+            f"{what.format(Path(file).name, *other)}: a batch takes assets that have as many. "
+            "primvaria split says which do; a cable pack's folder also holds the sockets"
+        )
 
 # A plane to stand on. Isaac Lab loads its ground from a file, and downloads its own (GroundPlaneCfg)
 # from NVIDIA's servers: this one is written here.
@@ -128,12 +151,15 @@ def main() -> int:
         scene = instantiate(SceneCfg(num_envs=NUM_ENVS, env_spacing=1.0))
         sim.reset()
         data = scene["asset"].data
+        track = deque(maxlen=args.hz // 2 + 1)  # the last half second: a stone may tremble in place
         for _ in range(round(args.seconds * args.hz)):
             sim.step(render=False)
             scene.update(sim_cfg.dt)
+            track.append(data.body_com_pos_w.torch.clone())
         mass = data.body_mass.torch.sum(dim=1) * 1e3
         height = data.body_com_pos_w.torch[..., 2].min(dim=1).values * 1e3
-        speed = data.body_com_lin_vel_w.torch.norm(dim=-1).max(dim=1).values
+        moved = (track[-1] - track[0]).norm(dim=-1).max(dim=1).values
+        speed = moved * args.hz / max(1, len(track) - 1)
         ok = torch.isfinite(height) & (height > 0) & (speed < 0.05)
         print(f"\n{'env':>3}  {'mass g':>9}  {'lowest centre mm':>16}  {'fastest m/s':>11}  asset")
         for i in range(NUM_ENVS):

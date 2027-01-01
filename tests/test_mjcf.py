@@ -5,6 +5,8 @@ the masses of the file and run; a cable's springs rest where its joint frames co
 small for MuJoCo are refused at real scale and load in scaled units.
 """
 
+import inspect
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -97,6 +99,19 @@ def test_a_cable_springs_rest_where_its_joint_frames_coincide(files, kind):
         if m.jnt_type[j] in (int(mujoco.mjtJoint.mjJNT_HINGE), int(mujoco.mjtJoint.mjJNT_SLIDE)):
             d.qpos[m.jnt_qposadr[j]] = m.qpos_spring[m.jnt_qposadr[j]]
     assert largest_bend() == pytest.approx(0 if shape == "straight" else authored, abs=1e-3)
+
+
+def test_a_cable_is_written_without_recursion(files):
+    """Each segment is inside the one before, up to 400 deep: with one call in another for each, Python 3.11
+    stopped near 300."""
+    stage = Usd.Stage.Open(str(files["cable"]))
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(len(inspect.stack()) + 150)
+    try:
+        xml = to_mjcf(stage)
+    finally:
+        sys.setrecursionlimit(limit)
+    assert xml.count("<body ") > 100
 
 
 def test_the_four_generators_composed_in_one_stage_run_together(files, tmp_path):

@@ -1,7 +1,7 @@
 <section class="hero page"><div class="wrap">
   <p class="eyebrow"><a href="/">Primvaria</a> · engines</p>
   <h1>Engine matrix</h1>
-  <p class="lede">Where each generator stands in each engine, on 29 December 2026. Tests run in each project's CI on every preset, from the OpenUSD file alone; Isaac Lab, PhysX and Newton run in Primvaria's CI. All of it on CPU.</p>
+  <p class="lede">Where each generator stands in each engine, on 31 December 2026. Before each release, CI runs every preset from the OpenUSD file alone: OpenUSD's validators, MuJoCo and Blender in each project, PhysX and Newton in Primvaria. Isaac Lab runs there on two examples, and on every batch of the table before a new major version; the fits and the bending in its solver were run by hand. All of it on CPU.</p>
   <div class="scroll"><table>
     <!-- engines:start -->
     <thead><tr><th>Generator</th><th>OpenUSD validators</th><th>MuJoCo</th><th>Isaac Lab · Newton, CPU</th><th>PhysX SDK · CPU</th><th>Newton XPBD · CPU</th><th>Blender</th><th>OmniPhysics deformables</th><th>SimReady · Robotics-Prop</th></tr></thead>
@@ -27,7 +27,7 @@
       <tr><th scope="row">Filaire</th>
         <td><span class="st ok">tested</span><small>every preset, with and without physics</small></td>
         <td><span class="st ok">tested</span><small>drop, sag, coil, insertion, in line and 0.2 mm and 1 degree off, bayonet lock, latching, screwing and coupling of the articulated connectors</small></td>
-        <td><span class="st ok">tested</span><small>every preset, a different cable in each environment, at 1/120 s: at rest after a 5 cm drop. The four fibre cables need Newton&#x27;s own contacts. Plugs go in and cables bend as their statics say in the same solver</small></td>
+        <td><span class="st ok">tested</span><small>every preset, a different cable in each environment, at 1/120 s: at rest after a 5 cm drop, straight, and coiled for the 27 that can be. The four fibre cables need Newton&#x27;s own contacts. In the same solver 27 connectors go in where their keying lets them, and cables bend as their statics say</small></td>
         <td><span class="st ok">tested</span><small>every preset dropped from 5 cm, at 1/120 s: at rest. A USB-C sample held flat at one end drops as the statics of its joints say, to 0.2 %. 27 connectors go in where their keying lets them, also held up to 0.2 mm and 1 degree off their line. The latches of RJ45, SATA, DisplayPort and LC snap in and hold the pull they are given for (89, 20, 49 and 20 N). The parts that turn or slide on FC, ST, SC and BNC are not run yet</small></td>
         <td><span class="st warn">differs</span><small>every preset read from its Newton layer, mass as the pack. A cable&#x27;s bend follows XPBD&#x27;s iteration count (13.4 to 3.4 mm for a USB-C sample, beam theory 13.8 mm), a limit of that solver: for cables use Newton&#x27;s MuJoCo solver, as Isaac Lab does</small></td>
         <td><span class="st ok">tested</span><small>drop through the add-on, every preset</small></td>
