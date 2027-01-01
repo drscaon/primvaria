@@ -35,6 +35,7 @@ pre-release versions.
 ### Fixed
 
 - `primvaria.generate` takes every option of the generators' commands. `no_physics=True`, which its documentation gave as an example, was refused, as were `no_vary`, `no_scene` and the `length` of a cable; `with` needed a dictionary, and is now `with_`.
+- `primvaria mjcf` writes long cables on Python 3.11. It wrote each segment from inside the one before, and stopped with "maximum recursion depth exceeded" near 300 segments: a USB-C cable of 2 m. The files are the same as before.
 - `primvaria compose` does not take the assets of a pack's SimReady export (`simready/`) for assets of the pack.
 - `examples/isaaclab/batch.py` is one file: it needed `ground.usda` beside it, which the link on docs/isaaclab.md did not give. It also reads `*` itself, for Windows' shells, and names a file that does not exist.
 
