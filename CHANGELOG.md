@@ -7,6 +7,8 @@ pre-release versions.
 
 ## [Unreleased]
 
+## [0.12.0b1] - 2027-01-01 (beta)
+
 ### Added
 
 - **Primvaria in Isaac Lab**, on a CPU and without Isaac Sim. `primvaria split INPUT... --out DIR` writes one small file per asset of a pack, with its engine layers, and says which can share a batch; `examples/isaaclab/batch.py` drops a different cable, nut or grain in each environment. docs/isaaclab.md, with the settings small parts need. Checked with Isaac Lab 3.1.0: all 30 cable presets and 22 of 25 grain presets, fasteners, pins, pegs, cells and holders rest; CI runs a batch of nuts and one of cables on each commit (docs/trials/isaaclab-cpu.md).
