@@ -192,7 +192,7 @@ jobs:
           python scripts/physx_check.py generate packs
       # the engine of Isaac Sim, from its open source (Apache-2.0): no Isaac Sim, no GPU. Built once
       # for each version of build.sh, in about 5 minutes, then kept
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: physx/sdk
           key: physx-sdk-${{ runner.os }}-${{ hashFiles('scripts/physx_sdk/build.sh') }}
