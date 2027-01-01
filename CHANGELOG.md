@@ -28,6 +28,7 @@ pre-release versions.
 - Generators released: filaire 0.12.0b4; primvaria requires them.
 - New logo, shared by the five projects: a graduated ring that holds what each project makes, in 3D in the READMEs and on the website, flat for small sizes. `docs/images/logo.svg` and `logo-dark.svg` keep their names, so the pages already on PyPI show it too.
 - Generators released: granulaire 0.11.0b3; primvaria requires them.
+- Generators released: maillage 0.8.0b4; primvaria requires them.
 
 ### Fixed
 
