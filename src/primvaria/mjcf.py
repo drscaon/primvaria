@@ -486,7 +486,8 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
     for b in bodies:
         children.setdefault(parent.get(b.GetPath()), []).append(b)
 
-    def emit(b: Usd.Prim, parent_M) -> str:
+    def opened(b: Usd.Prim, parent_M):
+        """A body without its name and its children: its frame, its attributes and what it holds."""
         M = cache.GetLocalToWorldTransform(b)
         R, t, _ = _split(M * parent_M.GetInverse() if parent_M is not None else M)
         t = t * k
@@ -521,12 +522,26 @@ def to_mjcf(stage: Usd.Stage, *, model: str = "primvaria", scale: float = 1.0) -
             jx = "<freejoint/>"
         else:
             jx = ""
-        kids = "".join(emit(cb, M) for cb in children.get(b.GetPath(), []))
-        name = quoteattr(uniq(b.GetName()))
-        inside = f"{jx}{inertial}{''.join(own)}{kids}"
-        return f'<body name={name} pos="{_num(t)}" quat="{_num(_quat(R))}">{inside}</body>'
+        place = f'pos="{_num(t)}" quat="{_num(_quat(R))}"'
+        return b, M, place, [jx, inertial, *own], iter(children.get(b.GetPath(), []))
 
-    out = "".join(emit(b, None) for b in children.get(None, []))
+    def emit(root: Usd.Prim) -> str:
+        """A body and all it carries. Not recursive: in a cable each segment is inside the one before,
+        hundreds deep, and Python 3.11 stopped near 300."""
+        chain = [opened(root, None)]
+        while True:
+            b, M, place, inside, kids = chain[-1]
+            kid = next(kids, None)
+            if kid is not None:
+                chain.append(opened(kid, M))
+                continue
+            chain.pop()
+            xml = f"<body name={quoteattr(uniq(b.GetName()))} {place}>{''.join(inside)}</body>"
+            if not chain:
+                return xml
+            chain[-1][3].append(xml)
+
+    out = "".join(emit(b) for b in children.get(None, []))
     flexes, dt = [], step
     for p in cloths:
         xml, dt_p = _cloth_xml(p, cache.GetLocalToWorldTransform(p), uniq(p.GetName()), ground_top)

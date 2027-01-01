@@ -1,7 +1,7 @@
 name: CI
 
 # Two levels. On a commit (push to main, pull request): the fast checks, the tests on
-# Ubuntu and Python 3.12, and Newton and PhysX on a sample of the presets. Before a release
+# Ubuntu and Python 3.11, and Newton and PhysX on a sample of the presets. Before a release
 # (release.yml calls this workflow with full: true) and with the "Run workflow" button:
 # the tests on Linux and Windows and on every Python, and Newton and PhysX on every preset.
 # For a new major version (the tag vX.0.0) also macOS, and Isaac Lab on every cable and grain.
@@ -68,10 +68,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # full: every Python on Linux, and Windows on Python 3.12 and 3.14; otherwise Linux and
-        # Python 3.12 only. macOS only for a new major version (the tag vX.0.0): GitHub often has
-        # no macOS machine free, and every release waited for one
-        include: ${{ fromJSON(inputs.full && format('[{0}{1}]', '{"os":"ubuntu-latest","python-version":"3.11"},{"os":"ubuntu-latest","python-version":"3.12"},{"os":"ubuntu-latest","python-version":"3.13"},{"os":"ubuntu-latest","python-version":"3.14"},{"os":"windows-latest","python-version":"3.12"},{"os":"windows-latest","python-version":"3.14"}', endsWith(github.ref, '.0.0') && ',{"os":"macos-latest","python-version":"3.12"},{"os":"macos-latest","python-version":"3.14"}' || '') || '[{"os":"ubuntu-latest","python-version":"3.12"}]') }}
+        # full: every Python on Linux, and Windows on Python 3.12 and 3.14; otherwise Linux and the
+        # oldest Python only, the strictest (the other jobs run on 3.12). macOS only for a new major
+        # version (the tag vX.0.0): GitHub often has no macOS machine free, and every release waited
+        # for one
+        include: ${{ fromJSON(inputs.full && format('[{0}{1}]', '{"os":"ubuntu-latest","python-version":"3.11"},{"os":"ubuntu-latest","python-version":"3.12"},{"os":"ubuntu-latest","python-version":"3.13"},{"os":"ubuntu-latest","python-version":"3.14"},{"os":"windows-latest","python-version":"3.12"},{"os":"windows-latest","python-version":"3.14"}', endsWith(github.ref, '.0.0') && ',{"os":"macos-latest","python-version":"3.12"},{"os":"macos-latest","python-version":"3.14"}' || '') || '[{"os":"ubuntu-latest","python-version":"3.11"}]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
