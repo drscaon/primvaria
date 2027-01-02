@@ -233,3 +233,5 @@ the `Unreleased` entries of `contract/CHANGELOG.md`, merge, bring the commit ont
 ## License
 
 [MIT](https://github.com/drscaon/primvaria/blob/main/LICENSE) © 2026 Daniel Régis Sarmento Caon
+
+The licence covers the code. What you generate with it is yours, for any use.

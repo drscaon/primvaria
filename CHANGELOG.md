@@ -24,10 +24,12 @@ First stable version of the suite. The same version, preset, seed and options gi
 - Files follow version 1 of the OpenUSD contract, no longer a candidate, and state it (`primvaria:contract = "1"`); its rules are the same. `primvaria compose` reports an asset written by a beta and says to generate it again.
 - Requires primvaria-contract and the four generators at 1.0.0 or later, below 2.
 - The ground of a composed scene is 25 cm thick instead of 2 cm, its top still at z = 0 (primvaria-contract 1.0.0): a falling part no longer passes through it in engines without continuous collision.
+- The notebook panel no longer fills in the licence of a SimReady export: it asks for one, as for the author.
 - The Colab notebooks install the last stable release from PyPI, as `pip install primvaria` does, and their menus list what it holds.
 
 ### Documentation
 
+- README and primvaria.com: the licence covers the code, and what you generate is yours, for any use.
 - docs/stability.md says what 1.0 promises, what it does not (the same bytes everywhere, the same result in an engine) and what had to be true first. docs/releases.md gives the channels from 1.0 on and how a new major version is made: the nightly train never releases changed values or removals.
 - README: its links and pictures also open from PyPI.
 

@@ -136,11 +136,16 @@ def test_a_cloth_has_no_simready_export(panel):
     assert panel.simready not in panel.formats.children and "simready" not in panel.request()[2]
 
 
-def test_the_export_asks_for_an_author(panel):
+@pytest.mark.parametrize("given", [(), ("author",), ("license",)])
+def test_the_export_asks_for_an_author_and_a_licence(panel, given):
+    """What is generated is the user's: neither is filled in for them."""
     choose(panel, "quincaillerie", "Hex nuts (ISO 4032)", "ISO4032_M4")
     panel.simready.value = True
+    assert panel.author.value == panel.license.value == ""
+    for name in given:
+        getattr(panel, name).value = "mine"
     panel.generate()
-    assert "author" in panel.says.value and panel.result is None and panel.save.disabled
+    assert "an author and a licence" in panel.says.value and panel.result is None and panel.save.disabled
 
 
 def test_defaults_are_left_out_and_the_command_says_the_same(panel):

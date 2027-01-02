@@ -114,7 +114,7 @@ class Panel:
         self.mjcf = self._box("MuJoCo model (MJCF) of each file")
         self.simready = self._box("SimReady export (Isaac Sim's asset check)")
         self.author = w.Text(description="Author", placeholder="written in each asset", **self._look())
-        self.license = w.Text(description="Licence", value="CC-BY-4.0", **self._look())
+        self.license = w.Text(description="Licence", placeholder="yours to choose", **self._look())
 
         self.note = w.HTML()  # under the options: what the menus leave out, and why
         self.options, self.varies, self.formats = w.VBox(), w.VBox(), w.VBox()
@@ -362,8 +362,9 @@ class Panel:
     def generate(self) -> None:
         """Generate what the menus ask for and show it; an error is said under the buttons."""
         generator, preset, asked = self.request()
-        if asked.get("simready") and not asked["author"]:
-            self._say("The SimReady export writes an author in each asset: fill it in, under Formats.", True)
+        if asked.get("simready") and not (asked["author"] and asked["license"]):
+            what = "an author and a licence in each asset: fill them in, under Formats."
+            self._say(f"The SimReady export writes {what}", True)
             return
         buttons = (self.run, self.again, self.save)
         for button in buttons:
